@@ -368,9 +368,22 @@ function cached(key, w, h, paint) {
 const OUTFITS = {
   raniaRed:  { top: '#7d2233', shade: '#621826', pants: '#93b8dc', pshade: '#7a9fc6', shoes: '#f1ece2', scarf: true },
   raniaPink: { top: '#f0b7c1', shade: '#d99aa7', pants: '#93b8dc', pshade: '#7a9fc6', shoes: '#f1ece2', scarf: true },
+  // her old room: baggy jeans, white and golden house sandals, black V-neck tee, golden heart locket, no earrings
+  raniaRoom: { nails: true, top: '#1a1a20', shade: '#0e0e12', pants: '#8aaed6', pshade: '#6f94bf', shoes: '#fbfaf7', slides: true, baggy: true, vneck: true, goldLocket: true, shortSleeve: true },
+  // zebra pyjamas (after she opens the pyjama drawer): white with black zebra stripes, short sleeves, same golden locket and sandals
+  raniaZebra: { nails: true, zebra: true, top: '#f6b0c0', shade: '#e08ea4', pants: '#f6b0c0', pshade: '#e08ea4', shoes: '#fbfaf7', slides: true, goldLocket: true },
+  raniaZebraE: { nails: true, zebra: true, diamond: true, top: '#f6b0c0', shade: '#e08ea4', pants: '#f6b0c0', pshade: '#e08ea4', shoes: '#fbfaf7', slides: true, goldLocket: true },
+  // Lasse at home (the covers outfit, but with his normal blond hair)
+  lasseHome: { top: '#1c1b22', shade: '#111016', pants: '#d8323c', pshade: '#8e1c2a', check: true, shoes: '#cfa56a', showBand: true, locket: true },
   raniaPJ:   { top: '#24202b', shade: '#14111a', pants: '#24202b', pshade: '#14111a', shoes: '#f6e8cb', trim: true, slippers: true },
   raniaDate: { top: '#fbfaf7', shade: '#dedbe6', pants: null, shoes: '#d9a85a', dress: true, bareArms: true, gold: true },
   raniaSkirt:{ top: '#f3bcc6', shade: '#d99aa7', pants: '#7b6f64', pshade: '#655a51', shoes: '#1d1a20', skirt: true, buttons: true },
+  // under the covers: black long sleeve, heart locket, shorter brown hair
+  // the photo behind the mirror: fancy dark purple dress / suit, tie and a Gucci scarf
+  raniaPurple: { top: '#6c45a4', shade: '#4f2f84', pants: null, shoes: '#1d1a20', dress: true, bareArms: true, gold: true, plain: true },
+  lasseSuit: { top: '#23262e', shade: '#15171d', pants: '#23262e', pshade: '#15171d', shoes: '#16161c', suit: true, shortHair: true },
+  lassePortrait: { top: '#2f4d36', shade: '#223a28', pants: '#70492d', pshade: '#573722', shoes: '#cfa56a', glasses: true },
+  lasseCover: { top: '#1c1b22', shade: '#111016', pants: '#d8323c', pshade: '#8e1c2a', check: true, shoes: '#cfa56a', showBand: true, locket: true, shortHair: true },
   lasseDay:  { top: '#2f4d36', shade: '#223a28', pants: '#70492d', pshade: '#573722', shoes: '#cfa56a', polo: true },
   lasseHoodie: { top: '#7a5236', shade: '#5f3f29', pants: '#d8c29c', pshade: '#bba57f', shoes: '#cfa56a', wide: true, hoodie: true },
   lasseSkip:  { top: '#a9cbe8', shade: '#8aafd0', pants: '#26242c', pshade: '#3d3a46', shoes: '#cfa56a', wide: true, shortSleeve: true, shirt: true },
@@ -403,6 +416,7 @@ const PEOPLE = {
   chill:  { kind: 'lasse', skin: '#e9bd96', sshade: '#cf9c76', hair: '#3a2417', hi: '#5a3a28', lo: '#24150d', eye: '#3a2412', brow: '#24150d', lip: '#b06a60' },
   kid:   { kind: 'rania', skin: '#e8b890', sshade: '#c99a70', hair: '#5a3820', hi: '#7a5230', eye: '#3a2412', brow: '#3a2412', lip: '#c8606a' },
   rania: { skin: '#d49a6e', sshade: '#b87d55', hair: '#2c1b16', hi: '#53342a', eye: '#2b1207', brow: '#22120c', lip: '#a64f52' },
+  lasseBr: { kind: 'lasse', skin: '#f3caa6', sshade: '#d9a983', hair: '#5b3a25', hi: '#7e5638', lo: '#3c2416', eye: '#5d7a45', brow: '#3c2416', lip: '#bd756a' },
   lasse: { skin: '#f3caa6', sshade: '#d9a983', hair: '#f0cd62', hi: '#ffea98', lo: '#cda041', eye: '#5d7a45', brow: '#b58c3c', lip: '#bd756a' }
 };
 
@@ -419,7 +433,7 @@ function paintHead(r, who, face, f) {
     r(14, 17, 4, 4, '#5b2020'); r(15, 20, 2, 1, '#e07a7a');
     r(23, 9, 1, 2, '#7fd0ff'); r(22, 11, 3, 2, '#7fd0ff'); // a cold sweat
   } else if (face === 'closed') { r(11, 15, 3, 1, c.eye); r(18, 15, 3, 1, c.eye); }
-  else if (face === 'happy') { for (const x of [11, 18]) { r(x, 15, 1, 1, c.eye); r(x + 1, 14, 1, 1, c.eye); r(x + 2, 15, 1, 1, c.eye); } }
+  else if (face === 'happy' || face === 'grin') { for (const x of [11, 18]) { r(x, 15, 1, 1, c.eye); r(x + 1, 14, 1, 1, c.eye); r(x + 2, 15, 1, 1, c.eye); } }
   else if (face === 'angry') { r(12, 13, 2, 3, c.eye); r(18, 13, 2, 3, c.eye); r(12, 13, 1, 1, '#ffffff'); r(18, 13, 1, 1, '#ffffff'); for (const [x, y, w] of [[9, 10, 2], [10, 11, 3], [11, 12, 3], [12, 13, 2], [21, 10, 2], [19, 11, 3], [18, 12, 3], [18, 13, 2]]) r(x, y, w, 1, '#120805'); r(9, 17, 3, 1, '#e0644f'); r(20, 17, 3, 1, '#e0644f'); }
   else if (face === 'gaze') { const lk = (f && f.look) || 0, px = lk < 0 ? 11 : 13; r(11, 12, 4, 4, '#ffffff'); r(18, 12, 4, 4, '#ffffff'); r(px, 12, 2, 4, c.eye); r(px + 7, 12, 2, 4, c.eye); r(px, 12, 1, 1, '#ffffff'); r(px + 7, 12, 1, 1, '#ffffff'); r(11, 11, 4, 1, c.brow); r(18, 11, 4, 1, c.brow); }
   else if (face === 'love') { // wide open eyes, looking at someone dear (look: -1 left, +1 right)
@@ -433,14 +447,16 @@ function paintHead(r, who, face, f) {
   if (face === 'scared') {}
   else if (face === 'shock') r(15, 17, 3, 3, '#5b2020');
   else if (face === 'sad') { r(11, 11, 2, 1, '#1b0d08'); r(13, 10, 2, 1, '#1b0d08'); r(17, 10, 2, 1, '#1b0d08'); r(19, 11, 2, 1, '#1b0d08'); r(15, 18, 2, 1, c.lip); r(14, 19, 1, 1, c.lip); r(17, 19, 1, 1, c.lip); }
+  else if (face === 'serious') { r(14, 18, 4, 1, c.lip); r(13, 18, 1, 1, c.sshade); r(18, 18, 1, 1, c.sshade); }
   else if (face === 'smirk') { r(14, 18, 4, 1, c.lip); r(18, 17, 1, 1, c.lip); }
   else if (face === 'angry') { r(14, 18, 4, 1, '#6e2229'); r(13, 19, 1, 1, '#6e2229'); r(18, 19, 1, 1, '#6e2229'); r(12, 20, 1, 1, '#6e2229'); r(19, 20, 1, 1, '#6e2229'); }
+  else if (face === 'grin') { r(12, 17, 8, 1, '#5b2020'); r(12, 18, 8, 2, '#7e2f35'); r(13, 17, 6, 1, '#ffffff'); r(14, 19, 4, 1, '#e8808a'); r(13, 20, 6, 1, c.lip); }
   else if (face === 'happy' || face === 'love' || face === 'gaze') { r(14, 17, 4, 2, '#7e2f35'); r(15, 19, 2, 1, c.lip); }
   else { r(13, 17, 1, 1, c.lip); r(14, 18, 4, 1, c.lip); r(18, 17, 1, 1, c.lip); } // little smile
   if (kind === 'lasse') {
     // middle part with long curtain bangs, short sides
     r(10, 3, 12, 1, c.hair); r(9, 4, 14, 2, c.hair); r(8, 6, 16, 2, c.hair);
-    const bang = [7, 6, 5, 5, 4, 4, 4, 3, 3]; // width of each curtain, row by row from y=8
+    const shortH = f && f.shortHair, bang = shortH ? [7, 6, 5, 5, 4, 3, 3] : [7, 6, 5, 5, 4, 4, 4, 3, 3]; // width of each curtain, row by row from y=8
     bang.forEach((w, i) => { r(8, 8 + i, w, 1, c.hair); r(24 - w, 8 + i, w, 1, c.hair); });
     r(7, 8, 1, 6, c.hair); r(24, 8, 1, 6, c.hair);
     r(15, 3, 2, 5, c.lo); r(15, 8, 2, 1, c.skin);
@@ -493,6 +509,7 @@ function paintHead(r, who, face, f) {
     r(10, 0, 12, 1, '#c8323c'); r(8, 1, 16, 4, '#c8323c'); r(8, 4, 16, 1, '#a02430'); r(22, 1, 5, 3, '#c8323c'); r(25, 3, 3, 4, '#c8323c'); r(26, 6, 3, 3, '#ffffff'); r(11, 2, 3, 1, '#e8606a');
     r(7, 5, 18, 3, '#fbfbf6'); r(7, 7, 18, 1, '#dcdcd2');
   }
+  if (f && f.glasses) { const gl = '#7a808c', gh = '#b8bec8'; r(11, 13, 3, 1, gl); r(11, 17, 3, 1, gl); r(10, 14, 1, 3, gl); r(14, 14, 1, 3, gl); r(18, 13, 3, 1, gl); r(18, 17, 3, 1, gl); r(17, 14, 1, 3, gl); r(21, 14, 1, 3, gl); r(15, 14, 2, 1, gl); r(9, 14, 1, 1, gl); r(22, 14, 1, 1, gl); r(11, 13, 1, 1, gh); r(18, 13, 1, 1, gh); } // round grey glasses
 }
 
 // full body 32 x 57, feet end at y=55
@@ -519,7 +536,7 @@ function paintBody(draw, who, o) {
     r(11, 27, 10, 5, f.top); r(11, 32, 10, 3, f.top); r(10, 35, 12, 4, f.top); r(9, 39, 14, 4, f.top); r(8, 43, 16, 2, f.top);
     r(11, 26, 3, 1, f.top); r(18, 26, 3, 1, f.top); r(11, 28, 10, 1, f.shade); r(11, 32, 10, 1, f.shade);
     r(13, 36, 1, 8, f.shade); r(18, 35, 1, 9, f.shade); r(8, 44, 16, 1, f.shade);
-    for (const [x, y, k] of [[13, 30, '#e8607a'], [18, 29, '#e8a530'], [12, 34, '#6a8fd8'], [17, 34, '#e8607a'], [11, 38, '#e8a530'], [15, 40, '#e8607a'], [20, 38, '#6a8fd8'], [10, 42, '#e8607a'], [16, 43, '#e8a530'], [21, 42, '#e8607a']]) { r(x, y, 1, 1, k); r(x + 1, y + 1, 1, 1, '#7ea872'); }
+    if (!f.plain) for (const [x, y, k] of [[13, 30, '#e8607a'], [18, 29, '#e8a530'], [12, 34, '#6a8fd8'], [17, 34, '#e8607a'], [11, 38, '#e8a530'], [15, 40, '#e8607a'], [20, 38, '#6a8fd8'], [10, 42, '#e8607a'], [16, 43, '#e8a530'], [21, 42, '#e8607a']]) { r(x, y, 1, 1, k); r(x + 1, y + 1, 1, 1, '#7ea872'); }
   } else {
   const lx = girl ? 11 : 10, w = girl ? 4 : 5;
   r(lx, 34, 32 - 2 * lx, 4, f.pants);
@@ -527,13 +544,16 @@ function paintBody(draw, who, o) {
   if (f.wide) { r(9, 41 + ly, 6, 8, f.pants); r(17, 41 + ry, 6, 8, f.pants); }
   else if (!girl && !f.shorts && !f.robe) { r(9, 45 + ly, 6, 4, f.pants); r(17, 45 + ry, 6, 4, f.pants); } // relaxed, wider leg
   r(14, 39, 1, 10 + ly, f.pshade); r(17, 39, 1, 10 + ry, f.pshade);
+  if (f.baggy) { r(9, 34, 14, 4, f.pants); r(9, 38, 6, 11 + ly, f.pants); r(17, 38, 6, 11 + ry, f.pants); r(9, 38, 1, 11 + ly, f.pshade); r(22, 38, 1, 11 + ry, f.pshade); r(14, 39, 1, 10 + ly, f.pshade); r(17, 39, 1, 10 + ry, f.pshade); r(11, 42, 1, 4, f.pshade); r(20, 43, 1, 4, f.pshade); r(9, 48 + ly, 6, 1, f.pshade); r(17, 48 + ry, 6, 1, f.pshade); r(9, 34, 14, 1, f.pshade); }
   if (f.trim) { r(lx, 48 + ly, w, 1, '#ffffff'); r(17, 48 + ry, w, 1, '#ffffff'); }
   if (f.yellow) { r(lx, 34, 12, 1, f.yellow); r(lx, 41, w, 2, f.yellow); r(17, 41, w, 2, f.yellow); r(lx, 42, w, 1, f.pshade); r(17, 42, w, 1, f.pshade); }
   const hem = f.shorts ? 43 : f.robe ? 46 : 0; // bare legs below the shorts or the robe
   if (hem) { r(lx, hem, w, 49 - hem + ly, c.skin); r(17, hem, w, 49 - hem + ry, c.skin); r(lx, hem - 1, w, 1, f.pshade); r(17, hem - 1, w, 1, f.pshade); r(lx + w - 1, hem + 1, 1, 4, c.sshade); r(17 + w - 1, hem + 1, 1, 4, c.sshade); }
+  if (f.check) { const chk = (x, y) => r(x, y, 1, 1, ((x >> 1) + (y >> 1)) & 1 ? '#8e1c2a' : '#d8323c'); for (let y = 34; y < 49; y++) for (let x = lx; x < 32 - lx; x++) if (y < 38 || x < lx + w || x >= 17 && x < 17 + w) chk(x, y); }
   const foot = (x, y, dir) => {
     const s = girl ? 5 : 6, sx = dir < 0 ? x - 1 : x;
     if (f.boots) { r(sx, y - 3, s, 5, f.shoes); r(sx, y - 3, s, 1, '#f0d49a'); r(sx - (dir < 0 ? 1 : 0), y + 1, s + 1, 2, f.shoes); r(sx - (dir < 0 ? 1 : 0), y + 2, s + 1, 1, '#6d5238'); r(sx + 1, y - 1, 1, 1, '#4a3320'); r(sx + 3, y - 1, 1, 1, '#4a3320'); r(sx + 1, y, 1, 1, '#4a3320'); r(sx + 3, y, 1, 1, '#4a3320'); }
+    else if (f.slides) { r(sx, y, s, 2, '#e0a838'); r(sx + 1, y, s - 2, 1, '#f6d27a'); r(sx, y + 2, s, 1, '#fbfaf7'); r(sx + (dir < 0 ? 0 : s - 1), y + 1, 1, 1, c.skin); }
     else if (f.slippers) { r(sx, y, s, 3, f.shoes); r(sx + 1, y - 1, s - 2, 1, '#fffaf0'); r(sx, y + 2, s, 1, '#ddc9a2'); r(sx + 1, y + 1, 1, 1, '#fffaf0'); r(sx + 3, y, 1, 1, '#fffaf0'); }
     else if (f.shoes) { r(sx, y, s, 3, f.shoes); r(sx, y + 2, s, 1, f.sneakerStripes ? '#c9c9cf' : '#6d5238'); if (f.sneakerStripes) { r(sx + 1, y, 1, 2, '#2a2a30'); r(sx + 3, y, 1, 2, '#2a2a30'); } }
     else r(sx + 1, y, s - 2, 2, c.skin);
@@ -592,7 +612,13 @@ function paintBody(draw, who, o) {
     r(12, 21, 8, 4, '#cdac7e'); r(11, 22, 10, 2, '#cdac7e'); r(16, 25, 4, 9, '#cdac7e');
     r(13, 21, 1, 4, '#3b2c2a'); r(18, 21, 1, 13, '#3b2c2a'); r(11, 23, 10, 1, '#a9343c'); r(16, 29, 4, 1, '#a9343c'); r(16, 34, 1, 1, '#cdac7e'); r(19, 34, 1, 1, '#cdac7e');
   }
-  // arms: 'down', 'up', 'out' (towards a side), 'fore' and 'mid' (only the forearms), 'hold' (hand in hand)
+  if (f.suit) { // white shirt, dark red tie, lapels, and a green-red-green Gucci scarf hanging round the neck
+    const lb = '#d2b88e', mb = '#b89a6a', gg = '#8a6a42'; // the Gucci scarf: light brown with a darker GG pattern
+    r(14, 22, 4, 3, '#f6f6fa'); r(13, 23, 1, 9, f.shade); r(18, 23, 1, 9, f.shade); r(12, 23, 1, 3, f.shade); r(19, 23, 1, 3, f.shade); r(15, 22, 2, 2, '#8a1a2a'); r(15, 24, 2, 8, '#8a1a2a'); r(15, 24, 1, 8, '#a8283a'); r(16, 32, 1, 1, f.shade);
+    r(10, 21, 12, 3, lb); r(10, 23, 12, 1, mb); for (let x = 11; x < 21; x += 3) r(x, 22, 1, 1, gg);
+    for (const x of [10, 19]) { r(x, 24, 3, 12, lb); for (let y = 25; y < 35; y += 3) { r(x, y, 1, 1, gg); r(x + 2, y + 1, 1, 1, gg); r(x + 1, y + 2, 1, 1, gg); } r(x, 36, 3, 1, mb); r(x + 2, 24, 1, 12, mb); }
+  }
+  // arms: 'down', 'up', 'out'  (towards a side), 'fore' and 'mid' (only the forearms), 'hold' (hand in hand)
   const arm = (side, pose) => {
     if (pose === 'none') return;
     const x = f.round ? (side < 0 ? 5 : 24) : side < 0 ? (girl ? 8 : 7) : (girl ? 21 : 22);
@@ -619,12 +645,23 @@ function paintBody(draw, who, o) {
       if (f.shortSleeve) r(x, 29, 3, 6, c.skin);
       if (f.trim) r(x, 34, 3, 1, '#ffffff');
       r(x, 35, 3, 3, c.skin); wrist(x, 34, 3, 1);
+      if (f.nails && girl) { r(x, 36, 3, 1, '#f2b8b0'); r(x, 37, 3, 1, '#ffffff'); } // french nails
     }
     if (f.dress) r(side < 0 ? 8 : 20, 25, 4, 4, f.top); // the sleeve over the shoulder
   };
   arm(-1, o.left || o.arms || 'down'); arm(1, o.right || o.arms || 'down');
+  if (f.zebra) { // pink and red candy stripes with tiny black-and-white zebras on the top, the short sleeves and the trousers
+    const red = '#cf3b55', z = (x, y, k) => { if ((x + (k || 0)) % 4 < 2) r(x, y, 1, 1, red); };
+    for (let y = 25; y <= 33; y++) for (let x = 10; x <= 21; x++) z(x, y);
+    for (let y = 25; y <= 34; y++) for (const x of [8, 9, 10, 21, 22, 23]) z(x, y, 2);
+    for (let y = 34; y <= 48; y++) for (let x = 9; x <= 22; x++) if (y < 38 || x < 15 || x > 16) z(x, y, 1);
+    tinyZebra(r, 11, 26); tinyZebra(r, 16, 30); tinyZebra(r, 9, 40); tinyZebra(r, 17, 43); tinyZebra(r, 18, 36);
+  }
   paintHead(r, who, o.face || 'open', f);
+  if (f.vneck) { r(13, 23, 6, 1, c.skin); r(14, 24, 4, 1, c.skin); r(15, 25, 2, 1, c.skin); r(13, 23, 1, 1, f.shade); r(18, 23, 1, 1, f.shade); }
+  if (f.diamond) for (const x of [9, 22]) { r(x, 18, 1, 2, '#e4f6ff'); r(x, 20, 1, 1, '#ffffff'); r(x, 17, 1, 1, '#9fd4f0'); } // her diamond earrings are back
   if (f.gold) { const gold = '#ffc93c'; r(9, 17, 1, 3, gold); r(22, 17, 1, 3, gold); } // gold earrings
+  if (f.locket || f.goldLocket) { const gl8 = !!f.goldLocket, gd = gl8 ? '#e0a838' : '#c4cad6', gl = gl8 ? '#fff2b0' : '#ffffff', rd = gl8 ? '#f6d46a' : '#e4e8f2'; for (const [x, y] of [[11, 22], [12, 23], [13, 24], [14, 25], [20, 22], [19, 23], [18, 24], [17, 25]]) r(x, y, 1, 1, gd); r(14, 26, 2, 1, gd); r(17, 26, 2, 1, gd); r(14, 27, 5, 1, gd); r(15, 28, 3, 1, gd); r(16, 29, 1, 1, gd); r(15, 27, 3, 1, rd); r(16, 28, 1, 1, rd); r(14, 26, 1, 1, gl); } // heart locket (silver or golden)
   if (f.gold || f.necklace) { const white = '#eef2f8', purple = '#9b4fe0'; r(13, 23, 1, 1, white); r(14, 24, 1, 1, purple); r(15, 25, 2, 1, white); r(17, 24, 1, 1, purple); r(18, 23, 1, 1, white); r(15, 26, 2, 2, purple); } // white-gold necklace with purple stones
 }
 
@@ -682,6 +719,23 @@ function catRun(name, frame) {
     const paw = c.paws || (c.points ? c.dark : c.base);
     const legs = frame ? [3, 8, 13, 19] : [6, 7, 15, 16];
     for (const x of legs) { r(x, 13, 2, 3, c.points ? c.dark : c.base); r(x, 15, 2, 1, paw); }
+  });
+}
+
+// Rania seen from behind (for the search close-ups): curly dark hair, red top
+// a tiny zebra, 5 x 4 pixels
+function tinyZebra(r, x, y) {
+  const W = '#ffffff', B = '#17151b';
+  r(x + 3, y, 2, 1, W); r(x + 4, y, 1, 1, B); r(x, y + 1, 4, 1, W); r(x + 4, y + 1, 1, 1, W); r(x + 1, y + 1, 1, 1, B); r(x + 3, y + 1, 1, 1, B); r(x, y + 2, 4, 1, W); r(x + 2, y + 2, 1, 1, B); r(x, y + 3, 1, 1, B); r(x + 3, y + 3, 1, 1, B);
+}
+function raniaBack(pj) {
+  return cached(pj ? 'raniaBackZ' : 'raniaBack', 30, 44, r => {
+    const hair = '#2c1b16', hi = '#53342a', top = pj ? '#f6b0c0' : '#1a1a20', sh = pj ? '#e08ea4' : '#0e0e12', lt = pj ? '#ffd0dc' : '#2e2e38';
+    r(8, 29, 14, 14, top); r(7, 32, 16, 11, top); r(8, 29, 14, 1, lt); r(8, 40, 14, 3, sh); r(7, 36, 2, 7, sh); r(21, 36, 2, 7, sh); r(14, 31, 2, 12, sh);
+    if (pj) { for (let y = 30; y <= 43; y++) for (let x = 7; x <= 22; x++) if (x % 4 < 2) r(x, y, 1, 1, '#cf3b55'); tinyZebra(r, 9, 32); tinyZebra(r, 16, 36); tinyZebra(r, 11, 40); }
+    r(9, 1, 12, 2, hair); r(7, 3, 16, 4, hair); r(5, 6, 20, 12, hair); r(4, 12, 22, 10, hair); r(5, 21, 20, 8, hair); r(8, 27, 5, 5, hair); r(17, 27, 5, 5, hair); r(11, 27, 8, 3, hair);
+    for (const [x, y] of [[3, 9], [25, 10], [2, 15], [26, 16], [3, 21], [26, 22], [5, 27], [24, 28], [9, 31], [20, 31], [6, 3], [22, 4], [12, 0], [17, 0]]) r(x, y, 2, 2, hair);
+    for (const [x, y, w] of [[10, 3, 3], [17, 5, 2], [7, 9, 2], [21, 11, 2], [12, 12, 3], [8, 17, 2], [18, 18, 3], [13, 23, 2], [7, 23, 2], [21, 25, 2], [14, 8, 2], [11, 20, 2]]) r(x, y, w, 1, hi);
   });
 }
 
@@ -926,7 +980,7 @@ function startInterlude(n) {
       let t = LEVELS[n].intro && LEVELS[n].intro();
       if (!t) { t = el('div', 'title day' + n); t.append(el('h2', '', `Day ${n}`), el('h1', '', LEVELS[n].title)); }
       overlay.append(t);
-      say(LEVELS[n].teaser, button('Continue', () => setScene(LEVELS[n].scene)));
+      say(LEVELS[n].teaser, button(LEVELS[n].button || 'Continue', () => setScene(LEVELS[n].scene)));
       sfx.win();
     },
     draw() {
@@ -3811,6 +3865,1281 @@ const game5 = {
 };
 if (PREVIEW) { window.__game5 = game5; window.__ing = { ING, INGSPR, DISH5, dish5, headOnly }; }
 LEVELS[5].scene = game5;
+
+// ---------- Day 6: Rania's old room (find the lost earrings) ----------
+let EARRINGS_AT = 'nightstand'; // the earrings are always under the nightstand
+const srnd = n => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+const lerp = (a, b, p) => a + (b - a) * p;
+const GOLD6 = '#d9b04a', PURPLE6 = '#9b4fe0';
+// the room is a long side-scrolling stage, like the bedroom on Day 1: you walk past the walls of the room one after another
+const WW6 = 1140, YMIN6 = 146, YMAX6 = 172;
+let cam6 = 0;
+// the places she can search: rect = clickable area (world coordinates), stand = where she walks to
+// the two bed drawers that are stuck (nothing to search)
+const STUCK6 = [[366, 125, 122, 9], [490, 135, 122, 9]];
+const SPOTS6 = [
+  { id: 'closet', name: 'The closet', rect: [16, 10, 160, 104], stand: [96, 152] },
+  { id: 'mirror', name: 'Behind the mirror', rect: [206, 50, 30, 66], stand: [224, 152] },
+  { id: 'covers', name: 'Under the covers', rect: [370, 78, 196, 44], stand: [468, 150] },
+  { id: 'drawer2', name: 'Lower left bed drawer', rect: [366, 135, 122, 9], stand: [427, 158] },
+  { id: 'drawer3', name: 'Upper right bed drawer', rect: [490, 125, 122, 9], stand: [551, 158] },
+  { id: 'brian', name: 'Brian', rect: [584, 50, 32, 50], stand: [600, 150] },
+  { id: 'nightstand', name: 'Under the nightstand', rect: [634, 98, 38, 44], stand: [652, 152] },
+  { id: 'bookshelf', name: 'The bookshelf', rect: [878, 6, 50, 132], stand: [902, 152] },
+  { id: 'desk', name: 'Under the desk', rect: [934, 88, 122, 54], stand: [960, 158] }
+];
+// ---------- what she finds (placeholder texts: Lasse will write the real ones) ----------
+let PJ6 = false; // after she opens the pyjama drawer she wears the zebra pyjamas for the rest of the day
+const FIND6 = {
+  covers: { text: 'The covers are moving... it is LASSE, trying to scare you!', art: null },
+  brian: { text: 'OH - what the hell is Lassa doing here?!', art: (x, y) => artLassa(x, y) },
+  drawer2: { text: 'This drawer has been occupied by Lasse\u2019s clothes from Johnson Street. No earrings in sight.', art: null },
+  drawer3: { text: 'My Pyjama sets! Actually... I should get cozy first', art: null },
+  bookshelf: { text: 'Omg these are all of Lasse\u2019s letters!', art: (x, y) => artLoveLetters(x, y) },
+  desk: { text: 'My old PHIL 414 essay... an A of course!', art: (x, y) => artEssay(x, y) },
+  mirror: { text: 'I COMPLETELY FORGOT ABOUT THIS PICTURE BEING HERE!!', art: (x, y) => drawPhoto6(x, y) },
+  nightstand: { text: 'A lighter and three hair ties. No earrings.', art: (x, y) => artLighter(x, y) },
+  'closet:1': { text: 'Lasse\u2019s Necessaire... His stuff really is everywhere. Hrmpf', art: (x, y) => artNecessaire(x, y) },
+  'closet:2': { text: 'My cutest bra! But still no earrings :(', art: (x, y) => artBra(x, y) },
+  'closet:4': { text: 'OHHH my Norbert belt', art: (x, y) => artBelt(x, y) },
+  'closet:6': { text: 'My pink perfume. I need a spray. And another one. And another', art: (x, y) => artPerfume(x, y) },
+  'closet:8': { text: 'All this jewelry but my diamond earrings are nowhere to be found...', art: (x, y) => artJewels(x, y) },
+  'closet:13': { text: 'Lasse\u2019s NyQuil. I can\u2019t let him get it, he already falls asleep quick enough', art: (x, y) => artNyquil(x, y) }
+};
+// the closet, laid out like Lasse\u2019s numbered drawing. Zones are given in drawing coordinates and mapped onto the close-up
+const SHOW_NUMS6 = false; // draft: show the numbers of the drawing on the zones
+const csx = x => 22 + (x - 405) * .266, csy = y => 4 + (y - 150) * .185;
+const CZ6 = [ // [number, x0, y0, x1, y1]
+  [1, 405, 150, 1450, 310], [2, 405, 310, 725, 445], [3, 725, 310, 968, 445], [4, 968, 310, 1450, 445],
+  [5, 405, 450, 910, 745], [6, 915, 450, 1055, 530], [7, 915, 532, 1055, 585], [8, 915, 587, 1055, 720],
+  [9, 915, 722, 1055, 803], [10, 915, 805, 1055, 940], [11, 1070, 450, 1450, 825], [12, 425, 750, 760, 940],
+  [13, 780, 745, 890, 915], [14, 1075, 828, 1450, 915]
+];
+const CNAME6 = { 1: 'Top shelf', 2: 'Shelf (left)', 3: 'Shelf (middle)', 4: 'Shelf (right)', 5: 'Left clothes rail', 6: 'Skincare and perfume', 7: 'Makeup', 8: 'Jewelry stand', 9: 'Jeans', 10: 'Pants', 11: 'Right clothes rail', 12: 'Big drawer unit', 13: 'Small drawer unit', 14: 'Shoes' };
+const CNOTE6 = { 3: 'Thin and thick sweaters and long-sleeves.', 5: 'Button-down shirts, sweaters, dresses...', 7: 'A whole lotta makeup.', 9: 'Jeans, Jean Skirts and more Jeans', 10: 'Even more Pants', 11: 'Jackets, coats and fancy dresses.', 12: 'Just a bunch of my towels... Now that I found Lassa I maybe should go grab one... Hmm...', 14: 'So many shoes!' };
+const CLOSET6 = CZ6.map(([n, x0, y0, x1, y1]) => ({ key: 'closet:' + n, num: n, no: !!CNOTE6[n], note: CNOTE6[n], label: CNAME6[n], rect: [Math.round(csx(x0)), Math.round(csy(y0)), Math.round(csx(x1) - csx(x0)), Math.round(csy(y1) - csy(y0))] }));
+// ---------- little item pictures ----------
+function artEarrings(x, y, t) {
+  for (const sd of [-1, 1]) {
+    const cx = x + sd * 8;
+    R(cx, y - 2, 1, 11, GOLD6); R(cx, y + 9, 1, 1, '#a88a2a'); // the pin
+    R(cx - 3, y - 7, 7, 6, '#a88a2a'); R(cx - 2, y - 8, 5, 8, GOLD6); R(cx - 3, y - 6, 7, 4, GOLD6); // gold setting
+    R(cx - 1, y - 7, 3, 5, '#e8f6ff'); R(cx - 2, y - 6, 5, 3, '#e8f6ff'); R(cx, y - 6, 1, 2, '#ffffff'); R(cx + 1, y - 4, 1, 1, '#a8d0f0'); // the diamond
+  }
+  const k = Math.floor(t / 150) % 4;
+  for (const [dx, dy, ph] of [[-17, -8, 0], [15, -10, 1], [0, -15, 2], [-6, 12, 3], [9, 11, 0]]) if ((k + ph) % 4 < 2) { R(x + dx, y + dy - 2, 1, 5, '#fffbe0'); R(x + dx - 2, y + dy, 5, 1, '#fffbe0'); }
+}
+function artNecessaire(x, y) { R(x - 12, y - 10, 5, 9, '#f4f4f8'); R(x - 12, y - 10, 5, 2, '#8fc4ea'); R(x - 5, y - 12, 4, 11, '#e8b8c4'); R(x + 2, y - 9, 5, 8, '#f4f4f8'); R(x + 2, y - 9, 5, 2, '#7ab456'); R(x - 14, y - 4, 28, 14, '#c9a888'); R(x - 14, y - 4, 28, 3, '#dcc0a0'); R(x - 14, y + 7, 28, 3, '#a88868'); R(x - 14, y - 1, 28, 1, '#3a2a20'); for (let i = 0; i < 6; i++) R(x - 12 + i * 5, y + 2, 3, 3, '#d4b698'); R(x + 10, y - 3, 3, 4, '#d9b04a'); }
+function artBra(x, y) { R(x - 11, y - 8, 1, 6, '#b8d8f4'); R(x + 10, y - 8, 1, 6, '#b8d8f4'); for (const sd of [-1, 1]) { ell(R, x + sd * 6, y, 6, 5, '#9cc8ec'); ell(R, x + sd * 6, y - 1, 4, 3, '#b8d8f4'); R(x + sd * 6 - 3, y - 3, 1, 2, '#ffffff'); R(x + sd * 6 + 2, y - 3, 1, 2, '#ffffff'); R(x + sd * 6 - 1, y - 1, 1, 1, '#2a2a40'); R(x + sd * 6 + 1, y - 1, 1, 1, '#2a2a40'); } R(x - 12, y + 6, 24, 2, '#9cc8ec'); R(x - 1, y - 1, 2, 3, '#7aa8d4'); }
+function artBelt(x, y) { disc(x, y, 12, '#2a1a10'); disc(x, y, 11, '#7a4a2a'); disc(x, y, 7, '#2a1a10'); disc(x - 1, y, 6, '#16121a'); for (let i = 0; i < 8; i++) R(x - 10 + i * 3, y + 6 + (i % 2), 2, 1, '#5a3418'); R(x + 3, y - 14, 12, 10, '#2a1a10'); R(x + 4, y - 13, 10, 8, '#6a8a3a'); R(x + 6, y - 11, 6, 4, '#2a3a18'); R(x + 7, y - 10, 1, 1, '#ffe27a'); R(x + 10, y - 10, 1, 1, '#ffe27a'); R(x - 14, y - 10, 10, 2, '#7a4a2a'); }
+function artPerfume(x, y) { for (let k = 0; k < 7; k++) { R(x - 10 - k % 2, y - 2 - k * 3, 3, 2, '#ff7ab0'); R(x + 8 + k % 2, y - 2 - k * 3, 3, 2, '#ff7ab0'); } R(x - 8, y - 20, 16, 24, '#f06aa0'); R(x - 8, y - 20, 4, 24, '#f890c0'); R(x + 5, y - 20, 3, 24, '#c84880'); for (let k = 0; k < 4; k++) { R(x - 2, y - 24 + k * 2, 2, 2, '#ff7ab0'); } R(x - 5, y - 28, 10, 8, '#d9b04a'); R(x - 5, y - 28, 10, 2, '#f0d27a'); R(x - 4, y - 8, 8, 6, '#ffe8f2'); }
+function artJewels(x, y, t) { const gold = '#e8c040', pr = '#f4f0e8'; ell(R, x - 14, y - 6, 5, 5, gold); ell(R, x - 14, y - 6, 3, 3, '#16121a'); ell(R, x - 2, y - 6, 5, 5, gold); ell(R, x - 2, y - 6, 3, 3, '#16121a'); R(x + 7, y - 10, 2, 8, gold); disc(x + 8, y - 1, 3, pr); R(x + 13, y - 10, 2, 8, gold); disc(x + 14, y - 1, 3, pr); R(x - 14, y + 4, 2, 2, '#e8606e'); R(x - 8, y + 4, 2, 2, '#e8606e'); R(x - 2, y + 4, 2, 2, '#6ab8e8'); R(x + 3, y + 4, 2, 2, '#6ab8e8'); R(x + 10, y + 4, 3, 3, '#9b4fe0'); for (let i = -12; i <= 12; i++) R(x + i, y + 10 + Math.round(i * i / 40), 1, 1, gold); if (Math.floor((t || 0) / 200) % 2) { R(x - 14, y - 14, 1, 3, '#fffbe0'); R(x - 15, y - 13, 3, 1, '#fffbe0'); } }
+function artNyquil(x, y) { R(x - 7, y - 14, 14, 3, '#f4f4f8'); R(x - 8, y - 11, 16, 22, '#3aa86a'); R(x - 8, y - 11, 4, 22, '#58c488'); R(x - 8, y - 4, 16, 9, '#f4f4f8'); R(x - 8, y - 4, 16, 2, '#2a5aa0'); R(x - 6, y - 1, 12, 2, '#2a5aa0'); R(x + 9, y - 2, 7, 10, '#a8e8c0'); R(x + 9, y + 2, 7, 6, '#3aa86a'); }
+function artLassa(x, y) { // Lassa: a red rose-shaped toy (no face): bloom on a short silicone stem, centred on the bloom
+  R(x + 5, y - 3, 20, 7, OUT6); R(x + 6, y - 2, 18, 5, '#8a1424'); R(x + 6, y - 2, 18, 1, '#b8283a'); R(x + 6, y + 2, 18, 1, '#5a0c18'); R(x + 20, y - 3, 5, 7, OUT6); R(x + 21, y - 2, 3, 5, '#6a1020');
+  ell(R, x, y, 11, 11, OUT6); ell(R, x, y, 10, 10, '#a81828'); ell(R, x, y, 8, 8, '#d8323c');
+  ell(R, x + 1, y + 1, 6, 6, '#b81f30'); ell(R, x + 1, y + 1, 4, 4, '#d8323c'); ell(R, x, y, 2, 2, '#8a1424'); R(x - 1, y - 1, 2, 2, '#6a1020');
+  R(x - 8, y - 4, 1, 6, '#8a1424'); R(x + 5, y - 7, 4, 1, '#8a1424'); R(x - 5, y + 6, 6, 1, '#8a1424'); R(x - 7, y - 7, 5, 1, '#f06070'); R(x + 2, y - 9, 4, 1, '#f06070'); R(x + 7, y - 4, 1, 3, '#f06070');
+}
+const artLasseClothes = (x, y) => stack6(x - 12, y + 8, 24, ['#2d3f66', '#2f4d36', '#f4f4f2', '#1c1b22']);
+const artPJs = (x, y) => { stack6(x - 13, y + 8, 26, ['#24202b', '#f0a0b8', '#cfe6f4', '#f6f6f8']); for (let i = 0; i < 6; i++) R(x - 11 + i * 4, y + 4 - 4, 2, 4, '#d8404e'); };
+function artLoveLetters(x, y) { // a wooden box with a stack of love letters (envelopes with little hearts)
+  R(x - 20, y - 4, 40, 22, OUT6); R(x - 19, y - 3, 38, 20, '#a8744a'); R(x - 19, y - 3, 38, 3, '#c8946a'); R(x - 19, y + 14, 38, 3, '#7a4a2a'); R(x - 1, y + 4, 2, 6, '#e8c040'); R(x - 3, y + 3, 6, 3, '#e8c040');
+  const env = [['#fbf6ee', -14, -14, -6], ['#f6d8e0', -4, -17, 3], ['#fbf6ee', 6, -13, -3], ['#e8e0f4', -9, -10, 0]];
+  for (const [c, ex, ey] of env) { R(x + ex - 1, y + ey - 1, 20, 15, OUT6); R(x + ex, y + ey, 18, 13, c); for (let k = 0; k < 6; k++) R(x + ex + k * 3, y + ey + k, 18 - k * 6 >= 0 ? 18 - k * 6 : 1, 1, 'rgba(0,0,0,.14)'); heart(x + ex + 9, y + ey + 7, 1, '#e4506e'); }
+  R(x - 20, y + 2, 40, 1, '#5a3a20');
+}
+function artEssay(x, y) { // a sheet of paper: typed lines, title and a big red A with a circle
+  R(x - 15, y - 21, 30, 40, OUT6); R(x - 14, y - 20, 28, 38, '#fbf8f0'); R(x - 14, y - 20, 28, 1, '#ffffff'); R(x - 14, y + 17, 28, 1, '#e0d8c8');
+  R(x - 9, y - 16, 14, 2, '#2a2a32'); R(x - 9, y - 12, 10, 1, '#6a6a76');
+  for (let k = 0; k < 9; k++) R(x - 10, y - 6 + k * 3, 20 - (k % 3) * 3, 1, '#4a4a56');
+  disc(x + 8, y - 15, 6, '#c8323c'); disc(x + 8, y - 15, 5, '#fbf8f0'); R(x + 5, y - 12, 7, 1, '#c8323c'); R(x + 6, y - 14, 1, 3, '#c8323c'); R(x + 10, y - 14, 1, 3, '#c8323c'); R(x + 6, y - 18, 5, 1, '#c8323c'); R(x + 7, y - 19, 3, 1, '#c8323c'); R(x + 5, y - 16, 1, 3, '#c8323c'); R(x + 11, y - 16, 1, 3, '#c8323c'); R(x + 6, y - 15, 5, 1, '#c8323c');
+  R(x - 3, y + 11, 12, 1, '#c8323c'); R(x - 11, y - 2, 4, 1, '#c8323c'); R(x - 14, y - 22, 6, 3, '#a8acb8');
+}
+function artSock(x, y) { R(x - 5, y - 10, 9, 14, '#f4f4f8'); R(x - 5, y + 2, 15, 7, '#f4f4f8'); R(x - 5, y - 8, 9, 2, '#c8323c'); R(x - 5, y - 4, 9, 2, '#c8323c'); R(x + 7, y + 3, 3, 5, '#d8d8e4'); R(x - 5, y + 8, 15, 1, '#c8c8d4'); }
+function artDust(x, y) { for (const [dx, dy, r] of [[-12, 2, 6], [2, 0, 8], [14, 4, 5]]) { disc(x + dx, y + dy, r, '#8b8794'); disc(x + dx - 1, y + dy - 1, r - 2, '#aaa6b4'); } R(x - 4, y - 14, 8, 2, '#c8a060'); R(x - 5, y - 12, 10, 12, '#e8d9a8'); R(x - 5, y - 8, 10, 3, '#e8923a'); }
+function artHegel(x, y) { R(x - 10, y - 12, 20, 24, '#2f5a3a'); R(x - 10, y - 12, 4, 24, '#1f4028'); R(x + 8, y - 10, 2, 20, '#f4ead8'); R(x - 3, y - 7, 10, 2, '#e8c040'); R(x - 3, y - 2, 10, 2, '#e8c040'); R(x - 3, y + 3, 6, 2, '#e8c040'); }
+function artBox(x, y) { R(x - 12, y - 6, 24, 16, '#c89a60'); R(x - 12, y - 6, 24, 4, '#dcb078'); R(x - 4, y - 6, 8, 4, '#a87840'); R(x - 8, y + 1, 10, 5, '#f4ead8'); R(x - 7, y + 3, 6, 1, '#8a8a90'); }
+function drawPhoto6(cx, cy) { // the framed photo behind the mirror, 66 x 52, centred on (cx, cy)
+  const x = cx - 33, y = cy - 26, ix = x + 3, iy = y + 3;
+  R(x - 1, y - 1, 68, 54, OUT6); R(x, y, 66, 52, '#f6f1e4'); R(x, y + 48, 66, 4, '#e8dfc8'); R(x, y, 66, 1, '#ffffff');
+  g.save(); g.beginPath(); g.rect(ix, iy, 60, 44); g.clip();
+  // a bush behind, a wooden bench in front
+  R(ix, iy, 60, 44, '#2f6a3a'); R(ix, iy, 60, 9, '#4a8a52');
+  for (let i = 0; i < 60; i++) { const bx = ix + Math.floor(srnd(i * 1.7) * 60), by = iy + Math.floor(srnd(i * 2.9) * 38); ell(R, bx, by, 4 + (i % 3), 3 + (i % 2), ['#1f5a2e', '#3a7a46', '#276a36', '#4f9a5a'][i % 4]); }
+  for (let i = 0; i < 16; i++) R(ix + Math.floor(srnd(i * 5.3) * 58), iy + 4 + Math.floor(srnd(i * 3.1) * 28), 2, 2, i % 3 ? '#f0b8c8' : '#fff4d0');
+  R(ix, iy + 22, 60, 3, '#7a5230'); R(ix, iy + 22, 60, 1, '#a87a4a'); R(ix, iy + 30, 60, 3, '#7a5230'); R(ix, iy + 30, 60, 1, '#a87a4a'); R(ix + 3, iy + 22, 3, 22, '#5a3a20'); R(ix + 54, iy + 22, 3, 22, '#5a3a20'); // bench back
+  g.drawImage(person('rania', { outfit: 'raniaPurple', face: 'love', arms: 'down' }), 3, 0, 26, 42, ix + 5, iy + 4, 26, 42);
+  g.drawImage(person('lasseBr', { outfit: 'lasseSuit', face: 'happy', arms: 'down' }), 3, 0, 26, 42, ix + 29, iy + 2, 26, 42);
+  R(ix, iy + 37, 60, 7, '#9a6a3a'); R(ix, iy + 37, 60, 1, '#c8955a'); R(ix, iy + 41, 60, 3, '#6a4426'); R(ix, iy + 39, 60, 1, '#8a5a30'); // bench seat
+  g.restore();
+}
+function artPolaroid(x, y) { R(x - 14, y - 18, 28, 34, '#fbf6ee'); R(x - 14, y + 14, 28, 2, '#d8d0c0'); R(x - 11, y - 15, 22, 22, '#8fc4ea'); R(x - 11, y + 2, 22, 5, '#7ab456'); const a = headOnly('rania', 'happy', 'raniaRed'), b = headOnly('lasse', 'happy', 'lasseDay'); g.drawImage(a, x - 10, y - 11, 11, 9); g.drawImage(b, x - 1, y - 11, 11, 9); heart(x - 3, y + 8, 1, '#e4506e'); }
+function artLighter(x, y) { R(x - 12, y - 8, 8, 14, '#c8323c'); R(x - 12, y - 11, 8, 3, '#8a8f9c'); R(x - 11, y - 14, 2, 3, '#ffb03a'); for (let i = 0; i < 3; i++) { disc(x + 4 + i * 5, y + 2, 2, '#f0a0c0'); R(x + 3 + i * 5, y + 1, 3, 1, '#ffffff'); } }
+function artDress(x, y) { R(x - 5, y - 14, 3, 6, '#f2b7c4'); R(x + 2, y - 14, 3, 6, '#f2b7c4'); R(x - 6, y - 9, 12, 8, '#e08aa0'); for (let i = 0; i < 12; i++) R(x - 7 - Math.floor(i / 3), y - 1 + i, 14 + Math.floor(i / 3) * 2, 1, i % 2 ? '#d0728a' : '#e08aa0'); }
+function artShoe(x, y) { R(x - 12, y - 2, 24, 8, '#f4f4f8'); R(x - 12, y - 8, 10, 7, '#f4f4f8'); R(x - 12, y + 4, 24, 3, '#c8c8d4'); R(x - 2, y - 4, 10, 2, '#c8323c'); R(x - 10, y - 6, 2, 2, '#2a2a32'); R(x - 5, y - 6, 2, 2, '#2a2a32'); }
+
+// ---------- the room, drawn as a plan from above with the top wall in view ----------
+// bricks fill the lower-right half of a rectangle (split by the diagonal from its upper-right to its lower-left corner)
+function brickTri6(x0, y0, x1, y1) {
+  const hh = y1 - y0, ww = x1 - x0;
+  g.save(); g.beginPath(); g.moveTo(x1, y0); g.lineTo(x1, y1);
+  for (let y = y1 - 1; y >= y0; y--) { const xs = Math.round(x1 - ww * (y - y0) / hh); g.lineTo(xs, y + 1); g.lineTo(xs, y); }
+  g.closePath(); g.clip(); brickWall(x0, y0, ww, hh); g.restore();
+}
+function brickWall(x, y, w, h) {
+  R(x, y, w, h, '#cfc2b0');
+  for (let r = 0, yy = y; yy < y + h; r++, yy += 4) for (let xx = x - (r % 2) * 5; xx < x + w; xx += 11) { const c = srnd(r * 31 + xx) < .3 ? '#8c4f48' : srnd(r * 17 + xx) < .6 ? '#a45a4a' : '#b8695a'; const x0 = Math.max(x, xx), x1 = Math.min(x + w, xx + 10); if (x1 > x0) R(x0, yy, x1 - x0, Math.min(3, y + h - yy), c); }
+}
+function tapestry(x, y, w, h, t) {
+  R(x, y, w, h, '#8a2f3a'); R(x + 3, y + 2, w - 6, h - 2, '#f0e3c8'); R(x + 4, y + 3, w - 8, h - 3, '#223a68');
+  const n = Math.floor(Math.sqrt(w * h) * .8);
+  for (let i = 0; i < n; i++) { const sx = x + 8 + srnd(i * 3.1) * (w - 16), sy = y + 4 + srnd(i * 5.7) * (h - 6); R(sx, sy - 1, 1, 3, '#e9c46a'); R(sx - 1, sy, 3, 1, '#e9c46a'); }
+  const m = Math.min(w, h) / 9;
+  disc(x + w * .22, y + h * .5, Math.max(3, Math.round(m)), '#f0d27a'); disc(x + w * .22 + Math.round(m * .5), y + h * .5 - Math.round(m * .3), Math.max(2, Math.round(m * .8)), '#223a68');
+  disc(x + w * .78, y + h * .36, Math.max(3, Math.round(m)), '#f0d27a'); disc(x + w * .78 + Math.round(m * .5), y + h * .36 - Math.round(m * .3), Math.max(2, Math.round(m * .8)), '#223a68');
+  R(x + w * .5, y + h * .4, 6, 3, '#d8683a'); R(x + w * .5 + 6, y + h * .4 + 1, 2, 1, '#d8683a'); R(x + w * .5 - 2, y + h * .4 - 1, 2, 5, '#d8683a');
+  for (let i = 0; i < 3; i++) { const lx = x + w * (.2 + i * .3); for (let yy = y + 3; yy < y + h - 2; yy += 5) { const on = (Math.floor(t / 400) + yy + i) % 3; R(lx, yy, 2, 2, on ? '#fff2b0' : '#ffd86a'); if (!on) { R(lx - 1, yy, 1, 2, 'rgba(255,230,150,.35)'); R(lx + 2, yy, 1, 2, 'rgba(255,230,150,.35)'); } } }
+}
+// ---------- the intro picture: a bird's-eye view of the whole room, in the same order as the game (left to right: closet, mirror, lamp, bed, nightstand, window, armchair, bookshelf, desk, door) ----------
+function planWall6(t) {
+  R(0, 0, W, 30, '#ece6d8'); // white plaster
+  brickWall(66, 3, 254, 25); brickTri6(11, 3, 66, 28);
+  tapestry(150, 3, 150, 25, t);
+  R(0, 28, W, 2, '#b8a88c');
+  R(0, 0, W, 3, '#7a8088'); R(0, 2, W, 1, '#565b62'); R(0, 0, W, 1, '#9aa0a8'); // ceiling pipe
+  // tall standing mirror in the corner (gold frame)
+  R(19, 3, 18, 27, '#566070'); R(20, 4, 16, 25, '#98a1af'); R(22, 6, 12, 21, '#a9c4d6'); R(23, 8, 2, 9, '#eaf6fc'); R(28, 18, 1, 5, '#d4eaf6');
+  // floor lamp: cream shade, dark wooden pole
+  R(76, 11, 16, 3, '#fff3d0'); R(75, 14, 18, 8, '#f3e6c0'); R(74, 22, 20, 2, '#d8c898'); R(83, 24, 2, 18, '#6b3a20'); R(80, 41, 9, 3, '#4a2a1c');
+  // poster of mushrooms
+  R(101, 5, 18, 23, '#d8d0bc'); R(102, 6, 16, 21, '#f6f1e4');
+  for (let i = 0; i < 9; i++) { const mx = 104 + (i % 3) * 5, my = 9 + Math.floor(i / 3) * 6; R(mx, my + 2, 1, 2, '#e8e0d0'); R(mx - 1, my, 3, 2, ['#c8323c', '#c8823a', '#8a5a3a'][(i + Math.floor(i / 3)) % 3]); R(mx, my, 1, 1, '#ffffff'); }
+  // Chinese hand fan: red silk, gold rim, tassel
+  disc(128, 14, 7, '#d9b04a'); disc(128, 14, 6, '#c8323c'); for (let a = -2; a <= 2; a++) seg(128, 20, 128 + a * 3, 10, 1, '#f0d27a'); R(127, 20, 2, 5, '#d9b04a'); R(127, 25, 2, 4, '#c8323c'); R(128, 29, 1, 1, '#c8323c');
+}
+function planFloor6() {
+  R(0, 30, W, 150, '#b58558');
+  for (let y = 30, i = 0; y < 172; y += 7, i++) { if (i % 2) R(16, y, 296, 6, '#bb8c5f'); R(16, y, 296, 1, '#9a6e47'); for (let x = 16 + (i * 37) % 23; x < 312; x += 23) R(x, y + 1, 1, 6, '#a47650'); }
+  R(0, 30, 16, 142, '#ece6d8'); R(15, 30, 1, 142, '#b8a88c'); // white wall on the left
+  brickWall(312, 30, 8, 142); R(311, 30, 1, 142, '#7a5a48'); // brick wall on the right
+  R(0, 172, W, 8, '#ece6d8'); R(0, 171, W, 1, '#c8bca0'); R(0, 172, W, 1, '#b8a88c'); // white wall at the bottom
+}
+function planRugs6() {
+  // big red Persian rug: from under the bed all the way under the desk
+  R(98, 30, 214, 130, '#5a1018'); R(100, 30, 212, 127, '#f0e3c8'); R(102, 30, 210, 124, '#5a1018'); R(106, 30, 206, 120, '#f0e3c8'); R(108, 30, 204, 118, '#8a1c24');
+  for (let x = 122; x < 312; x += 20) for (const y of [122, 136]) { diamond6(x, y, 6, '#f0e3c8'); diamond6(x, y, 4, '#5a1018'); diamond6(x, y, 2, '#e8c878'); R(x, y, 1, 1, '#8a1c24'); }
+  for (let x = 132; x < 312; x += 20) { R(x - 1, 129, 3, 1, '#f0e3c8'); R(x, 128, 1, 3, '#f0e3c8'); }
+  for (let x = 100; x < 312; x += 2) R(x, 157, 1, 4, '#e8dcc0');
+  // round rug in the corner, under the standing mirror
+  disc(56, 58, 31, '#9a6a3a'); disc(56, 58, 29, '#e6d6b8'); disc(56, 58, 23, '#a8442e'); disc(56, 58, 20, '#e6d6b8'); disc(56, 58, 10, '#c8a478');
+  for (let a = 0; a < 12; a++) R(56 + Math.cos(a / 12 * 6.28) * 26 - 1, 58 + Math.sin(a / 12 * 6.28) * 26 - 1, 2, 2, '#a8442e');
+  R(21, 28, 14, 3, 'rgba(40,20,10,.35)'); // the mirror\u2019s feet
+}
+function planBed6(t) {
+  const rose = (x, y, w, h, base) => { R(x, y, w, h, base); for (let i = 0; i < w * h / 14; i++) { const rx = x + 1 + srnd(i * 2.3 + x) * (w - 3), ry = y + 1 + srnd(i * 4.1 + y) * (h - 3); R(rx, ry, 2, 1, '#e58aa0'); R(rx, ry + 1, 1, 1, '#8aa870'); } };
+  // a high bed on four black drawers (2 stacks of 2)
+  R(103, 29, 210, 83, '#1a1a20'); R(104, 95, 208, 15, '#101016'); R(104, 95, 208, 1, '#3a3a44');
+  for (const x of [106, 209]) for (const y of [97, 103]) { R(x, y, 101, 5, '#23232b'); R(x, y, 101, 1, '#4a4a56'); R(x, y + 4, 101, 1, '#0a0a0e'); R(x + 45, y + 2, 11, 1, '#8a8f98'); }
+  // white bedding with little roses underneath, only its outline shows
+  rose(104, 30, 208, 66, '#f4efe4');
+  // the red blanket lying on top
+  R(107, 33, 166, 60, '#7a1f30'); R(107, 33, 166, 2, '#a03a4c'); R(107, 91, 166, 2, '#5a1424'); R(107, 33, 2, 60, '#8a2a3c'); R(271, 33, 2, 60, '#5a1424');
+  for (let i = 0; i < 8; i++) { R(116 + i * 19, 40 + (i % 3) * 14, 13, 1, '#8a2a3c'); R(124 + i * 18, 78 - (i % 2) * 8, 9, 1, '#661828'); }
+  for (let k = 0; k < 9; k++) R(109, 35 + k, 9 - k, 1, '#c8505e');
+  // the long olive pillow against the back wall
+  R(176, 31, 128, 11, '#5d6a38'); R(176, 31, 128, 2, '#7a8650'); R(176, 40, 128, 2, '#46512a');
+  // head of the bed is on the right: white pillows at the wall, red pillows in front of them
+  rose(291, 43, 20, 25, '#f4efe4'); R(291, 66, 20, 2, '#d8d0c0'); rose(291, 69, 20, 25, '#f4efe4'); R(291, 92, 20, 2, '#d8d0c0');
+  for (const y of [44, 69]) { R(272, y, 20, 25, '#8a2234'); R(272, y, 20, 2, '#a03a4c'); R(272, y + 23, 20, 2, '#661828'); R(272, y, 2, 25, '#a03a4c'); }
+  // cream square pillow with grey-green flowers, close to the wall behind the plushies
+  R(246, 43, 19, 17, '#efe6c6'); R(246, 43, 19, 2, '#fff8e0'); for (let i = 0; i < 4; i++) { R(250 + (i % 2) * 8, 47 + Math.floor(i / 2) * 7, 3, 3, '#8ea08a'); R(251 + (i % 2) * 8, 50 + Math.floor(i / 2) * 7, 1, 2, '#8ea08a'); }
+  // the long, narrow wooden laptop pad
+  R(116, 62, 42, 8, '#a87c44'); R(117, 63, 40, 6, '#c8a064'); R(117, 63, 40, 1, '#e0b878'); R(120, 66, 32, 1, '#b08a54');
+  // four plushies: white ram in a blue shirt, grey gnome with a pink hat, yellow lion in a red hoodie, teddy in a black gown
+  { const px = [161, 181, 200, 221], y = 78;
+    // ram
+    R(px[0] + 1, y - 17, 3, 4, '#d8c8a0'); R(px[0] + 9, y - 17, 3, 4, '#d8c8a0'); R(px[0] + 2, y - 17, 9, 8, '#f6f6fa'); R(px[0] + 4, y - 14, 1, 2, '#2a1a1f'); R(px[0] + 8, y - 14, 1, 2, '#2a1a1f'); R(px[0] + 1, y - 9, 11, 9, '#7bafd4'); R(px[0] + 1, y - 9, 11, 1, '#a0cae4');
+    // gnome
+    R(px[1] + 1, y - 9, 11, 9, '#8a8a96'); R(px[1] + 1, y - 9, 11, 1, '#a0a0ac'); for (let k = 0; k < 8; k++) { const w = 2 + k; R(px[1] + 6 - Math.floor(w / 2), y - 25 + k, w, 1, k % 3 === 0 ? '#fde4ec' : '#f8d0de'); } R(px[1] + 1, y - 17, 11, 2, '#fde4ec'); R(px[1] + 3, y - 15, 7, 3, '#e8c9a8'); R(px[1] + 4, y - 14, 1, 1, '#2a1a1f'); R(px[1] + 8, y - 14, 1, 1, '#2a1a1f'); R(px[1] + 3, y - 12, 7, 5, '#f6f6fa'); R(px[1] + 4, y - 7, 5, 3, '#f6f6fa'); R(px[1] + 5, y - 4, 3, 1, '#f6f6fa');
+    // lion
+    R(px[2], y - 18, 13, 11, '#c88a1a'); R(px[2] + 2, y - 16, 9, 8, '#f0c030'); R(px[2] + 4, y - 14, 1, 2, '#2a1a1f'); R(px[2] + 8, y - 14, 1, 2, '#2a1a1f'); R(px[2] + 1, y - 8, 11, 8, '#7a1f30'); R(px[2] + 1, y - 8, 11, 1, '#8a2a3c');
+    // teddy
+    R(px[3] + 1, y - 15, 11, 3, '#16161c'); R(px[3] + 3, y - 18, 7, 3, '#16161c'); R(px[3] + 2, y - 12, 9, 6, '#b8864a'); R(px[3] + 4, y - 10, 1, 2, '#2a1a1f'); R(px[3] + 8, y - 10, 1, 2, '#2a1a1f'); R(px[3] + 1, y - 6, 11, 6, '#16161c'); R(px[3] + 1, y - 6, 11, 1, '#3a3a44'); }
+  // Brian, the big grey elephant, sits in the top right corner (head of the bed)
+  ell(R, 299, 47, 12, 14, '#6e6a78'); ell(R, 299, 46, 11, 13, '#8d8a96'); ell(R, 299, 35, 9, 7, '#8d8a96'); ell(R, 291, 33, 4, 5, '#f0a0b8'); ell(R, 307, 33, 4, 5, '#f0a0b8'); ell(R, 291, 32, 5, 7, 'rgba(110,106,120,.55)');
+  R(296, 37, 1, 1, '#2a2a32'); R(302, 37, 1, 1, '#2a2a32'); R(298, 40, 4, 3, '#a8a4b2'); R(299, 43, 2, 6, '#a8a4b2');
+  for (let i = 0; i < 14; i++) R(288 + srnd(i) * 22, 38 + srnd(i * 2) * 22, 2, 1, '#a8a4b2');
+}
+function planFurn6(t) {
+  // nightstand with three candles
+  disc(298, 120, 9, '#5a3a22'); disc(298, 119, 8, '#a8744a'); disc(297, 118, 5, '#bf8a5a');
+  for (const [x, y, h] of [[293, 120, 5], [298, 116, 6], [301, 122, 4]]) { R(x, y - h, 3, h, '#fff1d0'); R(x, y - h, 3, 1, '#ffffff'); const fl = Math.floor(t / 130 + x) % 3; R(x + 1, y - h - 2 - (fl === 0), 1, 2, '#ffd25a'); R(x + 1, y - h - 1, 1, 1, '#ff9a3a'); }
+  // window with wooden blinds in the brick wall on the right + patches of light
+  R(312, 131, 8, 34, '#5a3a28'); R(313, 133, 6, 30, '#d4ebf8'); for (let y = 134; y < 162; y += 3) R(313, y, 6, 1, '#6a4630');
+  for (let i = 0; i < 5; i++) R(262 + i * 7, 136 + i * 4, 48 - i * 4, 3, 'rgba(255,238,180,.13)');
+  // round red armchair in the corner
+  ell(R, 289, 158, 24, 15, '#6e1c22'); ell(R, 289, 157, 22, 13, '#8e2428'); ell(R, 292, 160, 15, 9, '#7e2026'); ell(R, 287, 156, 16, 9, '#b8383c'); ell(R, 284, 154, 9, 4, '#cc5256');
+  ell(R, 268, 156, 5, 11, '#8e2428'); ell(R, 268, 156, 3, 9, '#a02e32');
+  for (const [x, y] of [[282, 162], [292, 164], [279, 158]]) R(x, y, 6, 1, '#a02e32');
+  // narrow, high bookshelf. On top: a record with monks in red robes, and the Lego house
+  R(190, 150, 34, 22, '#2a1c1c'); R(191, 151, 32, 20, '#3a2a24'); R(190, 146, 34, 4, '#3a2a24');
+  for (let x = 191, i = 0; x < 223; i++) { const w = 2 + Math.floor(srnd(i) * 2); R(x, 146 + Math.floor(srnd(i + 9) * 2), w, 4, ['#c8323c', '#3f6fb0', '#e8b83a', '#4f8a5a', '#8a5aa0', '#e8e0d0', '#2f4a6a'][Math.floor(srnd(i * 3) * 7)]); x += w; }
+  R(192, 153, 11, 11, '#16161c'); R(193, 154, 9, 9, '#2a1a14'); for (let i = 0; i < 3; i++) { R(194 + i * 3, 158, 2, 4, '#c8323c'); R(194 + i * 3, 156, 2, 2, '#e8c9a0'); } R(193, 154, 9, 1, '#e8c040');
+  R(206, 156, 15, 10, '#f4f4f8'); R(205, 153, 17, 4, '#7a7f8a'); for (let i = 0; i < 4; i++) R(206 + i * 4, 152, 2, 1, '#9a9fac'); R(208, 159, 3, 3, '#3a5a8a'); R(216, 159, 3, 3, '#3a5a8a'); R(212, 160, 3, 6, '#8a5a3a');
+  // desk with a banker lamp, monitor, books, bottle (its metal legs stand on the rug)
+  R(66, 138, 80, 34, '#2a2a30'); R(66, 138, 80, 1, '#4a4a54'); R(66, 169, 80, 3, '#1a1a20'); R(66, 138, 3, 34, '#8a8f98'); R(143, 138, 3, 34, '#8a8f98');
+  R(110, 144, 32, 3, '#0e0e12'); R(124, 147, 6, 2, '#3a3a42'); R(74, 146, 9, 6, '#2c7a4a'); R(76, 144, 5, 2, '#3a9a5a'); R(74, 154, 14, 8, '#c8b890'); R(75, 155, 12, 2, '#e8dcc0'); R(128, 154, 5, 7, '#6a9ad0'); R(94, 158, 20, 9, '#d8d0b8'); R(96, 160, 16, 1, '#9a8a60');
+  // desk chair pulled out, small round mirror on the desk
+  disc(90, 129, 9, OUT6); disc(90, 129, 8, '#22222a'); disc(90, 128, 6, '#34343e'); R(82, 135, 16, 3, '#16161c'); R(89, 137, 2, 4, '#8a8f98'); disc(91, 149, 4, '#6a4a22'); disc(91, 149, 3, '#a9c4d6');
+  // door in the white wall at the bottom left
+  R(22, 172, 26, 8, '#7a4a2c'); R(24, 174, 10, 5, '#8a5a38'); R(36, 174, 10, 5, '#8a5a38'); R(27, 176, 2, 2, '#e8c040');
+  // closet: curtains in a set-back alcove
+  R(0, 32, 16, 92, '#2a2028'); R(0, 31, 17, 2, '#6a4630');
+  for (let x = 1; x < 16; x += 3) { R(x, 33, 2, 86, srnd(x) > .5 ? '#e8e0cc' : '#d6ccb4'); R(x + 2, 33, 1, 86, '#bfb59c'); }
+  R(1, 118, 14, 2, '#c8bda0'); R(2, 121, 3, 3, '#f4f4f8'); R(7, 121, 3, 3, '#2a2a32'); R(11, 121, 4, 3, '#c8323c');
+}
+// Rania from above: 12 px wide, 28 px tall, dark curly hair, dark red sweater, light blue jeans
+function miniRania(x, y, dir, step) {
+  const hair = '#2c1b16', hi = '#53342a', skin = '#d49a6e', top = '#1a1a20', sh = '#0e0e12', jeans = '#8aaed6', js = '#6f94bf', shoe = '#fbfaf7';
+  const fx = Math.round(x), fy = Math.round(y), s = step % 2;
+  R(fx - 7, fy - 2, 14, 4, 'rgba(40,20,10,.3)');
+  const side = dir === 'left' || dir === 'right', f = dir === 'right' ? 1 : -1;
+  if (side) {
+    R(fx - 3, fy - 10, 6, 8, jeans); R(fx - 3, fy - 10, 1, 8, js); R(fx - 3 + (s ? f * 2 : -f * 2), fy - 3, 6, 3, shoe);
+    R(fx - 4, fy - 19, 8, 10, top); R(fx - 4, fy - 11, 8, 2, sh); R(fx - 1 - f, fy - 18, 3, 8, sh); R(fx - 1 - f, fy - 10, 3, 2, skin);
+    const hx0 = f > 0 ? fx - 5 : fx - 1, fx0 = f > 0 ? fx - 1 : fx - 4;
+    R(fx - 5, fy - 28, 10, 4, hair); R(hx0, fy - 25, 6, 16, hair); R(fx0, fy - 25, 5, 7, skin); R(fx0, fy - 26, 5, 2, hair); R(f > 0 ? fx + 2 : fx - 3, fy - 23, 2, 2, '#2b1207'); R(hx0 + 1, fy - 20, 1, 1, hi); R(hx0 + 3, fy - 14, 1, 1, hi); R(f > 0 ? fx + 2 : fx - 3, fy - 19, 2, 1, '#a64f52');
+  } else {
+    R(fx - 4, fy - 10, 4, 8, jeans); R(fx, fy - 10, 4, 8, jeans); R(fx - 1, fy - 10, 1, 8, js); R(fx - 5, fy - 3 - s, 5, 3, shoe); R(fx, fy - 3 + s, 5, 3, shoe);
+    R(fx - 6, fy - 19, 12, 10, top); R(fx - 6, fy - 11, 12, 2, sh); R(fx - 8, fy - 18, 2, 8, top); R(fx + 6, fy - 18, 2, 8, top); R(fx - 8, fy - 10, 2, 2, skin); R(fx + 6, fy - 10, 2, 2, skin);
+    if (dir === 'down') {
+      R(fx - 6, fy - 28, 12, 4, hair); R(fx - 7, fy - 25, 3, 15, hair); R(fx + 4, fy - 25, 3, 15, hair);
+      R(fx - 4, fy - 25, 8, 7, skin); R(fx - 4, fy - 26, 8, 2, hair); R(fx - 3, fy - 23, 2, 2, '#2b1207'); R(fx + 1, fy - 23, 2, 2, '#2b1207'); R(fx - 1, fy - 20, 2, 1, '#a64f52');
+      R(fx - 2, fy - 18, 1, 1, '#eef2f8'); R(fx - 1, fy - 17, 2, 1, '#9b4fe0'); R(fx + 1, fy - 18, 1, 1, '#eef2f8');
+      R(fx - 6, fy - 27, 1, 1, hi); R(fx + 5, fy - 22, 1, 1, hi); R(fx - 6, fy - 16, 1, 1, hi); R(fx + 5, fy - 13, 1, 1, hi);
+    } else {
+      R(fx - 7, fy - 28, 14, 18, hair); R(fx - 8, fy - 24, 1, 11, hair); R(fx + 7, fy - 24, 1, 11, hair);
+      for (const [dx, dy] of [[-4, -26], [2, -23], [-5, -18], [4, -16], [-1, -13], [1, -20]]) R(fx + dx, fy + dy, 2, 1, hi);
+    }
+  }
+}
+// Rania from behind (for the close-ups), reaching with her right arm towards (hx, hy)
+function planScene6(t) {
+  planFloor6(); planRugs6(); planWall6(t); planBed6(t); planFurn6(t);
+  const b = Math.floor(t / 400) % 2; // little arrow over the door
+  R(33, 160 + b, 5, 1, '#ffe27a'); R(34, 161 + b, 3, 1, '#ffe27a'); R(35, 162 + b, 1, 1, '#ffe27a');
+  miniRania(35, 171, 'up', 0);
+}
+
+const OUT6 = '#2a1a1f';
+const ob = (x, y, w, h, c) => { R(x - 1, y - 1, w + 2, h + 2, OUT6); R(x, y, w, h, c); };
+const vis6 = (x0, x1) => x1 > cam6 - 16 && x0 < cam6 + W + 16;
+const diamond6 = (cx, cy, s, c) => { for (let k = -s; k <= s; k++) R(cx - (s - Math.abs(k)), cy + k, 2 * (s - Math.abs(k)) + 1, 1, c); };
+const fig6 = (x, y, i) => { // Pop Mart style figurine, 6 x 9
+  const body = ['#f0a0b8', '#a8d8f0', '#f6e07a', '#c8a0e8', '#a8e0b8'][i % 5], head = ['#f6e8d8', '#e8d0b8', '#fff4d0'][i % 3];
+  R(x + 1, y - 9, 4, 4, head); R(x, y - 10 - (i % 2), 2, 2, body); R(x + 4, y - 10 - (i % 2), 2, 2, body); R(x + 1, y - 5, 4, 4, body); R(x, y - 1, 6, 1, '#fffaf0'); R(x + 2, y - 8, 1, 1, '#2a1a1f'); R(x + 4, y - 8, 1, 1, '#2a1a1f');
+};
+function drawWalls6(t) {
+  R(0, 0, WW6, 110, '#ece6d8');
+  const bx = Math.max(270, 270 + Math.floor((cam6 - 14 - 270) / 11) * 11), ex = Math.min(868, cam6 + W + 14);
+  if (ex > bx) brickWall(bx, 0, ex - bx, 110);
+  if (vis6(200, 275)) brickTri6(204, 0, 270, 110); // behind the mirror: half brick, half plaster
+  R(0, 0, WW6, 4, '#7a8088'); R(0, 3, WW6, 1, '#565b62'); R(0, 0, WW6, 1, '#9aa0a8'); // pipe along the ceiling
+  for (const cx of [205, 612, 868]) { R(cx, 4, 2, 106, 'rgba(60,40,30,.35)'); R(cx + 2, 4, 1, 106, 'rgba(255,255,255,.15)'); } // wall corners
+  const x0 = Math.max(0, cam6 - 8), x1 = Math.min(WW6, cam6 + W + 8);
+  R(x0, 110, x1 - x0, 70, '#b58558');
+  for (let y = 114, i = 0; y < 180; y += 8, i++) { if (i % 2) R(x0, y + 1, x1 - x0, 7, '#bb8c5f'); R(x0, y, x1 - x0, 1, '#9a6e47'); for (let x = Math.floor(x0 / 29) * 29 + (i * 13) % 29; x < x1; x += 29) R(x, y + 1, 1, 7, '#a47650'); }
+  R(x0, 104, x1 - x0, 7, '#d9cfb8'); R(x0, 104, x1 - x0, 1, '#f4eedc'); R(x0, 110, x1 - x0, 1, '#a89878');
+}
+function rug6(x, y, w, h) { // a somewhat dark red Persian rug with lots of beige designs
+  if (!vis6(x - 4, x + w + 4)) return;
+  const red = '#7e2228', dk = '#5e1219', bg = '#e6d6b0', tn = '#c8b078', br = '#d8c496';
+  R(x - 1, y - 1, w + 2, h + 2, OUT6); R(x, y, w, h, dk); R(x + 2, y + 2, w - 4, h - 4, bg); R(x + 5, y + 5, w - 10, h - 10, br); R(x + 7, y + 7, w - 14, h - 14, dk); R(x + 9, y + 9, w - 18, h - 18, red);
+  // border: beige zig-zag, dots and a double line
+  for (let xx = x + 8; xx < x + w - 8; xx += 6) { if (xx + 6 < cam6 - 8 || xx > cam6 + W + 8) continue; R(xx, y + 3, 3, 1, dk); R(xx + 3, y + 4, 3, 1, dk); R(xx, y + h - 5, 3, 1, dk); R(xx + 3, y + h - 4, 3, 1, dk); R(xx + 1, y + 6, 1, 1, tn); R(xx + 1, y + h - 7, 1, 1, tn); }
+  R(x + 10, y + 10, w - 20, 1, bg); R(x + 10, y + h - 11, w - 20, 1, bg);
+  // the field: lots of big beige medallions, diamonds and little flowers
+  const x0 = Math.max(x + 20, Math.floor((cam6 - 20) / 16) * 16 + 4), x1 = Math.min(x + w - 14, cam6 + W + 24);
+  for (let r = 0, yy = y + 18; yy < y + h - 10; r++, yy += 11) for (let xx = x0 + (r % 2) * 8; xx < x1; xx += 16) {
+    diamond6(xx, yy, 6, bg); diamond6(xx, yy, 4, dk); diamond6(xx, yy, 2, tn); R(xx, yy, 1, 1, bg);
+    R(xx - 8, yy, 3, 1, bg); R(xx + 6, yy, 3, 1, bg); R(xx + 8 - 1, yy - 2, 1, 5, bg); R(xx, yy - 6, 1, 1, tn); R(xx, yy + 6, 1, 1, tn);
+  }
+  for (let yy = y + 2; yy < y + h - 2; yy += 2) { R(x - 3, yy, 2, 1, bg); R(x + w + 1, yy, 2, 1, bg); } // fringe
+}
+function drawCloset6(t) {
+  if (!vis6(10, 182)) return;
+  ob(14, 6, 164, 104, '#d9cfb8'); R(17, 10, 158, 100, '#cfc4aa');
+  const tops = [['#e8b8c4', '#8aa0c8', '#e8d8a0'], ['#d8d0e8', '#c88a6a'], ['#7a9a7a', '#f0e8d8', '#e8b8c4'], ['#3a4a6a', '#e8d8a0'], ['#c8323c', '#f0e8d8', '#8a5aa0'], ['#e8b8c4', '#7a9a7a']];
+  tops.forEach((c, i) => stack6(22 + i * 26, 24, 22, c));
+  R(17, 26, 158, 3, '#a8a8b0');
+  const gc = ['#1e1e26', '#3a4a6a', '#e8b8c4', '#8a2234', '#f0e8d8', '#4f6a4a', '#d0728a', '#c88a6a', '#7a5aa0', '#2a2a32', '#6a8ab0', '#e8d8a0'];
+  for (let i = 0; i < 12; i++) { R(20 + i * 13, 29, 9, 40 + (i % 4) * 11, gc[i]); R(20 + i * 13, 29, 9, 2, 'rgba(255,255,255,.2)'); }
+  shoe6(24, 104, '#f4f4f8', '#c8c8d4'); shoe6(120, 104, '#1e1e26', '#3a3a44', true); shoe6(150, 104, '#c8323c', '#8a2234');
+  // one big curtain on a rail at the very top, covering the whole closet
+  R(15, 7, 162, 102, '#e8e0cc'); for (let x = 0; x < 162; x += 6) { R(15 + x, 7, 3, 102, '#d6ccb4'); R(15 + x + 3, 7, 1, 102, '#f4eedc'); if ((x / 6) % 3 === 1) R(15 + x + 4, 7, 1, 102, 'rgba(0,0,0,.07)'); }
+  R(15, 7, 162, 5, '#cfc4a8'); R(15, 12, 162, 1, '#b8ae94'); R(15, 105, 162, 4, '#b8ae94'); R(15, 105, 162, 1, '#d6ccb4'); R(15, 109, 162, 1, 'rgba(0,0,0,.25)');
+  for (let x = 2; x < 162; x += 12) R(15 + x, 4, 2, 5, '#a8a8b0');
+  R(12, 3, 168, 3, '#6a4630'); R(12, 3, 168, 1, '#8a6040'); R(10, 1, 4, 9, '#d9b04a'); R(178, 1, 4, 9, '#d9b04a');
+}
+function drawMirror6(t) {
+  if (!vis6(180, 310)) return;
+  ell(R, 252, 155, 54, 17, OUT6); ell(R, 252, 155, 53, 16, '#9a6a3a'); ell(R, 252, 155, 48, 14, '#e6d6b8'); ell(R, 252, 155, 40, 11, '#a8442e'); ell(R, 252, 155, 36, 10, '#e6d6b8'); ell(R, 252, 155, 17, 6, '#c8a478');
+  ob(208, 50, 28, 66, '#98a1af'); R(208, 50, 28, 1, '#c8d0dc'); R(208, 50, 1, 66, '#b8c1ce'); R(235, 50, 1, 66, '#656d7b'); R(208, 115, 28, 1, '#656d7b'); R(211, 53, 22, 60, '#a9c4d6'); R(211, 53, 22, 6, '#b8d2e2'); R(214, 60, 2, 20, '#eaf6fc'); R(219, 82, 1, 8, '#d4eaf6'); R(205, 114, 34, 3, 'rgba(40,20,10,.35)');
+}
+function drawLamp6(t) {
+  if (!vis6(270, 360)) return;
+  // the Chinese hand fan hangs on the wall behind the lamp
+  R(291, 22, 1, 12, '#6a4630'); disc(292, 46, 14, OUT6); disc(292, 46, 13, '#d9b04a'); disc(292, 46, 12, '#c8323c'); for (let a = -3; a <= 3; a++) seg(292, 56, 292 + a * 3.2, 37, 1, '#f0d27a'); R(291, 58, 3, 5, '#d9b04a'); R(291, 63, 2, 6, '#c8323c'); R(292, 69, 1, 3, '#c8323c');
+  // the standing floor lamp
+  R(305, 56, 3, 68, '#6b3a20'); R(304, 56, 1, 68, '#8a5030'); ob(298, 122, 17, 5, '#4a2a1c');
+  R(290, 33, 34, 4, OUT6); ob(291, 36, 32, 20, '#f3e6c0'); R(292, 37, 30, 3, '#fff3d0'); R(292, 52, 30, 3, '#d8c898'); for (let x = 296; x < 320; x += 6) R(x, 38, 1, 16, '#e0d2a8');
+  // poster with different mushrooms
+  ob(330, 26, 22, 38, '#f6f1e4'); for (let i = 0; i < 12; i++) { const mx = 334 + (i % 3) * 6, my = 32 + Math.floor(i / 3) * 8; R(mx + 1, my + 3, 2, 3, '#e8e0d0'); R(mx - 1, my, 6, 3, ['#c8323c', '#c8823a', '#8a5a3a', '#e8b83a'][(i + Math.floor(i / 3)) % 4]); R(mx, my, 1, 1, '#ffffff'); R(mx + 3, my + 1, 1, 1, '#ffffff'); }
+}
+const bed6 = { noCream: false, noBrian: false, noPlush: false, pre: null, pl: null };
+// Brian, the big grey elephant, sits in the corner at the head of the bed (dx,dy: lifted off the bed)
+function drawBrian6(dx, dy) {
+  g.save(); g.translate(dx, dy);
+  // Brian, the big grey elephant, sits in the corner at the head of the bed
+  ell(R, 598, 82, 17, 19, OUT6); ell(R, 598, 82, 16, 18, '#7c7886'); ell(R, 598, 81, 15, 17, '#9b97a6'); ell(R, 598, 88, 8, 9, '#b4b0c0');
+  ell(R, 581, 60, 8, 11, OUT6); ell(R, 581, 60, 7, 10, '#9b97a6'); ell(R, 581, 61, 4, 7, '#f0a0b8'); ell(R, 615, 60, 8, 11, OUT6); ell(R, 615, 60, 7, 10, '#9b97a6'); ell(R, 615, 61, 4, 7, '#f0a0b8');
+  ell(R, 598, 60, 13, 11, OUT6); ell(R, 598, 60, 12, 10, '#a8a4b4'); ell(R, 598, 57, 9, 5, '#b8b4c4');
+  R(592, 57, 2, 3, '#2a2a32'); R(603, 57, 2, 3, '#2a2a32'); R(592, 57, 1, 1, '#ffffff'); R(603, 57, 1, 1, '#ffffff');
+  R(594, 62, 9, 3, '#a8a4b4'); R(594, 64, 9, 9, OUT6); R(595, 64, 7, 17, OUT6); R(596, 63, 5, 17, '#a8a4b4'); R(597, 79, 5, 4, OUT6); R(598, 79, 4, 3, '#a8a4b4'); for (const y of [67, 71, 75]) R(596, y, 5, 1, '#8d8a96');
+  R(587, 63, 2, 1, '#f0a0b8'); R(608, 63, 2, 1, '#f0a0b8'); ell(R, 586, 94, 4, 5, '#8d8a96'); ell(R, 610, 94, 4, 5, '#8d8a96');
+  for (let i = 0; i < 20; i++) R(584 + srnd(i) * 26, 70 + srnd(i * 2) * 26, 2, 1, '#aaa6b4');
+  g.restore();
+}
+function drawBed6(t) {
+  if (!vis6(360, 625)) return;
+  const rose = (x, y, w, h, base) => { R(x, y, w, h, base); for (let i = 0; i < w * h / 22; i++) { const rx = x + 1 + srnd(i * 2.3 + x) * (w - 3), ry = y + 1 + srnd(i * 4.1 + y) * (h - 3); R(rx, ry, 2, 1, '#e58aa0'); R(rx, ry + 1, 1, 1, '#8aa870'); } };
+  tapestry(410, 8, 180, 66, t);
+  R(409, 7, 182, 1, OUT6); R(409, 74, 182, 1, OUT6);
+  ob(366, 74, 246, 52, '#f4efe4'); rose(367, 75, 244, 50, '#f4efe4'); // top of the bed and the mattress side, white sheet with roses
+  R(367, 120, 244, 4, '#d8d0c0');
+  // the long olive pillow against the wall at the back
+  ob(440, 74, 134, 9, '#5d6a38'); R(440, 74, 134, 2, '#7a8650'); R(440, 81, 134, 2, '#46512a');
+  // the red blanket lies on top; the white sheet shows around it
+  ob(370, 80, 196, 24, '#7a1f30'); R(370, 80, 196, 2, '#a03a4c'); R(370, 102, 196, 2, '#5a1424');
+  for (let i = 0; i < 12; i++) R(376 + i * 16, 85 + (i % 3) * 5, 10, 1, '#8a2a3c');
+  ob(370, 104, 196, 14, '#7a1f30'); for (let x = 370; x < 566; x += 14) { R(x, 104, 1, 14, '#661828'); R(x + 7, 112, 3, 6, '#8a2a3c'); } R(370, 117, 196, 1, '#5a1424');
+  for (let k = 0; k < 10; k++) R(371, 81 + k, 10 - k, 1, '#c8505e'); // folded back corner
+  // pillows at the head (right): white ones at the wall, red ones in front of them
+  for (const y of [76, 90]) { ob(590, y, 21, 14, '#f4efe4'); R(590, y, 21, 2, '#ffffff'); R(591, y + 5, 3, 1, '#e58aa0'); R(600, y + 8, 3, 1, '#e58aa0'); R(606, y + 3, 3, 1, '#e58aa0'); }
+  for (const y of [76, 90]) { ob(566, y, 24, 14, '#8a2234'); R(566, y, 24, 2, '#a03a4c'); R(566, y + 12, 24, 2, '#661828'); R(570, y + 6, 16, 1, '#9a3044'); }
+  if (!bed6.noCream) { ob(544, 80, 22, 16, '#efe6c6'); R(544, 80, 22, 2, '#fff8e0'); for (let i = 0; i < 3; i++) { R(548 + i * 6, 85, 3, 3, '#8ea08a'); R(549 + i * 6, 88, 1, 3, '#8ea08a'); } }
+  // the long, narrow wooden pad for the laptop, plushies and two pillar candles
+  ob(380, 90, 46, 7, '#c8a064'); R(380, 90, 46, 1, '#e0b878'); R(380, 96, 46, 1, '#a87c44'); R(384, 93, 38, 1, '#b08a54');
+  // four plushies sitting on the blanket
+  const pl = (x, y, i) => {
+    const ol = (xx, yy, w, h) => R(xx - 1, yy - 1, w + 2, h + 2, OUT6);
+    if (i === 0) { // white ram in a Carolina blue shirt
+      ol(x + 3, y - 10, 12, 10); ol(x + 4, y - 19, 10, 9); R(x + 1, y - 17, 4, 5, OUT6); R(x + 13, y - 17, 4, 5, OUT6);
+      R(x + 1, y - 17, 4, 5, '#d8c8a0'); R(x + 13, y - 17, 4, 5, '#d8c8a0'); R(x + 2, y - 15, 2, 2, '#b8a880'); R(x + 14, y - 15, 2, 2, '#b8a880');
+      R(x + 4, y - 19, 10, 9, '#f6f6fa'); R(x + 5, y - 20, 8, 2, '#e8e8f0'); R(x + 6, y - 15, 2, 2, '#2a1a1f'); R(x + 10, y - 15, 2, 2, '#2a1a1f'); R(x + 8, y - 12, 2, 2, '#e8a0b0');
+      R(x + 3, y - 10, 12, 10, '#7bafd4'); R(x + 3, y - 10, 12, 2, '#a0cae4'); R(x + 3, y - 2, 12, 2, '#5a8fb4'); R(x + 6, y - 7, 6, 2, '#ffffff'); R(x + 1, y - 9, 3, 6, '#f6f6fa'); R(x + 14, y - 9, 3, 6, '#f6f6fa');
+    } else if (i === 1) { // gnome: light pink hat, little face with eyes, long white beard, grey body
+      for (let k = 0; k < 10; k++) { const w = 3 + k; R(x + 9 - Math.floor(w / 2) - 1, y - 29 + k, w + 2, 1, OUT6); }
+      ol(x + 3, y - 10, 12, 10); ol(x + 4, y - 17, 10, 9);
+      for (let k = 0; k < 10; k++) { const w = 3 + k; R(x + 9 - Math.floor(w / 2), y - 28 + k, w, 1, k % 3 === 0 ? '#fde4ec' : '#f8d0de'); }
+      R(x + 3, y - 18, 12, 2, '#fde4ec'); R(x + 8, y - 30, 2, 2, '#ffffff');
+      R(x + 5, y - 16, 8, 3, '#e8c9a8'); R(x + 6, y - 15, 1, 1, '#2a1a1f'); R(x + 11, y - 15, 1, 1, '#2a1a1f'); R(x + 8, y - 14, 2, 1, '#e8a898');
+      R(x + 3, y - 8, 12, 8, '#8a8a96'); R(x + 3, y - 8, 12, 2, '#a0a0ac'); R(x + 5, y - 1, 3, 1, '#4a3a2a'); R(x + 10, y - 1, 3, 1, '#4a3a2a');
+      R(x + 4, y - 13, 10, 5, '#f6f6fa'); R(x + 5, y - 8, 8, 4, '#f6f6fa'); R(x + 7, y - 4, 4, 2, '#f6f6fa'); R(x + 4, y - 13, 10, 1, '#ffffff'); R(x + 6, y - 6, 1, 3, '#dcdce6'); R(x + 11, y - 7, 1, 3, '#dcdce6');
+    } else if (i === 2) { // yellow lion in a dark red hoodie
+      ol(x + 1, y - 21, 16, 13); ol(x + 3, y - 10, 12, 10);
+      R(x + 1, y - 21, 16, 13, '#c88a1a'); R(x + 2, y - 22, 14, 2, '#d8a020'); R(x + 4, y - 19, 10, 9, '#f0c030'); R(x + 3, y - 20, 3, 3, '#d8a020'); R(x + 12, y - 20, 3, 3, '#d8a020');
+      R(x + 6, y - 16, 2, 2, '#2a1a1f'); R(x + 10, y - 16, 2, 2, '#2a1a1f'); R(x + 7, y - 13, 4, 3, '#f6e090'); R(x + 8, y - 13, 2, 1, '#7a4a2a');
+      R(x + 3, y - 10, 12, 10, '#7a1f30'); R(x + 3, y - 10, 12, 3, '#8a2a3c'); R(x + 8, y - 7, 1, 4, '#d8d0c0'); R(x + 10, y - 7, 1, 4, '#d8d0c0'); R(x + 5, y - 4, 8, 3, '#661828'); R(x + 1, y - 9, 3, 6, '#7a1f30'); R(x + 14, y - 9, 3, 6, '#7a1f30'); R(x + 1, y - 4, 3, 2, '#f0c030'); R(x + 14, y - 4, 3, 2, '#f0c030');
+    } else { // teddy bear in a black graduation gown
+      ol(x + 2, y - 10, 14, 10); ol(x + 4, y - 18, 10, 8); ol(x + 2, y - 22, 14, 2); ol(x + 5, y - 20, 8, 3);
+      R(x + 3, y - 20, 3, 3, '#b8864a'); R(x + 12, y - 20, 3, 3, '#b8864a'); R(x + 4, y - 18, 10, 8, '#b8864a'); R(x + 4, y - 18, 10, 2, '#c8965a');
+      R(x + 7, y - 13, 4, 3, '#e0b880'); R(x + 8, y - 13, 2, 1, '#2a1a1f'); R(x + 6, y - 16, 2, 2, '#2a1a1f'); R(x + 10, y - 16, 2, 2, '#2a1a1f');
+      R(x + 2, y - 22, 14, 2, '#16161c'); R(x + 5, y - 20, 8, 3, '#16161c'); R(x + 2, y - 22, 14, 1, '#3a3a44'); R(x + 15, y - 21, 1, 6, '#e8b83a'); R(x + 14, y - 15, 3, 1, '#e8b83a');
+      R(x + 2, y - 10, 14, 10, '#16161c'); R(x + 8, y - 10, 2, 10, '#2a2a32'); R(x + 2, y - 10, 14, 1, '#3a3a44'); R(x, y - 9, 3, 7, '#16161c'); R(x + 15, y - 9, 3, 7, '#16161c');
+    }
+    R(x + 1, y, 16, 1, 'rgba(0,0,0,.3)');
+  };
+  if (bed6.pre) bed6.pre(); // (close-up scenes can draw things that must sit behind the plushies)
+  bed6.pl = pl; if (!bed6.noPlush) { pl(432, 101, 0); pl(455, 101, 1); pl(478, 101, 2); pl(502, 101, 3); }
+  if (!bed6.noBrian) drawBrian6(0, 0);
+  // the high bed stands on four black drawers: two stacks, two drawers each
+  ob(366, 124, 246, 21, '#101016'); R(366, 124, 246, 1, '#3a3a44');
+  for (const x of [368, 491]) for (const y of [126, 135]) { R(x, y, 119, 8, '#23232b'); R(x, y, 119, 1, '#4a4a56'); R(x, y + 7, 119, 1, '#0a0a0e'); R(x, y, 1, 8, '#34343e'); R(x + 54, y + 3, 11, 2, '#8a8f98'); R(x + 54, y + 3, 11, 1, '#c8ccd6'); }
+}
+function portraits6() {
+  if (!vis6(612, 700)) return;
+  // the two hand-painted portraits of Rania and Lasse, pinned to the brick wall
+  let x = 622, y = 30; ob(x, y, 20, 26, '#f3efe6');
+  R(x + 3, y + 4, 14, 18, '#16121a'); R(x + 5, y + 7, 10, 12, '#c9a060'); R(x + 3, y + 4, 14, 4, '#16121a');
+  for (const ex of [6, 11]) { R(x + ex, y + 11, 3, 1, '#ffffff'); R(x + ex + 1, y + 11, 1, 1, '#16121a'); R(x + ex, y + 10, 3, 1, '#2a1a14'); }
+  R(x + 10, y + 12, 1, 3, '#7a5a30'); R(x + 8, y + 16, 4, 1, '#d83a4a'); R(x + 8, y + 19, 4, 3, '#c9a060'); R(x + 4, y + 22, 12, 4, '#5a4aa0'); R(x + 3, y + 8, 2, 16, '#16121a'); R(x + 15, y + 8, 2, 16, '#16121a');
+  // Lasse: painted from his own face, with brown hair and glasses
+  x = 650; y = 30;
+  ob(x, y, 28, 34, '#f3efe6'); R(x + 3, y + 3, 22, 28, '#cdbf8f'); R(x + 3, y + 3, 22, 1, 'rgba(255,255,255,.25)');
+  g.drawImage(headOnly('lasseBr', 'happy', 'lassePortrait'), 5, 0, 22, 24, x + 3, y + 5, 22, 24);
+  R(x + 3, y + 27, 22, 4, '#2f4d36'); R(x + 3, y + 27, 22, 1, 'rgba(255,255,255,.25)'); R(x + 9, y + 27, 10, 2, '#d8cda8');
+}
+function drawNightstand6(t) {
+  if (!vis6(620, 690)) return;
+  R(636, 136, 32, 5, 'rgba(40,20,10,.3)');
+  ob(640, 104, 3, 34, '#8a5e3a'); ob(661, 104, 3, 34, '#8a5e3a'); ob(651, 108, 3, 30, '#6a4630'); ob(640, 126, 24, 4, '#a8744a');
+  ell(R, 652, 104, 19, 6, OUT6); ell(R, 652, 103, 18, 5, '#a8744a'); ell(R, 652, 102, 15, 3, '#bf8a5a');
+  for (const [x, h] of [[643, 9], [652, 12], [660, 7]]) { R(x - 1, 102 - h, 6, h, OUT6); R(x, 103 - h, 4, h, '#fff1d0'); R(x, 103 - h, 4, 1, '#ffffff'); const fl = Math.floor(t / 130 + x) % 3; R(x + 1, 100 - h - (fl === 0), 2, 3, '#ffd25a'); R(x + 1, 101 - h, 2, 1, '#ff9a3a'); }
+}
+function drawWindow6(t) {
+  if (!vis6(680, 770)) return;
+  ob(694, 18, 62, 76, '#5a3a28'); R(698, 22, 54, 68, '#d4ebf8'); R(698, 22, 54, 4, '#eaf6fc');
+  for (let y = 22; y < 66; y += 4) { R(698, y, 54, 3, '#7a5238'); R(698, y, 54, 1, '#9a6e48'); }
+  R(698, 66, 54, 24, '#cfe6f4'); R(722, 22, 2, 68, '#5a3a28');
+  for (let i = 0; i < 14; i++) { const lx = 698 + i * 4, ly = 24 + Math.round(Math.sin(i * .8) * 3) + (i % 2) * 6; R(lx, ly, 2, 2, Math.floor(t / 350 + i) % 3 ? '#fff2b0' : '#ffd86a'); }
+  R(690, 92, 70, 5, '#7a5238'); R(690, 92, 70, 1, '#9a6e48');
+}
+function recordCover6(x, y) { // the Georgian folk ensemble record, 16 x 20
+  R(x - 1, y - 1, 18, 22, OUT6); R(x, y, 16, 20, '#8a7664');
+  for (let k = 0; k < 7; k++) R(x, y + 2 + k * 3, 16, 1, '#7a6654');
+  R(x + 1, y + 1, 4, 3, '#d83a4a'); R(x + 2, y + 2, 2, 1, '#ffe8e8');
+  R(x + 7, y + 1, 8, 1, '#ff5a6e'); R(x + 6, y + 3, 9, 1, '#ff5a6e'); R(x + 8, y + 5, 7, 1, '#ff5a6e');
+  for (let i = 0; i < 6; i++) { const fx = x + 1 + i * 2.4, fy = y + 7 + (i % 2); R(fx, fy, 2, 6, '#16161c'); R(fx, fy - 1, 1, 1, '#e8c9a0'); R(fx, fy + 2, 2, 1, '#e8e0d0'); }
+  for (let i = 0; i < 3; i++) { const fx = x + 2 + i * 4.4; R(fx, y + 10, 3, 9, '#efe3c0'); R(fx, y + 8, 2, 2, '#e8c9a0'); R(fx, y + 12, 3, 1, '#4a3a2a'); R(fx + 1, y + 19, 1, 1, '#16161c'); }
+  R(x + 1, y + 16, 5, 1, '#ff5a6e');
+}
+const SHELF6 = [
+    [['b', 4, 16, '#d8c090', 'dune'], ['b', 3, 15, '#8a6a4a'], ['b', 4, 16, '#4a4a6a'], ['b', 2, 12, '#f4f4f4', 'm'], ['b', 2, 12, '#e8e8f0', 'm'], ['b', 2, 12, '#f4f4f4', 'm'], ['b', 2, 12, '#dcdcec', 'm'], ['f', 0]],
+    [['b', 3, 15, '#c8323c'], ['b', 3, 14, '#3f6fb0'], ['H', ['#e8b83a', '#4f8a5a', '#8a5aa0']], ['f', 1], ['c'], ['b', 3, 13, '#2f4a6a']],
+    [['b', 4, 16, '#2f5a3a', 'hegel'], ['b', 3, 15, '#e8b83a', 'zizek'], ['b', 3, 16, '#e8e0d0'], ['b', 3, 14, '#5a5a64'], ['b', 3, 15, '#c8823c'], ['f', 2], ['b', 3, 13, '#7a3a5a']],
+    [['H', ['#3f6fb0', '#e8e0d0', '#c8323c', '#4f8a5a']], ['b', 3, 14, '#8a5aa0'], ['p'], ['b', 3, 15, '#d8683a'], ['f', 3]],
+    [['b', 4, 16, '#4f8a5a'], ['b', 3, 15, '#c8323c'], ['c'], ['b', 3, 16, '#2a2a32'], ['f', 4], ['b', 3, 14, '#e8d8a0'], ['b', 3, 15, '#8aa0c8']]
+];
+function shelfUnit6(noHegel) { // the narrow, high bookshelf. The room and the close-up use the same drawing
+  const X = 880, Y = 34;
+  recordCover6(884, 14);
+  R(901, 21, 26, 14, OUT6); R(902, 28, 24, 6, '#5a4030'); R(902, 28, 24, 1, '#7a5a40'); R(904, 29, 9, 4, '#8aa8c0'); R(915, 29, 9, 4, '#8aa8c0'); R(902, 24, 18, 5, '#4a4a54'); R(903, 25, 5, 3, '#8aa8c0'); R(910, 25, 8, 3, '#8aa8c0'); R(904, 19, 14, 4, '#3a3a44'); R(905, 20, 5, 2, '#8aa8c0'); R(904, 18, 14, 1, '#5a5a66'); R(900, 27, 8, 1, '#3a3a44'); R(902, 28, 17, 8, OUT6); R(903, 32, 3, 3, '#c8202e'); R(906, 29, 6, 6, '#c8202e'); R(907, 30, 4, 2, '#8aa8c0'); R(912, 31, 6, 4, '#c8202e'); R(903, 34, 15, 1, '#a8182a'); R(905, 34, 2, 2, '#16161c'); R(914, 34, 2, 2, '#16161c');
+  ob(X, Y, 44, 104, '#3a2a24'); R(X + 3, Y + 3, 38, 98, '#1e1412');
+  SHELF6.forEach((items, k) => {
+    const top = Y + 3 + Math.floor(k * 19.6), base = top + 16; let x = X + 4;
+    for (const it of items) {
+      if (it[0] === 'b') { const [, w, h, c, kind] = it; if (noHegel && kind === 'hegel') { x += w + 1; continue; } R(x, base - h, w, h, c); R(x, base - h, 1, h, 'rgba(255,255,255,.25)'); R(x + w - 1, base - h, 1, h, 'rgba(0,0,0,.25)'); if (kind === 'm') R(x, base - h + 2, w, 2, '#16161c'); else if (kind === 'hegel') { R(x + 1, base - h + 3, w - 2, 1, '#e8c040'); R(x + 1, base - h + 6, w - 2, 1, '#e8c040'); } else if (kind === 'zizek') { R(x, base - h + 3, w, 3, '#16161c'); } else if (kind === 'dune') { R(x, base - h + 2, w, 3, '#7a4a2a'); R(x + 1, base - h + 8, w - 2, 2, '#7a4a2a'); } else R(x + 1, base - h + 3, Math.max(1, w - 2), 1, '#f4ead8'); x += w + 1; }
+      else if (it[0] === 'H') { it[1].forEach((c, i) => { R(x, base - 3 * (i + 1), 12, 3, c); R(x + 1, base - 3 * (i + 1) + 1, 10, 1, '#f4ead8'); }); x += 14; }
+      else if (it[0] === 'f') { fig6(x, base, it[1]); x += 8; }
+      else if (it[0] === 'c') { R(x, base - 11, 6, 11, '#f6f1e4'); R(x + 1, base - 10, 4, 5, '#8fc4ea'); R(x + 1, base - 4, 4, 1, '#e58aa0'); x += 8; }
+      else if (it[0] === 'p') { R(x, base - 4, 6, 4, '#c8683a'); R(x - 1, base - 10, 8, 6, '#4f8a5a'); R(x + 2, base - 11, 2, 2, '#6fb060'); x += 9; }
+    }
+    R(X + 3, base, 38, 3, '#4a3226'); R(X + 3, base, 38, 1, '#6a4a38');
+  });
+}
+// the close-up of the bookshelf: the same books, drawn at 3x with all their details
+function shelfPov6(noHegel, sx0, TY) {
+  const X = 880, Y = 34, sx = wx => sx0 + (wx - X) * 3, sy = wy => TY + wy * 3;
+  R(sx(X) - 12, 0, 12, 180, 'rgba(60,40,30,.10)');
+  const ft = sy(Y); // top of the shelf frame
+  R(sx(X) - 3, ft - 3, 138, 400, OUT6); R(sx(X), ft, 132, 400, '#3a2a24'); R(sx(X), ft, 132, 3, '#5a4238'); R(sx(X), ft, 3, 400, '#4e3a32'); R(sx(X) + 129, ft, 3, 400, '#2a1c18');
+  for (let i = 0; i < 12; i++) R(sx(X) + 5 + (i % 2) * 120, ft + 6 + i * 22, 1, 14, '#2a1c18');
+  R(sx(X) + 9, ft + 9, 114, 400, '#1e1412');
+  // on top: the Georgian folk ensemble record, the Lego house (dark grey and brown) and a small red Lego pickup truck in front of it
+  { const rx = sx(884), ry = sy(34) - 63;
+    R(rx - 3, ry - 3, 54, 66, OUT6); R(rx, ry, 48, 60, '#8a7664'); for (let k = 0; k < 14; k++) R(rx, ry + 4 + k * 4, 48, 1, '#7a6654'); R(rx, ry, 48, 2, '#a08c78'); R(rx + 46, ry, 2, 60, '#6a5644');
+    R(rx + 3, ry + 3, 13, 9, '#d83a4a'); R(rx + 5, ry + 5, 9, 2, '#ffe8e8'); R(rx + 5, ry + 8, 6, 1, '#ffe8e8');
+    R(rx + 21, ry + 4, 23, 2, '#ff5a6e'); R(rx + 18, ry + 9, 26, 2, '#ff5a6e'); R(rx + 24, ry + 14, 20, 2, '#ff5a6e');
+    for (let i = 0; i < 6; i++) { const fx = rx + 3 + i * 7; disc(fx + 3, ry + 24, 3, '#e8c9a0'); R(fx, ry + 27, 6, 14, '#16161c'); R(fx + 1, ry + 30, 1, 5, '#f4f0e4'); R(fx + 4, ry + 30, 1, 5, '#f4f0e4'); R(fx + 1, ry + 41, 2, 3, '#0a0a0e'); R(fx + 3, ry + 41, 2, 3, '#0a0a0e'); R(fx, ry + 22, 6, 2, '#16161c'); }
+    for (let i = 0; i < 3; i++) { const fx = rx + 7 + i * 14; disc(fx + 3, ry + 38, 3, '#e8c9a0'); R(fx, ry + 41, 7, 14, '#efe3c0'); R(fx, ry + 41, 7, 2, '#d8c8a0'); R(fx + 1, ry + 47, 5, 1, '#4a3a2a'); R(fx + 1, ry + 55, 5, 2, '#16161c'); }
+    R(rx + 3, ry + 50, 14, 2, '#ff5a6e'); R(rx, ry + 58, 48, 2, 'rgba(0,0,0,.25)');
+    const hx = sx(901), hb = sy(34) + 3, brk = (x, y, w, h, c) => { R(x, y, w, h, c); R(x, y, w, 1, 'rgba(255,255,255,.18)'); for (let yy = y + 6; yy < y + h - 1; yy += 6) R(x, yy, w, 1, 'rgba(0,0,0,.22)'); };
+    R(hx - 3, hb - 54, 84, 55, OUT6); brk(hx, hb - 18, 78, 18, '#5a4030');
+    brk(hx, hb - 36, 54, 18, '#4a4a54'); R(hx + 9, hb - 51, 36, 15, OUT6); brk(hx + 9, hb - 51, 36, 15, '#3a3a44'); R(hx + 12, hb - 54, 30, 3, '#3a3a44');
+    for (let i = 0; i < 5; i++) R(hx + 12 + i * 7, hb - 56, 4, 2, '#4a4a54'); R(hx + 54, hb - 24, 24, 6, '#3a3a44'); R(hx + 56, hb - 27, 6, 3, '#4a4a54'); R(hx + 68, hb - 27, 6, 3, '#4a4a54');
+    for (const [wx2, wy2] of [[6, 14], [27, 14], [60, 14], [6, 34], [27, 34], [36, 14]]) if (wy2 === 14 && wx2 < 36 || wy2 === 34 && wx2 < 36 || wx2 === 60) { const ww = wy2 === 14 ? 12 : 12, yy = hb - (wy2 === 14 ? 33 : 14); R(hx + wx2 - 1, yy - 1, ww + 2, 11, '#16161c'); R(hx + wx2, yy, ww, 9, '#8aa8c0'); R(hx + wx2, yy, ww, 3, '#b0c8d8'); R(hx + wx2 + 5, yy, 2, 9, '#16161c'); R(hx + wx2, yy + 4, ww, 1, '#16161c'); }
+    R(hx + 36, hb - 14, 10, 14, '#2a1a14'); R(hx + 43, hb - 8, 2, 2, '#e8c040');
+    // the pickup truck: red cab, open bed, black wheels with grey hubs
+    const tx = sx(903) - 3, tb = sy(35) + 3;
+    R(tx - 1, tb - 26, 48, 28, OUT6); R(tx, tb - 11, 8, 8, '#c8202e'); R(tx + 8, tb - 24, 18, 21, '#c8202e'); R(tx + 8, tb - 24, 18, 3, '#e8404e'); R(tx + 11, tb - 21, 12, 8, '#8aa8c0'); R(tx + 11, tb - 21, 12, 2, '#b0c8d8'); R(tx + 16, tb - 21, 1, 8, '#c8202e');
+    R(tx + 26, tb - 15, 20, 12, '#c8202e'); R(tx + 26, tb - 15, 20, 2, '#e8404e'); R(tx + 28, tb - 13, 16, 8, '#8a1420'); R(tx, tb - 4, 46, 3, '#a8182a'); R(tx, tb - 8, 3, 3, '#f6e07a');
+    for (const wx3 of [11, 35]) { disc(tx + wx3, tb - 2, 6, '#16161c'); disc(tx + wx3, tb - 2, 3, '#a8acb8'); R(tx + wx3, tb - 3, 1, 1, '#16161c'); }
+    for (const [sx2, sy2] of [[10, 26], [18, 26], [30, 17], [38, 17]]) R(tx + sx2, tb - sy2, 4, 2, '#e8404e');
+  }
+  const book = (x, y, w, h, c, kind) => {
+    R(x - 1, y - 1, w + 2, h + 1, 'rgba(0,0,0,.35)'); R(x, y, w, h, c); R(x, y, 3, h, 'rgba(255,255,255,.24)'); R(x + w - 3, y, 3, h, 'rgba(0,0,0,.28)'); R(x, y, w, 3, 'rgba(0,0,0,.22)'); R(x, y + 3, w, 1, 'rgba(255,255,255,.18)'); R(x, y + h - 3, w, 3, 'rgba(0,0,0,.2)');
+    if (kind === 'm') { R(x, y + 5, w, 6, '#16161c'); R(x + 1, y + 14, w - 2, 3, '#d8404e'); for (let k = 0; k < 4; k++) R(x + 2, y + 20 + k * 4, w - 4, 1, '#8a8a9a'); R(x + 1, y + h - 8, w - 2, 3, '#16161c'); }
+    else if (kind === 'hegel') { R(x + 1, y + 8, w - 2, 2, '#e8c040'); R(x + 1, y + 17, w - 2, 2, '#e8c040'); R(x + 3, y + 22, w - 6, 12, '#f4ead8'); R(x + 4, y + 25, w - 8, 2, '#2f5a3a'); R(x + 4, y + 29, w - 8, 2, '#2f5a3a'); R(x + 1, y + h - 10, w - 2, 2, '#e8c040'); }
+    else if (kind === 'zizek') { R(x, y + 8, w, 8, '#16161c'); R(x + 2, y + 10, w - 4, 2, '#e8b83a'); R(x + 2, y + 22, w - 4, 2, '#16161c'); R(x + 2, y + 27, w - 4, 2, '#16161c'); R(x + 2, y + 32, w - 7, 2, '#16161c'); }
+    else if (kind === 'dune') { R(x, y + 6, w, 7, '#7a4a2a'); R(x + 3, y + 8, w - 6, 2, '#f4ead8'); disc(x + Math.floor(w / 2), y + 26, 4, '#d8883a'); for (let k = 0; k < 6; k++) R(x + 2 + k, y + 36 - k, w - 4 - k * 2, 1, '#a8703a'); R(x + 3, y + h - 12, w - 6, 3, '#7a4a2a'); }
+    else { R(x + 1, y + 7, w - 2, 2, 'rgba(240,226,190,.75)'); R(x + 1, y + h - 11, w - 2, 2, 'rgba(240,226,190,.75)'); if (w > 8) { R(x + 3, y + 14, w - 6, 9, '#f4ead8'); R(x + 4, y + 16, w - 8, 1, '#3a2a24'); R(x + 4, y + 19, w - 9, 1, '#3a2a24'); } else R(x + 3, y + 14, 2, 12, 'rgba(244,234,216,.8)'); }
+  };
+  SHELF6.forEach((items, k) => {
+    const top = Y + 3 + Math.floor(k * 19.6), baseW = top + 16, by = sy(baseW); let wx = X + 4;
+    R(sx(X) + 9, by - 54, 114, 4, 'rgba(0,0,0,.25)');
+    for (const it of items) {
+      const x = sx(wx);
+      if (it[0] === 'b') { const [, w, h, c, kind] = it; if (noHegel && kind === 'hegel') { wx += w + 1; continue; } book(x, by - h * 3, w * 3, h * 3, c, kind); wx += w + 1; }
+      else if (it[0] === 'H') { it[1].forEach((c, i) => { const yy = by - 9 * (i + 1); R(x, yy, 36, 9, 'rgba(0,0,0,.35)'); R(x, yy, 36, 9, c); R(x, yy, 4, 9, 'rgba(0,0,0,.25)'); R(x + 5, yy + 2, 30, 5, '#f4ead8'); R(x + 5, yy + 4, 30, 1, '#d8cdb4'); R(x, yy, 36, 1, 'rgba(255,255,255,.3)'); }); wx += 14; }
+      else if (it[0] === 'f') { const i = it[1], body = ['#f0a0b8', '#a8d8f0', '#f6e07a', '#c8a0e8', '#a8e0b8'][i % 5], head = ['#f6e8d8', '#e8d0b8', '#fff4d0'][i % 3], dk = 'rgba(0,0,0,.18)';
+        R(x - 1, by - 5, 26, 5, '#fffaf0'); R(x - 1, by - 2, 26, 2, '#d8d0c0'); R(x + 5, by - 17, 14, 12, body); R(x + 5, by - 17, 14, 2, 'rgba(255,255,255,.3)'); R(x + 17, by - 17, 2, 12, dk);
+        R(x + 3, by - 38, 18, 21, head); R(x + 3, by - 38, 18, 2, 'rgba(255,255,255,.35)'); R(x + 3, by - 38, 2, 2, '#1e1412'); R(x + 19, by - 38, 2, 2, '#1e1412'); R(x + 19, by - 36, 2, 19, dk);
+        R(x + 7, by - 29, 3, 4, '#2a1a1f'); R(x + 14, by - 29, 3, 4, '#2a1a1f'); R(x + 7, by - 29, 1, 1, '#ffffff'); R(x + 14, by - 29, 1, 1, '#ffffff'); R(x + 5, by - 24, 4, 2, 'rgba(240,120,140,.6)'); R(x + 15, by - 24, 4, 2, 'rgba(240,120,140,.6)'); R(x + 10, by - 23, 4, 1, '#8a4a4a');
+        R(x + 1, by - 44 - (i % 2) * 3, 7, 7, body); R(x + 16, by - 44 - (i % 2) * 3, 7, 7, body); R(x + 2, by - 43 - (i % 2) * 3, 3, 2, 'rgba(255,255,255,.35)'); wx += 8; }
+      else if (it[0] === 'c') { R(x - 1, by - 36, 22, 36, 'rgba(0,0,0,.35)'); R(x, by - 35, 20, 35, '#f6f1e4'); R(x + 3, by - 32, 14, 17, '#8fc4ea'); disc(x + 12, by - 27, 3, '#fffbe0'); R(x + 3, by - 20, 14, 5, '#7ab456'); R(x + 5, by - 22, 5, 2, '#5a9a46'); R(x + 3, by - 12, 14, 3, '#e58aa0'); R(x + 3, by - 7, 9, 1, '#c8c0b0'); R(x, by - 35, 20, 1, '#ffffff'); wx += 8; }
+      else if (it[0] === 'p') { R(x + 1, by - 15, 20, 15, '#c8683a'); R(x, by - 18, 22, 4, '#d8784a'); R(x + 1, by - 15, 20, 1, '#e89a6a'); R(x + 17, by - 15, 4, 15, 'rgba(0,0,0,.2)'); R(x + 3, by - 18, 16, 2, '#3a2a1c');
+        ell(R, x + 6, by - 28, 5, 9, '#3a8a46'); ell(R, x + 15, by - 30, 5, 10, '#4f8a5a'); ell(R, x + 11, by - 34, 4, 9, '#6fb060'); R(x + 10, by - 26, 2, 8, '#2a6a36'); wx += 9; }
+    }
+    R(sx(X) + 9, by, 114, 9, '#4a3226'); R(sx(X) + 9, by, 114, 3, '#6a4a38'); R(sx(X) + 9, by + 6, 114, 3, '#2a1c18'); R(sx(X) + 9, by + 9, 114, 5, 'rgba(0,0,0,.3)');
+  });
+}
+function drawBookshelf6(t) { if (vis6(870, 935)) shelfUnit6(false); }
+function drawDeskWall6(t) {
+  if (!vis6(925, 1065)) return;
+  // a printout of an old surrealist painting (a dark green landscape full of strange little creatures), pinned up at the top
+  ob(944, 5, 98, 33, '#ece0c4'); R(944, 5, 98, 1, '#f8f0dc'); R(1041, 6, 1, 31, '#d4c8a8');
+  { const x0 = 947, y0 = 8, w = 92, h = 25;
+    R(x0, y0, w, h, '#2a4a30'); R(x0, y0, w, 5, '#8aa8a0'); R(x0, y0 + 5, w, 2, '#b4c0a0'); // a pale hazy sky above the dark green
+    for (let x = 0; x < w; x++) { const hh = 4 + Math.round(2.5 * Math.sin(x * .12) + 1.5 * Math.sin(x * .29 + 1)); R(x0 + x, y0 + 8 - hh + 2, 1, hh, '#4a7a58'); }
+    R(x0, y0 + 9, w, h - 9, '#3a6a3a');
+    for (let k = 0; k < 14; k++) { const px = x0 + srnd(k * 3.1) * w, py = y0 + 11 + srnd(k * 5.7) * 12; R(px, py, 8 + srnd(k) * 10, 2, k % 2 ? '#56863f' : '#2a5030'); }
+    ell(R, x0 + 30, y0 + 19, 14, 4, '#3a7a86'); ell(R, x0 + 30, y0 + 19, 11, 3, '#5aa0a4'); // a pond
+    // the pink fountain tower in the middle with bulbs
+    R(x0 + 56, y0 + 6, 6, 14, '#e49aa4'); R(x0 + 55, y0 + 4, 8, 3, '#f0b8c0'); disc(x0 + 59, y0 + 4, 3, '#e8a8b4'); disc(x0 + 52, y0 + 10, 3, '#f0b8c0'); disc(x0 + 66, y0 + 9, 3, '#d88a98'); disc(x0 + 59, y0 + 2, 1, '#f4d0d4'); R(x0 + 58, y0 + 10, 2, 3, '#7a3a50');
+    // lots of tiny creatures: pink blobs, white birds, an owl, a fish with legs, berries, blue frogs, tiny people
+    for (let k = 0; k < 46; k++) {
+      const cx = Math.round(x0 + 2 + srnd(k * 2.3 + 1) * (w - 6)), cy = Math.round(y0 + 8 + srnd(k * 4.9 + 3) * (h - 11)), ty = k % 7;
+      if (ty === 0) { R(cx, cy, 3, 2, '#f0a8b8'); R(cx + 1, cy - 1, 1, 1, '#f0a8b8'); R(cx + 2, cy, 1, 1, '#7a2a40'); }
+      else if (ty === 1) { R(cx, cy, 3, 2, '#f6f0e4'); R(cx + 3, cy, 1, 1, '#e8a030'); R(cx + 1, cy - 1, 2, 1, '#ffffff'); }
+      else if (ty === 2) { R(cx, cy, 2, 3, '#c8803a'); R(cx, cy, 2, 1, '#f6e8c0'); R(cx, cy + 1, 1, 1, '#1a1a1a'); R(cx + 1, cy + 1, 1, 1, '#1a1a1a'); }
+      else if (ty === 3) { R(cx, cy, 4, 2, '#e8884a'); R(cx + 4, cy, 1, 2, '#e8884a'); R(cx + 1, cy + 2, 1, 1, '#f0d8b0'); R(cx + 3, cy + 2, 1, 1, '#f0d8b0'); }
+      else if (ty === 4) { R(cx, cy, 2, 2, '#d8284a'); R(cx, cy - 1, 1, 1, '#2a5a2a'); }
+      else if (ty === 5) { R(cx, cy, 3, 2, '#5a9ad8'); R(cx, cy - 1, 1, 1, '#f6f6f6'); R(cx + 2, cy - 1, 1, 1, '#f6f6f6'); }
+      else { R(cx, cy, 1, 3, '#f0d0b0'); R(cx - 1, cy + 1, 3, 1, '#f0d0b0'); R(cx, cy - 1, 1, 1, '#e8b890'); }
+    }
+    // an odd glass egg and a giant fruit on the left
+    ell(R, x0 + 8, y0 + 15, 5, 6, '#a8d0d8'); ell(R, x0 + 8, y0 + 15, 4, 5, '#d8eef0'); R(x0 + 7, y0 + 13, 1, 3, '#ffffff'); disc(x0 + 80, y0 + 16, 5, '#c8404a'); disc(x0 + 79, y0 + 15, 2, '#e8707a'); R(x0 + 80, y0 + 10, 1, 2, '#2a5a2a');
+    R(x0, y0 + h - 1, w, 1, '#1a2a1c'); R(x0, y0, w, 1, 'rgba(0,0,0,.2)'); }
+  // postcards, photos and a banknote stuck on the wall, not sorted at all
+  { const tape = (x, y) => R(x, y, 3, 1, 'rgba(232,212,150,.9)');
+    const pc = (x, y, kind) => { ob(x, y, 16, 11, '#f6f1e4'); R(x + 1, y + 1, 14, 8, ['#8fc4ea', '#9ab890', '#d8a878', '#e8c0c8', '#f0d27a'][kind % 5]);
+      if (kind % 5 === 0) { R(x + 1, y + 6, 14, 3, '#3f7ab0'); disc(x + 11, y + 3, 2, '#ffe27a'); } else if (kind % 5 === 1) { R(x + 2, y + 5, 5, 4, '#6a8a62'); R(x + 5, y + 3, 4, 6, '#7a9a72'); R(x + 9, y + 6, 5, 3, '#5a7a52'); R(x + 11, y + 2, 2, 2, '#ffffff'); }
+      else if (kind % 5 === 2) { for (let k = 0; k < 4; k++) R(x + 2 + k * 3, y + 4 - (k % 2), 2, 5 + (k % 2), '#8a5a3a'); } else if (kind % 5 === 3) { disc(x + 8, y + 5, 3, '#e8586e'); R(x + 8, y + 8, 1, 2, '#4f8a5a'); } else { disc(x + 8, y + 5, 3, '#ff9a3a'); }
+      R(x + 10, y + 10, 4, 1, '#c8c0b0'); };
+    const ph = (x, y, k) => { ob(x, y, 12, 14, '#fbf8f0'); R(x + 1, y + 1, 10, 10, ['#a8c8e0', '#d8c0a0', '#b0d0a8'][k % 3]); disc(x + 6, y + 5, 2, '#e8c0a0'); R(x + 4, y + 8, 5, 3, ['#7d2233', '#4a5a8a', '#2f4d36'][k % 3]); };
+    pc(946, 44, 0); tape(950, 43); pc(964, 47, 1); pc(984, 42, 2); tape(990, 41); pc(1003, 46, 3); pc(1021, 43, 4); tape(1030, 42);
+    ph(952, 59, 0); ph(1032, 56, 1); pc(966, 66, 2); ph(1018, 66, 2); tape(1022, 65);
+    // a random banknote, hanging crooked from one corner
+    ob(984, 58, 22, 11, '#8cb89c'); R(985, 59, 20, 1, '#cfe4c8'); R(985, 67, 20, 1, '#cfe4c8'); R(986, 60, 4, 8, '#5e8a6c'); R(1000, 60, 4, 8, '#5e8a6c'); disc(995, 63, 3, '#cfe4c8'); disc(995, 63, 2, '#6a9a7a'); R(991, 60, 8, 1, '#5e8a6c'); R(991, 67, 8, 1, '#5e8a6c'); R(987, 62, 2, 2, '#e8f4e0'); R(1001, 65, 2, 2, '#e8f4e0'); tape(992, 57); }
+  // the desk: lamp and books on the left, the small round mirror, and the monitor all the way to the right
+  ob(934, 92, 122, 6, '#1a1a20'); R(934, 92, 122, 1, '#5a5a66');
+  ob(1012, 58, 40, 30, '#16161c'); R(1015, 61, 34, 22, '#0e1a2a'); R(1016, 62, 14, 1, '#3a5a7a'); ob(1028, 88, 8, 4, '#2a2a30');
+  ob(946, 76, 14, 7, '#2c7a4a'); R(948, 77, 10, 2, '#3a9a5a'); R(951, 83, 2, 6, '#d9b04a'); ob(946, 89, 12, 3, '#d9b04a'); R(953, 70, 8, 8, '#2c7a4a'); R(953, 70, 8, 1, '#d9b04a');
+  ob(980, 86, 22, 6, '#c8323c'); ob(982, 80, 20, 6, '#3f6fb0'); ob(981, 74, 18, 6, '#e8b83a'); R(982, 87, 18, 1, '#f4ead8');
+  ob(962, 88, 10, 3, '#c9a24a'); R(966, 82, 2, 6, '#c9a24a'); disc(967, 78, 9, OUT6); disc(967, 78, 8, '#c9a24a'); disc(967, 78, 6, '#a9c4d6'); R(964, 74, 2, 4, '#eaf6fc'); R(969, 81, 1, 1, '#d4eaf6');
+  // underneath the desk: lots of school things
+  ob(934, 98, 4, 42, '#8a8f98'); ob(1052, 98, 4, 42, '#8a8f98'); R(940, 98, 110, 2, 'rgba(0,0,0,.25)');
+  R(940, 140, 110, 3, 'rgba(40,20,10,.25)'); // shadow on the rug
+  for (let i = 0; i < 4; i++) { ob(942 + i * 3, 128 - i * 4, 22, 4, ['#f4f4f8', '#e8e0c8', '#f4f4f8', '#d8d0b8'][i]); R(944 + i * 3, 129 - i * 4, 18, 1, '#c8c0a8'); } // paper
+  // a cardboard box with tape and a label, a notebook on top
+  ob(1000, 118, 20, 22, '#c89a60'); R(1000, 118, 20, 4, '#dcb078'); R(1008, 118, 4, 22, '#e8d4a0'); R(1013, 126, 6, 5, '#f4ead8'); R(1014, 128, 4, 1, '#8a6a4a'); ob(1002, 114, 16, 4, '#4f8a5a'); R(1004, 115, 12, 1, '#f4ead8');
+  // textbooks, a wastebasket with crumpled paper, a roll of posters leaning on the leg
+  for (let i = 0; i < 4; i++) { ob(1022 + (i % 2) * 2, 136 - i * 5, 17, 5, ['#c8323c', '#4f8a5a', '#e8b83a', '#3f6fb0'][i]); R(1024 + (i % 2) * 2, 137 - i * 5, 13, 1, '#f4ead8'); }
+  ob(1030, 100, 14, 14, '#f4f4f8'); R(1032, 104, 10, 1, '#c8c8d4'); R(1032, 108, 8, 1, '#c8c8d4');
+}
+function drawArmchair6() {
+  if (!vis6(770, 870)) return;
+  R(780, 140, 86, 5, 'rgba(40,20,10,.3)');
+  ell(R, 822, 114, 40, 28, OUT6); ell(R, 822, 114, 39, 27, '#7e2026'); ell(R, 822, 111, 34, 22, '#9a2c30'); ell(R, 822, 108, 22, 12, '#a83438');
+  ell(R, 786, 124, 11, 18, OUT6); ell(R, 786, 124, 10, 17, '#8e2428'); ell(R, 786, 120, 6, 11, '#a83438'); ell(R, 858, 124, 11, 18, OUT6); ell(R, 858, 124, 10, 17, '#8e2428'); ell(R, 858, 120, 6, 11, '#a83438');
+  ell(R, 822, 130, 32, 11, OUT6); ell(R, 822, 130, 31, 10, '#b8383c'); ell(R, 822, 127, 24, 6, '#cc5256'); R(790, 134, 64, 8, OUT6); R(791, 134, 62, 7, '#7e2026'); R(792, 134, 60, 2, '#9a2c30');
+  R(796, 142, 4, 3, '#4a2a1c'); R(844, 142, 4, 3, '#4a2a1c');
+}
+function drawChair6() {
+  const cx = 990; // an office chair seen from behind, pushed up to the desk
+  R(cx - 20, 154, 40, 4, 'rgba(40,20,10,.3)');
+  R(cx - 1, 140, 3, 14, '#2a2a30'); for (const a of [-18, -9, 0, 9, 18]) { R(cx + a - 1, 152, 3, 1, '#2a2a30'); R(cx + a - 1, 153, 3, 3, '#16161c'); } R(cx - 18, 151, 36, 2, '#2a2a30');
+  ob(cx - 20, 124, 3, 10, '#2a2a30'); ob(cx + 17, 124, 3, 10, '#2a2a30');
+  ell(R, cx, 138, 17, 6, OUT6); ell(R, cx, 137, 16, 5, '#3a3a44'); ell(R, cx, 136, 12, 2, '#4a4a56');
+  R(cx - 2, 129, 5, 8, '#2a2a30');
+  ell(R, cx, 114, 15, 18, OUT6); ell(R, cx, 114, 14, 17, '#4a4a56'); ell(R, cx - 2, 108, 9, 10, '#5a5a68'); R(cx, 98, 1, 32, '#3a3a44'); for (let y = 102; y < 128; y += 5) R(cx - 9, y, 18, 1, '#42424e');
+}
+let doorOpen6 = false;
+function drawDoor6() {
+  const D = 1078; if (!vis6(D - 8, D + 62)) return;
+  ob(D, 16, 50, 96, '#d9cfb8');
+  if (doorOpen6) { R(D + 4, 20, 42, 92, '#241c28'); R(D + 4, 20, 42, 6, '#16121a'); R(D + 39, 20, 7, 92, '#a8804e'); R(D + 45, 20, 1, 92, '#c9a070'); R(D + 39, 20, 1, 92, '#8a6238'); return; }
+  ob(D + 4, 20, 42, 92, '#c9a070');
+  for (const y of [26, 66]) { R(D + 10, y, 30, 32, '#d8b080'); R(D + 10, y, 30, 1, '#e8c898'); R(D + 10, y + 31, 30, 1, '#a8804e'); R(D + 10, y, 1, 32, '#b88e5c'); }
+  disc(D + 14, 68, 3, '#7a7e8a'); disc(D + 14, 68, 2, '#c8ccd6'); R(D + 13, 67, 1, 1, '#ffffff'); R(D + 10, 60, 8, 1, '#a8acb8');
+}
+function drawHoop6() {
+  // mini basketball hoop on the wall
+  ob(1068, 26, 24, 16, '#f4f4f8'); R(1074, 31, 12, 8, '#c8323c'); R(1075, 32, 10, 6, '#f4f4f8'); R(1068, 26, 24, 1, '#ffffff');
+  R(1072, 42, 16, 2, '#e8561a'); R(1072, 42, 16, 1, '#ff8a4a'); for (let k = 0; k < 5; k++) { R(1073 + k * 3, 44, 1, 6 - Math.abs(k - 2), '#f4f4f8'); } for (let y of [46, 49]) R(1073 + (y - 46), y, 14 - (y - 46) * 2, 1, '#d8d8e0');
+  R(1073, 40, 14, 2, '#8a8f98');
+}
+function drawLaundry6() { // a wooden utility closet in the hallway: door open to the left, American dryer stacked on top of the washer
+  const o = 22; // closet frame x 25..77
+  R(3 + o, 38, 52, 112, OUT6); R(4 + o, 39, 50, 110, '#b8905c'); R(8 + o, 43, 42, 105, '#3a2c24'); R(8 + o, 43, 42, 3, '#2a1e18'); R(8 + o, 43, 2, 105, '#2a1e18');
+  R(8 + o, 55, 42, 2, '#9a7448'); R(11 + o, 46, 6, 9, '#3a78d4'); R(12 + o, 44, 4, 2, '#f4f4f8'); R(19 + o, 48, 6, 7, '#f6e07a'); R(28 + o, 49, 18, 6, '#f4efe4'); R(28 + o, 52, 18, 1, '#cfd8e8');
+  const mach = (y, dryer) => { // 32 x 44: control panel with big knobs on top, a solid round door (no window)
+    const x = 11 + o;
+    R(x, y - 1, 34, 46, OUT6); R(x + 1, y, 32, 44, '#eef0f4'); R(x + 1, y, 32, 1, '#ffffff'); R(x + 32, y, 1, 44, '#c8ccd6'); R(x + 1, y + 43, 32, 1, '#b8bcc6');
+    R(x + 1, y, 32, 9, '#dfe2e8'); R(x + 1, y + 9, 32, 1, '#b8bcc6'); R(x + 3, y + 2, 9, 5, '#2a2e3a'); R(x + 4, y + 3, 5, 1, '#7ad8a0'); R(x + 4, y + 5, 3, 1, '#7ad8a0');
+    disc(x + 19, y + 4, 3, '#8a8f98'); disc(x + 19, y + 4, 2, '#c8ccd6'); R(x + 19, y + 2, 1, 2, '#2a2e3a'); disc(x + 27, y + 4, 3, '#8a8f98'); disc(x + 27, y + 4, 2, '#c8ccd6'); R(x + 28, y + 3, 1, 2, '#2a2e3a');
+    const cx = x + 17, cy = y + 27;
+    disc(cx, cy, 13, OUT6); disc(cx, cy, 12, '#cfd3dc'); disc(cx, cy, 10, '#e8ebf0'); disc(cx, cy, 8, '#dde0e8'); R(cx - 9, cy - 1, 1, 3, '#b8bcc6');
+    R(cx + 7, cy - 4, 3, 8, '#9aa0ac'); R(cx + 7, cy - 4, 1, 8, '#c8ccd6'); disc(cx - 4, cy - 5, 2, 'rgba(255,255,255,.7)');
+    if (dryer) for (let k = 0; k < 3; k++) R(cx - 3 + k * 3, cy + 6, 2, 1, '#b8bcc6');
+    R(x + 3, y + 40, 6, 2, '#b8bcc6');
+  };
+  mach(60, true); // the dryer (on top)
+  { // the washing machine: loaded from the top, through a big hatch that is flipped open
+    const x = 11 + o, y = 105;
+    R(x, y - 1, 34, 46, OUT6); R(x + 1, y, 32, 44, '#eef0f4'); R(x + 1, y, 32, 1, '#ffffff'); R(x + 32, y, 1, 44, '#c8ccd6'); R(x + 1, y + 43, 32, 1, '#b8bcc6');
+    R(x + 1, y, 32, 9, '#dfe2e8'); R(x + 1, y + 9, 32, 1, '#b8bcc6'); R(x + 3, y + 2, 9, 5, '#2a2e3a'); R(x + 4, y + 3, 5, 1, '#7ad8a0'); R(x + 4, y + 5, 3, 1, '#7ad8a0');
+    disc(x + 19, y + 4, 3, '#8a8f98'); disc(x + 19, y + 4, 2, '#c8ccd6'); R(x + 19, y + 2, 1, 2, '#2a2e3a'); disc(x + 27, y + 4, 3, '#8a8f98'); disc(x + 27, y + 4, 2, '#c8ccd6'); R(x + 28, y + 3, 1, 2, '#2a2e3a');
+    R(x + 4, y + 12, 26, 3, '#c8ccd6'); R(x + 12, y + 13, 10, 1, '#8a8f98'); // the hatch, flipped up
+    R(x + 4, y + 15, 26, 18, OUT6); R(x + 5, y + 16, 24, 16, '#7a808c'); ell(R, x + 17, y + 24, 10, 6, '#5a606c'); R(x + 8, y + 20, 7, 4, '#f0a0c0'); R(x + 15, y + 19, 8, 5, '#6a9ad0'); R(x + 21, y + 22, 5, 3, '#f4f4f8'); R(x + 11, y + 24, 6, 3, '#e8d8a0');
+    R(x + 4, y + 35, 26, 1, '#d4d8e0'); R(x + 3, y + 40, 6, 2, '#b8bcc6');
+  }
+  R(9 + o, 148, 40, 2, '#2a1e18');
+  // the open wooden door leaf, swung out to the left (hinge on the left)
+  const leaf = (pts, c) => { g.fillStyle = c; g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.fill(); };
+  leaf([[25, 37], [4, 28], [4, 156], [25, 150]], OUT6); leaf([[24, 39], [5, 31], [5, 154], [24, 148]], '#c9a070');
+  leaf([[21, 46], [8, 40], [8, 88], [21, 90]], '#d8b080'); leaf([[21, 96], [8, 94], [8, 146], [21, 142]], '#d8b080');
+  leaf([[24, 39], [5, 31], [5, 33], [24, 41]], '#e0b888');
+  R(5, 92, 2, 7, '#a8acb8'); R(6, 92, 1, 7, '#e8ecf4'); // handle
+  R(4, 150, 22, 3, 'rgba(60,40,30,.25)');
+}
+function drawTV6() { // drawn with (0, 0) = the left foot of the stand on the floor
+  R(-1, -1, 104, 3, 'rgba(40,20,10,.3)');
+  // a low stand: metal legs and dark wood, like the desk
+  ob(2, -9, 3, 9, '#8a8f98'); ob(95, -9, 3, 9, '#8a8f98'); R(3, -9, 1, 9, '#b8bec8');
+  ob(0, -14, 100, 5, '#2a2a30'); R(0, -14, 100, 1, '#5a5a66'); ob(6, -6, 88, 3, '#2a2a30'); ob(10, -11, 14, 5, '#3a3a44'); R(12, -10, 2, 1, '#6fd07a');
+  // a really big flat screen
+  ob(4, -58, 80, 44, '#0e0e14'); R(6, -56, 76, 40, '#16202e'); R(7, -55, 28, 1, '#3a5a7a'); R(8, -53, 6, 1, '#5a8ab0');
+  for (let k = 0; k < 6; k++) R(52 + k * 4, -50 + k * 4, 2, 1, '#243448'); R(10, -20, 60, 1, '#243448');
+  ob(36, -15, 16, 2, '#2a2a30');
+  // a weed pen and a glass of whiskey next to the TV
+  ob(88, -30, 3, 16, '#1e1e24'); R(88, -30, 3, 2, '#c8ccd6'); R(89, -23, 1, 1, '#6fd07a'); R(89, -19, 1, 4, '#3a3a44');
+  ob(93, -25, 9, 11, '#d8ecf4'); R(94, -21, 7, 7, '#d8902a'); R(94, -21, 7, 1, '#f0b84a'); R(95, -24, 2, 2, '#ffffff'); R(98, -20, 3, 3, '#ffe8b0'); R(94, -16, 7, 1, '#b86a1a');
+}
+function drawRoom6(t, depth) {
+  drawWalls6(t);
+  rug6(366, 128, 700, 46);
+  drawCloset6(t); drawMirror6(t); drawLamp6(t); drawBed6(t); portraits6(); drawWindow6(t); drawBookshelf6(t); drawDeskWall6(t); drawDoor6();
+  const list = [{ y: 140, fn: () => drawNightstand6(t) },  { y: 144, fn: () => drawArmchair6() }, { y: 158, fn: () => drawChair6() }].concat(depth);
+  list.sort((a, b) => a.y - b.y).forEach(o => o.fn());
+}
+// Rania from behind (for the close-ups), reaching with her right arm towards (hx, hy)
+function tinyZebraS(x, y, k) { tinyZebra((a, b, w, h, c) => R(Math.round(x + a * k), Math.round(y + b * k), Math.max(1, Math.round(w * k)), Math.max(1, Math.round(h * k)), c), 0, 0); }
+function backRania(t, reach, hx, hy, low, cx = 160, o = {}) {
+  // Rania from behind, reaching with a two-part arm (shoulder, elbow, hand). The body leans a little towards what she reaches for.
+  const sc = (o.K || 2) / 2, K = 2 * sc, bob = Math.round(Math.sin(t / 380) * .6), top = '#1a1a20', skin = '#d49a6e', OL = '#2a1a1f', L = 25 * sc; // natural arm length: about 40% of her body height
+  const rr = smooth6(reach), rec = o.recoil || 0, W1 = v => Math.max(1, Math.round(v * sc));
+  let by = o.by != null ? o.by : 182 + low - Math.round(o.hop || 0) + Math.round(rec * 8), bx = cx - Math.round(rec * 8);
+  let Sx = bx + 17 * sc, Sy = by - 28 * sc + bob;
+  const tx = lerp(hx, bx + 34 * sc, rec), ty = lerp(hy, by - 56 * sc, rec);
+  const restX = Sx + 3 * sc, restY = Sy + 46 * sc;
+  let px = lerp(restX, tx, rr) + Math.sin(rr * Math.PI) * 9 * sc, py = lerp(restY, ty, rr);
+  { const dx = px - Sx, dy = py - Sy, d = Math.hypot(dx, dy) || 1, lean = Math.min(o.leanMax == null ? 160 : o.leanMax, Math.max(0, d - 2 * L * .93));
+    bx += Math.round(dx / d * lean); by += Math.round(dy / d * lean); Sx = bx + 17 * sc; Sy = by - 28 * sc + bob; }
+  const legsTop = by + 4 * sc, feetY = o.feetY != null ? o.feetY : 204;
+  if (legsTop < feetY) { // legs: baggy jeans and the white and golden sandals, down to the floor (or the stool)
+    const lw = Math.round(10 * sc), gap = Math.round(6 * sc);
+    for (const sd of [-1, 1]) { const lift = o.step ? Math.max(0, sd * Math.sin(t / 110)) * 4 * sc : 0, fy = Math.round(feetY - lift), lx = bx + sd * gap - Math.round(5 * sc), hh = fy - legsTop;
+      R(lx - 1, Math.round(legsTop - 2), lw + 2, hh, OUT6); R(lx, Math.round(legsTop - 2), lw, hh - 1, PJ6 ? '#f6b0c0' : '#8aaed6'); R(lx + (sd < 0 ? lw - 2 : 0), Math.round(legsTop - 2), 2, hh - 1, PJ6 ? '#e08ea4' : '#6f94bf'); if (!PJ6) R(lx + Math.round(lw / 2) - 1, Math.round(legsTop - 2), 1, hh - 1, '#7aa0cc');
+      if (PJ6) { for (let xx = lx; xx < lx + lw; xx++) if ((xx - lx) % 4 < 2) R(xx, Math.round(legsTop - 2), 1, hh - 1 - W1(6), '#cf3b55'); if (hh > 24) tinyZebraS(lx + Math.round(lw / 2) - 3 * sc, Math.round(legsTop + 4 * sc), sc); }
+      R(lx, fy - W1(6), lw, W1(2), PJ6 ? '#e08ea4' : '#6f94bf'); R(lx, fy - W1(4), lw, W1(2), '#e0a838');
+      R(lx - 1, fy - W1(2), lw + 2, W1(2), '#fbfaf7'); }
+  }
+  const dxp = px - Sx, dyp = py - Sy; let d = Math.hypot(dxp, dyp) || 1; const ux = dxp / d, uy = dyp / d;
+  if (d > 2 * L * 1.15) { d = 2 * L * 1.15; px = Sx + ux * d; py = Sy + uy * d; }
+  const arm = (sx, sy, ex, ey, side) => {
+    const dd = Math.hypot(ex - sx, ey - sy) || 1, Ls = Math.max(L, dd / 2 + .5), h = Math.sqrt(Math.max(0, Ls * Ls - dd * dd / 4)), vx = (ex - sx) / dd, vy = (ey - sy) / dd, mx0 = (sx + ex) / 2, my0 = (sy + ey) / 2;
+    let q1 = [-vy, vx], q2 = [vy, -vx]; let q = q1[1] > q2[1] + .05 ? q1 : q2[1] > q1[1] + .05 ? q2 : (q1[0] * side > q2[0] * side ? q1 : q2);
+    const exx = mx0 + q[0] * h, eyy = my0 + q[1] * h, qx = sx + (exx - sx) * .62, qy = sy + (eyy - sy) * .62;
+    seg(sx, sy, exx, eyy, W1(10), OL); seg(exx, eyy, ex, ey, W1(9), OL); seg(sx, sy, exx, eyy, W1(7.5), skin); seg(exx, eyy, ex, ey, W1(6.5), skin); seg(exx, eyy, ex, ey, 2, '#e0aa80');
+    if (PJ6) { // long pyjama sleeves, down to the wrist
+      const fx0 = ex - exx, fy0 = ey - eyy, fl0 = Math.hypot(fx0, fy0) || 1, wx = ex - fx0 / fl0 * 3.6 * sc, wy = ey - fy0 / fl0 * 3.6 * sc;
+      seg(sx, sy, exx, eyy, W1(10), OL); seg(exx, eyy, wx, wy, W1(9), OL); seg(sx, sy, exx, eyy, W1(7.5), '#f6b0c0'); seg(exx, eyy, wx, wy, W1(6.5), '#f6b0c0');
+      for (const [u, v, w, p0] of [[sx, sy, exx, eyy], [exx, eyy, wx, wy]].flatMap(([a1, b1, c1, d1]) => [.25, .55, .85].map(k => [a1 + (c1 - a1) * k, b1 + (d1 - b1) * k, 1, 0]))) seg(u - 1, v, u + 1, v, W1(3), '#cf3b55');
+    } else { seg(sx, sy, qx, qy, W1(10), OL); seg(sx, sy, qx, qy, W1(7.5), top); seg(sx, sy, qx, qy, W1(2), '#2e2e38'); }
+    const fx = ex - exx, fy = ey - eyy, fl = Math.hypot(fx, fy) || 1, fu = [fx / fl, fy / fl], fw = [-fu[1], fu[0]];
+    disc(Math.round(ex), Math.round(ey), W1(4.6), OL); disc(Math.round(ex), Math.round(ey), W1(3.6), skin); disc(Math.round(ex) - 1, Math.round(ey) - 1, W1(2), '#e0aa80');
+    for (const off of [-2.4, -.8, .8, 2.4]) { // french nails: a pink nail with a white tip on every finger
+      const dist = (4.4 - Math.abs(off) * .3) * sc, nx = ex + fu[0] * dist + fw[0] * off * sc, ny = ey + fu[1] * dist + fw[1] * off * sc;
+      R(Math.round(nx - fu[0] * 1.8) - 1, Math.round(ny - fu[1] * 1.8) - 1, 2, 2, '#f2b8b0'); R(Math.round(nx) - 1, Math.round(ny) - 1, 2, 2, '#ffffff'); }
+  };
+  if (o.beforeBody) o.beforeBody();
+  const lh = [bx - 20 * sc - rec * 12, lerp(by + 20 * sc, by - 70 * sc, rec)]; // left arm: hangs down (flies up when she is scared)
+  arm(bx - 17 * sc, by - 26 * sc + bob, lh[0], lh[1], -1);
+  g.drawImage(raniaBack(PJ6), bx - 15 * K, by - 44 * K + 4 + bob, 30 * K, 44 * K);
+  arm(Sx, Sy, px, py, 1);
+}
+// a small white and grey stepping stool, seen from the front
+function drawStool6(x, topY) {
+  const x0 = x - 24; R(x0 - 1, topY - 1, 50, 25, OUT6); R(x0, topY, 48, 6, '#f6f6fa'); R(x0, topY, 48, 1, '#ffffff'); R(x0, topY + 5, 48, 1, '#d0d4dc'); R(x0 + 3, topY + 6, 42, 15, '#bfc3cd'); R(x0 + 3, topY + 6, 42, 1, '#9aa0ac'); R(x0 + 15, topY + 10, 18, 5, OUT6); R(x0 + 16, topY + 11, 16, 3, '#6a6f7a'); R(x0 + 3, topY + 6, 3, 15, '#d4d8e0'); R(x0 + 41, topY + 6, 4, 15, '#a4a9b4'); R(x0 + 2, topY + 21, 6, 2, '#6a6f7a'); R(x0 + 40, topY + 21, 6, 2, '#6a6f7a');
+  R(x0 - 2, topY + 24, 52, 2, 'rgba(0,0,0,.18)');
+}
+const ell6 = (r, cx, cy, rx, ry, c) => ell(r, cx, cy, rx, ry, c);
+const smooth6 = p => p <= 0 ? 0 : p >= 1 ? 1 : p * p * (3 - 2 * p);
+// ---------- the close-ups: what she sees when she searches a spot ----------
+function povTapBrick(t, tx, tw) { R(0, 0, W, 180, '#2a2028'); brickWall(0, 0, W, 38); tapestry(tx, 0, tw, 38, t); }
+const roseRect6 = (x, y, w, h, base) => { R(x, y, w, h, base); for (let i = 0; i < w * h / 70; i++) { R(x + 2 + srnd(i * 2.3 + x) * (w - 5), y + 2 + srnd(i * 4.1 + y) * (h - 5), 2, 1, '#e58aa0'); R(x + 2 + srnd(i * 2.3 + x) * (w - 5), y + 3 + srnd(i * 4.1 + y) * (h - 5), 1, 1, '#8aa870'); } };
+const stack6 = (x, y, w, cols) => cols.forEach((c, k) => { R(x, y - 4 * (k + 1), w, 4, c); R(x, y - 4 * k - 1, w, 1, 'rgba(0,0,0,.22)'); R(x, y - 4 * (k + 1), w, 1, 'rgba(255,255,255,.2)'); });
+const shoe6 = (x, y, c, c2, boot) => { if (boot) { R(x, y - 8, 6, 11, c); R(x, y - 8, 6, 1, c2); } R(x, y + 1, 13, 4, c); R(x, y + 4, 13, 2, c2); R(x + 9, y, 4, 1, c); };
+// a bed drawer being pulled out (idx 0..2)
+const drawerPov = idx => { const col = idx >> 1, row = idx & 1, cx = 82 + col * 156; return ({ hand: [cx, 100], item: [cx, 30], low: 6, draw(p, t) {
+  R(0, 0, W, 180, '#e8dfcc'); R(0, 0, W, 34, '#7a1f30'); R(0, 34, W, 2, '#5a1424'); R(0, 36, W, 6, '#f4efe4'); for (let i = 0; i < 22; i++) R(4 + i * 15, 38, 2, 1, '#e58aa0');
+  R(0, 42, W, 74, '#101016'); R(0, 42, W, 2, '#3a3a44'); R(0, 114, W, 66, '#b58558'); R(0, 112, W, 3, '#0a0a0e'); for (let y = 122; y < 182; y += 8) R(0, y, W, 1, '#9a6e47');
+  const o = Math.round(smooth6(p) * 30), sels = [];
+  const front = (x0, y0) => { R(x0, y0, 148, 28, '#23232b'); R(x0, y0, 148, 2, '#4a4a56'); R(x0, y0 + 26, 148, 2, '#0a0a0e'); R(x0, y0, 2, 28, '#34343e'); R(x0 + 64, y0 + 12, 20, 4, '#8a8f98'); R(x0 + 64, y0 + 12, 20, 1, '#c8ccd6'); };
+  for (let c = 0; c < 2; c++) for (let r = 0; r < 2; r++) {
+    const i = c * 2 + r, x0 = 8 + c * 156, y0 = 48 + r * 32;
+    if (i === idx) sels.push([x0, y0]); else front(x0, y0);
+  }
+  for (const [x0, y0] of sels) {
+    const dy = o;
+    if (o > 0) {
+      R(x0, y0 + 2, 148, dy + 6, '#0a0a0e'); R(x0 + 4, y0 + 4, 140, dy + 4, '#3a3a44');
+      if (p > .25) {
+        if (idx === 1) { // Lasse's clothes: folded t-shirts, sweaters and pants, seen from above
+          const it = [['#f4f4f2', 0], ['#1c1b22', 0], ['#3a4a6a', 0], ['#8a8e98', 1], ['#2f4d36', 1], ['#c8b48a', 2], ['#2d3f66', 2]];
+          it.forEach(([c, k], n) => { const bx = x0 + 5 + n * 20, by = y0 + 5, h = dy - 1; R(bx, by, 19, h, c); R(bx, by, 19, 1, 'rgba(255,255,255,.35)'); R(bx, by + h - 1, 19, 1, 'rgba(0,0,0,.3)'); R(bx + 18, by, 1, h, 'rgba(0,0,0,.18)'); if (k === 0) R(bx + 7, by, 5, 2, 'rgba(0,0,0,.4)'); else if (k === 1) { R(bx, by, 19, 3, 'rgba(0,0,0,.25)'); for (let z = 1; z < 19; z += 2) R(bx + z, by, 1, 3, 'rgba(255,255,255,.12)'); } else R(bx + 9, by + 1, 1, h - 2, 'rgba(0,0,0,.3)'); });
+        } else { // Rania's pyjama sets
+          const sets = [0, 1, 2, 3, 4];
+          sets.forEach((k, n) => {
+            if (k === 1 && PJ6) return; // the zebra set is gone: she is wearing it
+            const bx = x0 + 5 + n * 28, by = y0 + 5, h = dy - 1;
+            if (k === 0) { R(bx, by, 27, h, '#24202b'); R(bx, by, 27, 1, '#ffffff'); R(bx, by + h - 1, 27, 1, '#ffffff'); }
+            else if (k === 1) { for (let z = 0; z < 27; z += 3) R(bx + z, by, 3, h, (z / 3) & 1 ? '#f0a0b8' : '#d8404e'); for (const [zx, zy] of [[5, 4], [14, 9], [21, 3], [9, 15]]) if (zy < h - 1) { R(bx + zx, by + zy, 4, 2, '#ffffff'); R(bx + zx + 1, by + zy, 1, 2, '#16161c'); R(bx + zx + 3, by + zy, 1, 2, '#16161c'); } }
+            else if (k === 2) { for (let z = 0; z < 27; z += 3) R(bx + z, by, 3, h, (z / 3) & 1 ? '#f0b0c0' : '#f8f4f4'); }
+            else if (k === 3) { R(bx, by, 27, h, '#cfe6f4'); R(bx, by, 27, 2, '#2a3f7a'); R(bx, by + h - 2, 27, 2, '#2a3f7a'); for (let z = 3; z < 25; z += 6) for (let y2 = 4; y2 < h - 3; y2 += 6) R(bx + z, by + y2, 2, 2, '#2a3f7a'); }
+            else { R(bx, by, 27, h, '#f6f6f8'); R(bx + 11, by, 5, 3, '#16161c'); for (let z = 3; z < 25; z += 6) for (let y2 = 5; y2 < h - 2; y2 += 7) R(bx + z, by + y2, 2, 2, '#16161c'); R(bx, by + h - 1, 27, 1, '#16161c'); }
+            R(bx, by, 27, 1, 'rgba(255,255,255,.3)'); R(bx + 26, by, 1, h, 'rgba(0,0,0,.2)');
+          });
+        }
+      }
+    }
+    front(x0, y0 + dy);
+  }
+} }); };
+const POV6 = {
+  covers: { hand: [136, 98], cx: 62, low: 0, draw(p, t) {
+    // the head of the bed from the side, same drawing as in the room, zoomed 2x
+    const q = p > .4 ? smooth6((p - .4) / .6) : 0, ob6 = cam6;
+    R(0, 0, W, 180, '#2a2028');
+    g.save(); g.scale(2, 2); g.translate(-462, -44); cam6 = 462;
+    // the cream pillow gets thrown aside, and lands behind the plushies
+    bed6.pre = () => { const px = Math.round(lerp(544, 520, q)), py = Math.round(80 - 24 * Math.sin(Math.PI * q) + 0 * q); ob(px, py, 22, 16, '#efe6c6'); R(px, py, 22, 2, '#fff8e0'); for (let i = 0; i < 3; i++) { R(px + 4 + i * 6, py + 5, 3, 3, '#8ea08a'); R(px + 5 + i * 6, py + 8, 1, 3, '#8ea08a'); } };
+    brickWall(462, 44, 160, 90); bed6.noCream = true; drawBed6(t); bed6.noCream = false; bed6.pre = null;
+    // Lasse sits up between the pillows; the blanket stays around his waist
+    if (q > 0) {
+      g.save(); g.beginPath(); g.rect(520, 30, 80, 80); g.clip();
+      g.drawImage(person('lasseBr', { outfit: 'lasseCover', face: 'shock', arms: 'up' }), 532, Math.round(lerp(130, 46, q)), 48, 85.5);
+      g.restore();
+    }
+    const shake = p < .4 ? Math.round(Math.sin(t / 45) * 1.5 * smooth6(p / .15)) : 0, up = p < .4, rx = up ? 17 : 20, ry = up ? 9 : 6, cy = up ? 104 : 109;
+    ell6(R, 552 + shake, cy, rx + 1, ry + 1, OUT6); ell6(R, 552 + shake, cy, rx, ry, '#7a1f30'); ell6(R, 551 + shake, cy - 2, rx - 5, Math.max(2, ry - 3), '#8a2a3c'); ell6(R, 548 + shake, cy - 3, Math.max(3, rx - 11), Math.max(1, ry - 5), '#a03a4c');
+    for (let i = 0; i < 3; i++) R(540 + i * 9 + shake, 104 + (i % 2) + (up ? -2 : 0), 6, 1, '#661828');
+    cam6 = ob6; g.restore();
+  } },
+  brian: { hand: [252, 92], cx: 196, big: true, low: 0, draw(p, t) {
+    // Brian's corner of the bed from the side (same drawing as in the room, 2x); Rania lifts him up and finds Lassa underneath
+    const q = smooth6(p), ob6 = cam6, lift = Math.round(q * 16);
+    R(0, 0, W, 180, '#2a2028');
+    g.save(); g.scale(2, 2); g.translate(-462, -24); cam6 = 462;
+    brickWall(462, 24, 160, 100);
+    bed6.noBrian = true; bed6.pre = null; drawBed6(t); bed6.noBrian = false;
+    g.save(); g.beginPath(); g.rect(560, 60, 70, 41 + lift); g.clip(); g.translate(596, 92); artLassa(0, 0, t); g.restore();
+    drawBrian6(Math.round(q * 4), -lift + Math.round(Math.sin(p * 9) * 1.2 * (p < 1 ? 1 : 0)));
+    cam6 = ob6; g.restore();
+  } },
+  drawer2: drawerPov(1), drawer3: drawerPov(2),
+  nightstand: { hand: [162, 100], item: [160, 82], low: 12, draw(p, t) {
+    R(0, 0, W, 180, '#e2d6bf'); R(0, 108, W, 74, '#b58558'); R(0, 108, W, 3, '#8a5e3a'); for (let y = 114; y < 182; y += 8) R(0, y, W, 1, '#9a6e47');
+    R(0, 0, W, 3, '#c8bca0'); R(264, 8, 40, 80, '#cfe6f4'); for (let y = 10; y < 88; y += 4) R(264, y, 40, 2, '#6a4630');
+    ell6(R, 160, 48, 62, 12, '#5a3a22'); ell6(R, 160, 46, 60, 11, '#a8744a'); ell6(R, 160, 44, 54, 8, '#bf8a5a');
+    for (const [x, h] of [[124, 36], [158, 28], [190, 20]]) { R(x - 10, 44 - h, 20, h, '#fff1d0'); R(x - 10, 44 - h, 20, 3, '#ffffff'); R(x + 6, 44 - h, 4, h, '#e8d8b0'); const f = Math.floor(t / 120 + x) % 3; R(x - 2, 44 - h - 8 - (f === 0), 4, 7, '#ffd25a'); R(x - 1, 44 - h - 5, 2, 4, '#ff9a3a'); }
+    R(138, 56, 44, 4, '#a8744a');
+    const lift = Math.round(smooth6(p) * 26);
+    R(104, 58, 112, 4, '#6a4630'); R(110, 62, 6, 46, '#8a5e3a'); R(204, 62, 6, 46, '#8a5e3a'); R(104, 100, 112, 5, '#6a4630'); R(110, 104, 100, 3, '#3a2a1c');
+    R(132, 62, 56, 36, '#1e1620');
+    R(98, 56 - lift, 124, 8, '#efe3c6'); for (let i = 0; i < 124; i += 6) R(98 + i, 63 - lift + (i % 12 ? 0 : 1), 3, 22 - lift * .3, '#e6d6b8');
+    R(140, 92, 22, 8, '#e8e8f0'); R(138, 96, 8, 4, '#c8323c');
+  } },
+  bookshelf: { hand: [176, 80], cx: 62, low: 30, big: true, dur: 2800, draw(p, t) {
+    R(0, 0, W, 180, '#ece6d8');
+    const sx0 = 168, pan = smooth6(Math.max(0, Math.min(1, (p - .28) / .3))), TY = Math.round(lerp(-36, -167, pan));
+    shelfPov6(true, sx0, TY); // the very same bookshelf as in the room: first the top, then the shelf with the books
+    // Hegel is pulled out (and falls); behind him is the box
+    const hx = sx0 + 12, hy0 = TY + 228, q = Math.max(0, (p - .66) / .34), hy = q < .3 ? hy0 - Math.round(smooth6(q / .3) * 8) : hy0 - 8 + Math.round(Math.pow((q - .3) / .7, 2) * (200 - hy0));
+    if (hy < 190) { R(hx - 1, hy - 1, 14, 50, 'rgba(0,0,0,.35)'); R(hx, hy, 12, 48, '#2f5a3a'); R(hx, hy, 3, 48, '#4a7a52'); R(hx + 9, hy, 3, 48, '#1f4028'); R(hx, hy, 12, 3, '#1f4028'); R(hx + 1, hy + 8, 10, 2, '#e8c040'); R(hx + 1, hy + 17, 10, 2, '#e8c040'); R(hx + 3, hy + 22, 6, 12, '#f4ead8'); R(hx + 4, hy + 25, 4, 2, '#2f5a3a'); R(hx + 4, hy + 29, 4, 2, '#2f5a3a'); R(hx + 1, hy + 38, 10, 2, '#e8c040'); }
+  } },
+  desk: { hand: [160, 100], low: 16, big: true, draw(p, t) {
+    // looking under the desk: the red and beige rug, the desk legs, and lots of school things
+    R(0, 0, W, 180, '#ddd6c8'); R(0, 98, W, 82, '#8c2a2e'); R(0, 96, W, 3, '#9a8a70'); R(0, 99, W, 4, '#6a1219');
+    for (let r = 0; r < 4; r++) for (let x = (r % 2) * 12 - 6; x < W + 12; x += 24) { const y = 112 + r * 18; diamond6(x, y, 8, '#e6d6b0'); diamond6(x, y, 5, '#6a1219'); diamond6(x, y, 2, '#c8b078'); R(x + 12, y, 1, 1, '#e6d6b0'); R(x + 11, y - 1, 3, 1, '#e6d6b0'); R(x + 12, y - 2, 1, 5, '#e6d6b0'); }
+    R(10, 0, 300, 18, '#2a2a30'); R(10, 16, 300, 3, '#0e0e12'); R(24, 18, 12, 80, '#8a8f98'); R(24, 18, 3, 80, '#b8bec8'); R(284, 18, 12, 80, '#8a8f98'); R(284, 18, 3, 80, '#b8bec8');
+    R(40, 38, 240, 2, 'rgba(0,0,0,.18)'); R(40, 19, 240, 18, 'rgba(0,0,0,.12)');
+    // cables and a power strip
+    seg(150, 20, 160, 70, 2, '#16161c'); seg(160, 70, 130, 96, 2, '#16161c'); seg(186, 20, 190, 80, 2, '#16161c'); seg(190, 80, 214, 96, 2, '#16161c'); R(170, 20, 4, 24, '#16161c'); R(196, 92, 22, 6, '#f4f4f8'); R(196, 92, 22, 1, '#ffffff'); for (let i = 0; i < 3; i++) R(199 + i * 6, 94, 3, 2, '#16161c'); R(214, 93, 2, 2, '#e8404e');
+    // left: a cream tote bag, a pair of boots, a stack of paper, a pair of white sneakers
+    seg(52, 62, 58, 44, 2, '#b8a888'); seg(76, 62, 70, 44, 2, '#b8a888'); R(44, 62, 40, 38, '#16121a'); R(45, 63, 38, 36, '#e8dcc0'); R(45, 63, 4, 36, '#f4ead4'); R(79, 63, 4, 36, '#cbbf9f'); R(45, 63, 38, 2, '#f4ead4'); R(45, 96, 38, 3, '#cbbf9f');
+    R(54, 72, 20, 14, '#c8323c'); R(57, 75, 14, 2, '#f4ead8'); R(57, 79, 10, 2, '#f4ead8'); R(54, 72, 20, 1, '#e8606e');
+    R(86, 70, 9, 30, '#5a3a24'); R(86, 70, 9, 3, '#7a5236'); R(86, 94, 14, 6, '#3a2418'); R(84, 80, 8, 20, '#4a2e1c'); R(84, 80, 8, 2, '#6a4630');
+    for (let i = 0; i < 4; i++) { R(94 + i * 2, 90 - i * 5, 38, 5, ['#f4f4f8', '#e8e0c8', '#f4f4f8', '#d8d0b8'][i]); R(94 + i * 2, 90 - i * 5, 38, 1, '#ffffff'); R(94 + i * 2, 94 - i * 5, 38, 1, '#b8b0a0'); }
+    R(100, 60, 30, 8, '#3f6fb0'); R(100, 60, 30, 1, '#6a9ad8'); R(102, 64, 26, 1, '#f4ead8'); R(98, 52, 32, 8, '#c8323c'); R(98, 52, 32, 1, '#e8606e'); R(100, 56, 28, 1, '#f4ead8');
+    R(46, 100, 22, 8, '#f4f4f8'); R(46, 100, 22, 2, '#ffffff'); R(46, 106, 22, 3, '#c8c8d4'); R(52, 102, 8, 2, '#c8323c'); R(70, 101, 22, 8, '#f4f4f8'); R(70, 101, 22, 2, '#ffffff'); R(70, 107, 22, 3, '#c8c8d4');
+    // right: textbooks, a wastebasket with crumpled paper, a roll of posters, a shoe box
+    for (let i = 0; i < 5; i++) { R(226 + (i % 2) * 3, 94 - i * 6, 36, 6, ['#c8323c', '#4f8a5a', '#e8b83a', '#3f6fb0', '#8a5aa0'][i]); R(228 + (i % 2) * 3, 95 - i * 6, 32, 1, '#f4ead8'); R(226 + (i % 2) * 3, 94 - i * 6, 36, 1, 'rgba(255,255,255,.3)'); }
+    R(246, 44, 6, 20, '#e8d8c0'); R(252, 48, 6, 16, '#d8c8a0'); R(240, 60, 8, 3, '#e8d8c0');
+    R(264, 58, 18, 40, '#8a8f98'); R(264, 58, 18, 3, '#b8bec8'); for (const dy of [66, 74, 82, 90]) R(265, dy, 16, 1, '#6a6f78'); disc(270, 56, 4, '#f4f4f8'); disc(277, 55, 4, '#e8e8f0'); disc(273, 52, 3, '#ffffff'); disc(278, 60, 3, '#f4f4f8');
+    R(212, 76, 24, 20, '#a8744a'); R(212, 76, 24, 4, '#c8946a'); R(218, 84, 12, 5, '#f4ead8');
+    R(150, 52, 28, 10, '#4f8a5a'); R(150, 52, 28, 1, '#6aaa74');
+    const pull = Math.round(smooth6(p) * 22);
+    R(130 - pull, 84 + pull * .5, 56, 16, '#c89a60'); R(130 - pull, 84 + pull * .5, 56, 4, '#dcb078'); R(150 - pull, 84 + pull * .5, 16, 4, '#a87840'); R(172 - pull, 90 + pull * .5, 10, 6, '#f4ead8');
+  } },
+  mirror: { hand: [140, 70], low: 20, big: true, draw(p, t) {
+    R(0, 0, W, 180, '#ece6d8');
+    g.save(); g.beginPath(); g.moveTo(W, 0); g.lineTo(W, 148); for (let y = 147; y >= 0; y--) { const xs = Math.round(150 - 110 * y / 148); g.lineTo(xs, y + 1); g.lineTo(xs, y); } g.closePath(); g.clip(); brickWall(0, 0, W, 148); g.restore();
+    R(0, 150, W, 30, '#b58558'); R(0, 148, W, 3, '#8a5e3a'); ell6(R, 160, 156, 96, 14, '#9a6a3a'); ell6(R, 160, 156, 90, 12, '#e6d6b8'); ell6(R, 160, 156, 74, 9, '#a8442e'); ell6(R, 160, 156, 62, 7, '#e6d6b8');
+    const sh = smooth6(p) * 72;
+    if (p > .1) { const dp = Math.min(1, (p - .3) / .5); if (dp > 0) { R(166, 90, 64, 4, 'rgba(30,15,10,.3)'); drawPhoto6(198, 62); disc(198, 34, 2, OUT6); disc(198, 34, 1, '#c8ccd6'); } }
+    const mx = 160 - sh;
+    R(mx - 34, 150, 68, 4, '#6a4a22'); R(mx - 32, 0, 64, 150, '#566070'); R(mx - 31, 1, 62, 148, '#98a1af'); R(mx - 31, 1, 62, 1, '#c8d0dc'); R(mx - 27, 6, 54, 138, '#a9c4d6'); R(mx - 27, 6, 54, 6, '#b8d2e2');
+    // her reflection stays where she stands; the mirror only shows it while it is in front of her
+    g.save(); g.beginPath(); g.rect(mx - 27, 6, 54, 138); g.clip();
+    g.drawImage(person('rania', { outfit: PJ6 ? 'raniaZebra' : 'raniaRoom', face: 'serious', arms: 'down' }), 0, 0, 32, 57, 128, 24, 64, 114);
+    g.restore();
+    R(mx - 23, 16, 3, 32, 'rgba(234,246,252,.55)'); R(mx - 17, 62, 2, 14, 'rgba(212,234,246,.5)');
+  } },
+  closet: { hand: [160, 150], low: 44, draw(p, t, S) {
+    R(0, 0, W, 180, '#e8dfcc'); R(0, 152, W, 28, '#b58558'); R(0, 150, W, 3, '#8a5e3a');
+    const X = csx, Y = csy, bx = (x0, y0, x1, y1, c) => R(Math.round(X(x0)), Math.round(Y(y0)), Math.max(1, Math.round(X(x1) - X(x0))), Math.max(1, Math.round(Y(y1) - Y(y0))), c);
+    bx(405, 150, 1450, 940, '#cfc4aa');
+    // a plain white back wall, lit unevenly: a soft light from the upper left, dark corners, and shade at the top and bottom
+    { const rx = Math.round(X(405)), ry = Math.round(Y(150)), rw = Math.round(X(1450)) - rx, rh = Math.round(Y(940)) - ry;
+      g.save(); g.beginPath(); g.rect(rx, ry, rw, rh); g.clip();
+      R(rx, ry, rw, rh, '#ebe8df');
+      let gr = g.createRadialGradient(rx + rw * .38, ry + rh * .42, rh * .08, rx + rw * .5, ry + rh * .5, rw * .66); gr.addColorStop(0, 'rgba(255,252,240,.35)'); gr.addColorStop(.5, 'rgba(90,80,90,.06)'); gr.addColorStop(1, 'rgba(36,30,46,.55)'); g.fillStyle = gr; g.fillRect(rx, ry, rw, rh);
+      gr = g.createLinearGradient(0, ry, 0, ry + rh); gr.addColorStop(0, 'rgba(40,34,50,.45)'); gr.addColorStop(.22, 'rgba(40,34,50,.08)'); gr.addColorStop(.8, 'rgba(40,34,50,0)'); gr.addColorStop(1, 'rgba(40,34,50,.22)'); g.fillStyle = gr; g.fillRect(rx, ry, rw, rh);
+      gr = g.createLinearGradient(rx, 0, rx + rw, 0); gr.addColorStop(0, 'rgba(36,30,46,.35)'); gr.addColorStop(.1, 'rgba(36,30,46,0)'); gr.addColorStop(.9, 'rgba(36,30,46,0)'); gr.addColorStop(1, 'rgba(36,30,46,.4)'); g.fillStyle = gr; g.fillRect(rx, ry, rw, rh);
+      g.restore(); }
+    // the boards
+    const wood = '#c8a064';
+    bx(405, 306, 1450, 314, wood); bx(405, 442, 1450, 450, wood); bx(722, 310, 730, 445, wood); bx(965, 310, 973, 445, wood);
+    bx(908, 450, 916, 940, wood); bx(1056, 450, 1068, 940, wood);
+    for (const y of [528, 583, 718, 803]) bx(915, y, 1056, y + 6, wood);
+    bx(405, 490, 910, 498, '#a8a8b0'); bx(1070, 462, 1450, 470, '#a8a8b0'); // clothes rails
+    // soft shadows under every board and rail
+    { const soft = (x0, x1, y0, len, al) => { const sx0 = Math.round(X(x0)), sx1 = Math.round(X(x1)), sy0 = Math.round(Y(y0)), sy1 = Math.round(Y(y0 + len)); const gr = g.createLinearGradient(0, sy0, 0, sy1); gr.addColorStop(0, 'rgba(30,24,36,' + al + ')'); gr.addColorStop(1, 'rgba(30,24,36,0)'); g.fillStyle = gr; g.fillRect(sx0, sy0, sx1 - sx0, sy1 - sy0); };
+      soft(405, 1450, 314, 90, .5); soft(405, 1450, 450, 100, .5); soft(405, 910, 498, 60, .32); soft(1070, 1450, 470, 60, .32);
+      for (const y of [528, 583, 718, 803]) soft(915, 1056, y + 6, 40, .4);
+      const side = (x0, w, y0, y1) => { const sx0 = Math.round(X(x0)), sx1 = Math.round(X(x0 + w)), sy0 = Math.round(Y(y0)), sy1 = Math.round(Y(y1)); const gr = g.createLinearGradient(sx0, 0, sx1, 0); gr.addColorStop(0, 'rgba(30,24,36,.3)'); gr.addColorStop(1, 'rgba(30,24,36,0)'); g.fillStyle = gr; g.fillRect(sx0, sy0, sx1 - sx0, sy1 - sy0); };
+      side(730, 60, 314, 445); side(973, 60, 314, 445); side(916, 50, 450, 940); side(1068, 50, 450, 940); }
+    const px = (xu, yu, w, h, c) => R(Math.round(X(xu)), Math.round(Y(yu)), w, h, c);
+    // a pile of folded clothes: layers with a fold at the right end and a lighter top edge
+    const fs = (x0, x1, y1, cols, fl) => { const x = Math.round(X(x0)), w = Math.round(X(x1) - X(x0)), yb = Math.round(Y(y1)); cols.forEach((c, k) => { const yt = yb - 4 * (k + 1); R(x, yt, w, 4, c); R(x, yt, w, 1, 'rgba(255,255,255,.28)'); R(x, yt + 3, w, 1, 'rgba(0,0,0,.25)'); R(x + w - 2, yt + 1, 2, 2, 'rgba(0,0,0,.16)'); R(x + 1, yt + 1, 1, 2, 'rgba(255,255,255,.14)'); if (fl === 'rib') for (let i = 3; i < w - 3; i += 3) R(x + i, yt + 1, 1, 2, 'rgba(0,0,0,.12)'); if (fl === 'str' && k % 2 === 0) R(x + 2, yt + 2, w - 5, 1, 'rgba(255,255,255,.35)'); }); };
+    // 1: boutique boxes (Dior and Vivienne Westwood style, only their colors), towels and heavy hoodies
+    bx(425, 238, 560, 306, '#d8d4d0'); bx(425, 238, 560, 250, '#eceae6'); px(425, 252, 36, 1, '#b8b4b0'); bx(480, 238, 505, 306, '#16161c'); px(468, 232, 5, 3, '#16161c'); px(492, 232, 5, 3, '#16161c'); px(490, 232, 2, 3, '#2a2a32'); px(486, 240, 1, 6, '#16161c'); px(494, 240, 1, 6, '#16161c'); px(432, 280, 9, 5, '#f4f4f8'); px(433, 281, 7, 1, '#6a6a74'); px(433, 283, 5, 1, '#6a6a74'); px(525, 290, 3, 3, '#d9b04a');
+    bx(570, 262, 670, 306, '#1a1a22'); bx(570, 262, 670, 276, '#d85a8a'); px(570, 276, 28, 1, '#a83a6a'); disc(Math.round(X(620)), Math.round(Y(290)), 3, '#d9b04a'); disc(Math.round(X(620)), Math.round(Y(290)), 2, '#f0d27a'); px(608, 290, 12, 1, '#d9b04a'); px(620, 280, 1, 2, '#d9b04a'); px(590, 266, 4, 2, '#f4a8c8');
+    bx(690, 276, 790, 306, '#efe6d0'); px(690, 281, 27, 1, '#d8ceb4'); bx(730, 276, 748, 306, '#16161c'); px(724, 273, 4, 3, '#16161c'); px(737, 273, 4, 3, '#16161c'); disc(Math.round(X(739)), Math.round(Y(296)), 2, '#d9b04a');
+    fs(810, 935, 306, ['#ffffff', '#d8d8e4', '#ffffff', '#c8d8e4', '#ffffff'], 'str');
+    fs(960, 1085, 306, ['#2a2a32', '#4f6a4a', '#8a8f98', '#7a1f30', '#c8b898'], 'rib'); px(1065, 290, 1, 6, '#f0e8d8'); px(1068, 292, 1, 5, '#f0e8d8');
+    fs(1105, 1200, 306, ['#3a4a6a', '#c8b898', '#2a2a32'], 'rib');
+    // 2: bras and thin sweaters, 3: sweaters and long-sleeves, 4: a Gucci purse, a brown bag with gold, belts
+    // 2: bras just stuffed in there, a heap of them; 3: a messy jumble of sweaters and long-sleeves
+    { const x0 = Math.round(X(410)), x1 = Math.round(X(720)), yb = Math.round(Y(442));
+      const bra = (x, y, c, l) => { R(x, y + 2, 10, 6, c); ell(R, x + 2.5, y + 3, 3, 3, c); ell(R, x + 7.5, y + 3, 3, 3, c); R(x + 1, y + 7, 8, 1, l); R(x + 1, y, 1, 3, l); R(x + 8, y, 1, 3, l); R(x + 4, y + 3, 2, 1, l); for (let i = 0; i < 4; i++) R(x + 1 + i * 2, y + 8, 1, 1, l); };
+      const bc = [['#f4f4f8', '#d8d8e4'], ['#e8b8c4', '#d890a8'], ['#2a2a32', '#4a4a56'], ['#b8d8f4', '#8ab8e0'], ['#c8323c', '#8a2234'], ['#e8d8a0', '#c8b070'], ['#9b4fe0', '#7a3ab8'], ['#f0a0c0', '#d880a0']];
+      const cols = [['#c8d8f0', 5], ['#e8d8a0', 9], ['#e8b8c4', 3]];
+      for (const [c, k] of cols.slice(0, 2)) { R(x0 + k * 3, yb - 8 - k % 3, 24, 8, c); R(x0 + k * 3, yb - 8 - k % 3, 24, 1, 'rgba(255,255,255,.3)'); R(x0 + k * 3 + 22, yb - 6 - k % 3, 3, 5, c); }
+      for (let i = 0; i < 20; i++) { const u = srnd(i * 3.7 + 1), v = srnd(i * 5.3 + 2), c = bc[i % bc.length]; const x = Math.round(x0 + 2 + u * (x1 - x0 - 14)), hump = Math.sin((x - x0) / (x1 - x0) * 3.14); const y = Math.round(yb - 9 - hump * 6 * (1 - v * .6) + (v > .6 ? 2 : 0)); bra(x, Math.min(y, yb - 9), c[0], c[1]); }
+      for (let i = 0; i < 4; i++) { const c = bc[(i * 3) % bc.length]; bra(x0 + 9 + i * 19, yb - 8 - (i % 2), c[0], c[1]); }
+      R(x0 + 40, yb - 3, 10, 1, '#f4f4f8'); R(x0 + 2, yb - 3, 16, 3, '#e8b8c4');
+      // 3: jumbled sweaters
+      const a0 = Math.round(X(732)), a1 = Math.round(X(960));
+      const sw = [['#e8e0d0', '#c8c0b0'], ['#8aa0c8', '#6a80a8'], ['#4f6a4a', '#3a5238'], ['#7a1f30', '#5a1424'], ['#c8b898', '#a89878'], ['#2a2a32', '#4a4a56'], ['#e8b8c4', '#c898a4'], ['#f0e8d8', '#d0c8b8'], ['#6a5a8a', '#4a3a6a'], ['#c88a6a', '#a86a4a']];
+      for (let i = 0; i < 9; i++) { const u = srnd(i * 4.1 + 7), v = srnd(i * 2.9 + 3), c = sw[i % sw.length], w = 17 + Math.round(v * 6), hh = 6 + Math.round(u * 3); const x = Math.round(a0 + 1 + u * (a1 - a0 - w - 2)), y = Math.round(yb - hh - Math.floor(i / 3) * 4.5 - (v > .5 ? 1 : 0)); R(x, y, w, hh, c[0]); R(x, y, w, 1, 'rgba(255,255,255,.28)'); R(x, y + hh - 1, w, 1, c[1]); R(x + w - 1, y + 1, 1, hh - 1, c[1]); const sl = (i % 2 ? 1 : -1); R(x + (sl > 0 ? w - 1 : -3), y + 2 + (i % 3), 4, 3, c[0]); if (i % 3 === 0) R(x + 2, y + 2, 2, hh - 3, c[1]); for (let k = 3; k < w - 3; k += 4) R(x + k, y + 2, 1, 2, 'rgba(0,0,0,.1)'); }
+      R(a0 + 40, yb - 3, 12, 3, '#e8b8c4'); R(a1 - 9, yb - 5, 3, 6, '#7a1f30'); R(a1 - 6, yb - 3, 4, 3, '#7a1f30'); }
+    // the Gucci purse: dark blue monogram canvas with brown leather trim, green-red-green stripe, gold chain and clasp
+    { const x = Math.round(X(990)), y = Math.round(Y(442)) - 15, w = 30;
+      for (let i = 0; i < 9; i++) R(x + 3 + i * 3, y - 2 - Math.round(Math.sin(i / 8 * 3.14) * 3), 1, 1, '#d9b04a');
+      R(x - 1, y - 1, w + 2, 17, '#14182a'); R(x, y, w, 15, '#26345a'); R(x, y, w, 2, '#3a4a78');
+      for (let i = 0; i < w; i += 3) for (let j = 0; j < 12; j += 3) { R(x + i + (j % 6 ? 1 : 0), y + 2 + j, 2, 1, '#6a5a44'); R(x + i + (j % 6 ? 2 : 1), y + 3 + j, 1, 1, '#4a5a88'); }
+      R(x, y, w, 2, '#7a4a28'); R(x, y + 13, w, 2, '#7a4a28'); R(x, y, w, 1, '#9a6a3a'); R(x, y, 2, 15, '#7a4a28'); R(x + w - 2, y, 2, 15, '#7a4a28');
+      R(x + 2, y + 6, w - 4, 1, '#1f5a34'); R(x + 2, y + 7, w - 4, 1, '#b8222c'); R(x + 2, y + 8, w - 4, 1, '#1f5a34');
+      R(x + 13, y + 1, 4, 4, '#d9b04a'); R(x + 14, y + 2, 2, 2, '#26345a'); R(x + 13, y + 11, 4, 2, '#d9b04a'); }
+    // a brown bag with golden details
+    { const x = Math.round(X(1125)), y = Math.round(Y(442)) - 13, w = 24;
+      for (let i = 0; i < 12; i++) R(x + 6 + i, y - 4 - Math.round(Math.sin(i / 11 * 3.14) * 3), 1, 1, '#d9b04a');
+      R(x - 1, y - 1, w + 2, 15, '#2a1408'); R(x, y, w, 13, '#8a5230'); R(x, y, w, 3, '#a66a40'); R(x, y + 11, w, 2, '#6a3a1c'); R(x + 1, y + 3, 2, 8, 'rgba(255,255,255,.14)');
+      disc(x + 12, y + 5, 2, '#e8c040'); R(x + 11, y + 4, 1, 1, '#fff2b0'); // the golden button with little wings
+      for (const sd of [-1, 1]) { const wx = x + 12 + sd * 3; R(wx - (sd < 0 ? 3 : 0), y + 3, 3, 1, '#f0d27a'); R(wx - (sd < 0 ? 4 : -1), y + 4, 4, 1, '#e8c040'); R(wx - (sd < 0 ? 3 : 0), y + 5, 3, 1, '#c8a030'); R(wx - (sd < 0 ? 2 : 0), y + 6, 2, 1, '#e8c040'); }
+      R(x + 2, y + 8, w - 4, 1, 'rgba(0,0,0,.2)'); R(x + 2, y, 2, 2, '#e8c040'); R(x + w - 4, y, 2, 2, '#e8c040'); R(x + 2, y + 11, 2, 2, '#e8c040'); R(x + w - 4, y + 11, 2, 2, '#e8c040'); }
+    // belts rolled up, a silk scarf and sunglasses
+    for (const [cx, c, bk] of [[1290, '#7a4a2a', '#d9b04a'], [1335, '#16121a', '#c8ccd6'], [1380, '#a8744a', '#d9b04a']]) { const sx = Math.round(X(cx)), sy = Math.round(Y(424)); disc(sx, sy, 7, '#2a1a10'); disc(sx, sy, 6, c); disc(sx, sy, 3, '#2c222c'); for (let k = 0; k < 5; k++) R(sx - 5 + k * 2, sy + 3, 1, 1, 'rgba(255,255,255,.25)'); R(sx - 2, sy - 9, 5, 3, '#2a1a10'); R(sx - 1, sy - 8, 3, 1, bk); }
+    px(1235, 442, 12, 2, '#e8606e'); px(1235, 442, 12, 1, '#f4a8b4');
+    { const x = Math.round(X(1410)), y = Math.round(Y(442)) - 6; R(x, y, 5, 3, '#16121a'); R(x + 6, y, 5, 3, '#16121a'); R(x + 5, y, 1, 1, '#16121a'); R(x + 1, y, 2, 1, '#6a8ab0'); R(x + 7, y, 2, 1, '#6a8ab0'); }
+    // 5: the left rail, button-down shirts, sweaters and dresses on hangers
+    const hang = (xu, topu, lenu, c, kind) => {
+      const x = Math.round(X(xu)), top = Math.round(Y(topu)), h = Math.round(lenu * .185), w = 8, k = kind;
+      R(x + 3, top - 5, 1, 3, '#a8a8b0'); R(x + 3, top - 5, 2, 1, '#a8a8b0'); R(x + 1, top - 2, w - 2, 1, '#a8844a'); R(x, top - 1, w, 1, '#a8844a');
+      R(x, top, w, h, c); R(x, top, w, 1, 'rgba(255,255,255,.3)'); R(x + w - 1, top, 1, h, 'rgba(0,0,0,.2)'); R(x, top + 1, 1, h - 1, 'rgba(255,255,255,.14)');
+      if (k === 'shirt') { R(x + 1, top, 2, 2, '#f4f4f8'); R(x + 5, top, 2, 2, '#f4f4f8'); R(x + 3, top, 2, 1, 'rgba(0,0,0,.3)'); for (let j = 0; j < h - 4; j += 4) R(x + 3, top + 3 + j, 1, 1, '#f4f4f8'); R(x, top + 2, 1, Math.round(h * .55), 'rgba(0,0,0,.18)'); R(x + w - 1, top + 2, 1, Math.round(h * .55), 'rgba(0,0,0,.18)'); }
+      else if (k === 'sweater') { R(x + 2, top, 4, 1, 'rgba(0,0,0,.3)'); R(x, top + h - 3, w, 3, 'rgba(0,0,0,.22)'); for (let j = 0; j < w; j += 2) R(x + j, top + h - 3, 1, 3, 'rgba(255,255,255,.15)'); R(x, top + 2, 1, h - 5, 'rgba(0,0,0,.14)'); R(x + w - 1, top + 2, 1, h - 5, 'rgba(0,0,0,.14)'); }
+      else if (k === 'dress') { R(x + 1, top - 1, 1, 3, c); R(x + w - 2, top - 1, 1, 3, c); R(x, top + Math.round(h * .3), w, 1, 'rgba(0,0,0,.3)'); R(x - 1, top + h - 5, w + 2, 5, c); R(x - 1, top + h - 5, w + 2, 1, 'rgba(255,255,255,.2)'); R(x - 1, top + h - 1, w + 2, 1, 'rgba(0,0,0,.25)'); for (let j = 2; j < w; j += 3) R(x + j, top + Math.round(h * .3) + 1, 1, h - Math.round(h * .3) - 5, 'rgba(0,0,0,.1)'); }
+      else if (k === 'plaid') { for (let j = 2; j < h; j += 4) R(x, top + j, w, 1, 'rgba(255,255,255,.3)'); for (let j = 2; j < w; j += 3) R(x + j, top, 1, h, 'rgba(0,0,0,.25)'); R(x + 1, top, 2, 2, '#f4f4f8'); R(x + 5, top, 2, 2, '#f4f4f8'); }
+    };
+    const gl = [['#1e1e26', 240, 'shirt'], ['#3a4a6a', 215, 'sweater'], ['#e8b8c4', 170, 'dress'], ['#8a2234', 240, 'shirt'], ['#f0e8d8', 170, 'sweater'], ['#4f6a4a', 215, 'dress'], ['#d0728a', 240, 'sweater'], ['#c88a6a', 180, 'shirt'], ['#7a5aa0', 225, 'dress'], ['#2a2a32', 240, 'plaid'], ['#6a8ab0', 200, 'shirt'], ['#e8d8a0', 160, 'sweater'], ['#c8323c', 230, 'dress']];
+    gl.forEach(([c, len, k], i) => hang(432 + i * 35.5, 500, len, c, k));
+    // 6: skincare, perfume, body lotion; 7: makeup; 8: jewelry stand and more jewelry; 9: jeans; 10: pants
+    { const y0 = Math.round(Y(526)), x = Math.round(X(922));
+      R(x, y0 - 14, 5, 14, '#f4f4f8'); R(x, y0 - 14, 5, 1, '#fff'); R(x + 1, y0 - 9, 3, 3, '#8fc4ea'); R(x + 2, y0 - 17, 1, 3, '#c8c8d4'); R(x + 2, y0 - 17, 3, 1, '#c8c8d4');
+      R(x + 7, y0 - 9, 5, 9, '#8fc4ea'); R(x + 8, y0 - 11, 3, 2, '#f4f4f8'); R(x + 8, y0 - 5, 3, 2, '#f4f4f8'); R(x + 7, y0 - 9, 1, 9, '#b8dcf4');
+      R(x + 14, y0 - 7, 4, 7, '#e8d8a0'); R(x + 14, y0 - 9, 4, 2, '#d9b04a'); R(x + 15, y0 - 5, 2, 2, '#f4f4f8');
+      R(x + 20, y0 - 8, 7, 8, '#ffe8f2'); R(x + 21, y0 - 11, 5, 3, '#d9b04a'); R(x + 21, y0 - 11, 5, 1, '#f0d27a'); R(x + 21, y0 - 5, 5, 1, '#f0a0c0');
+      R(x + 29, y0 - 5, 6, 5, '#f4f4f8'); R(x + 29, y0 - 6, 6, 1, '#d8d8e4'); R(x + 30, y0 - 3, 4, 1, '#e8b8c4'); }
+    { const y0 = Math.round(Y(583)), x = Math.round(X(922));
+      R(x, y0 - 5, 14, 5, '#2a2a32'); R(x, y0 - 5, 14, 1, '#4a4a56'); for (let i = 0; i < 4; i++) { R(x + 1 + i * 3, y0 - 4, 2, 1, ['#e8b8c4', '#c8323c', '#9b4fe0', '#e8d8a0'][i]); R(x + 1 + i * 3, y0 - 2, 2, 1, ['#c88a6a', '#e8606e', '#6a8ab0', '#8a5a3a'][i]); }
+      R(x + 16, y0 - 6, 2, 6, '#d9b04a'); R(x + 16, y0 - 8, 2, 2, '#c8323c'); R(x + 19, y0 - 7, 2, 7, '#d9b04a'); R(x + 19, y0 - 9, 2, 2, '#e8606e'); R(x + 22, y0 - 6, 2, 6, '#2a2a32'); R(x + 22, y0 - 8, 2, 2, '#9b4fe0');
+      R(x + 26, y0 - 6, 5, 6, '#f4f4f8'); for (let i = 0; i < 4; i++) R(x + 26 + i + (i % 2), y0 - 9 - (i % 2), 1, 3, ['#c8a064', '#8a5a3a', '#16121a', '#c8a064'][i]); R(x + 33, y0 - 6, 5, 5, '#d9b04a'); R(x + 34, y0 - 5, 3, 3, '#a9c4d6'); R(x + 40, y0 - 8, 2, 8, '#16121a'); R(x + 40, y0 - 10, 2, 2, '#e8606e'); }
+    // 8: the jewelry stand with necklaces and earrings, and a jewelry box next to it
+    { const x = Math.round(X(944)), y0 = Math.round(Y(718));
+      R(x, y0 - 20, 2, 20, '#c8ccd6'); R(x - 6, y0 - 22, 14, 2, '#c8ccd6'); R(x - 8, y0 - 3, 18, 3, '#7a7e8a'); R(x - 6, y0 - 4, 14, 1, '#a8acb8');
+      for (const [dx, c] of [[-5, '#e8c040'], [-2, '#f4f0e8'], [6, '#e8c040']]) { for (let k = 0; k < 8; k++) R(x + dx, y0 - 20 + k, 1, 1, c); R(x + dx - 1, y0 - 12, 3, 2, c); }
+      for (const dx of [-5, 7]) { R(x + dx, y0 - 16, 1, 4, '#eef2f8'); R(x + dx - 1, y0 - 12, 3, 3, '#9b4fe0'); }
+      R(x + 13, y0 - 10, 13, 10, '#8a5e3a'); R(x + 13, y0 - 10, 13, 3, '#a67a54'); R(x + 13, y0 - 6, 13, 1, '#6a4630'); R(x + 18, y0 - 8, 3, 3, '#d9b04a'); R(x + 13, y0 - 1, 13, 1, '#6a4630'); R(x + 14, y0 - 13, 5, 3, '#e8c040'); R(x + 15, y0 - 14, 2, 1, '#9b4fe0'); R(x + 21, y0 - 12, 3, 2, '#f4f0e8'); }
+    // 9: jeans and denim skirts, 10: more pants. Loosely piled, a bit messy
+    { const x0 = Math.round(X(922)), w = Math.round(X(1050) - X(922)), yb = Math.round(Y(800));
+      [['#4a6a9a', 0, -1, 0], ['#8aa8c8', 1, 3, 2], ['#3a5a8a', 2, -2, 1]].forEach(([c, k, dx, ww], j) => { const yt = yb - 4 * (k + 1), x = x0 + dx, ww2 = w - 4 - ww * 2; R(x + 1, yt, ww2, 4, c); R(x + 1, yt, ww2, 1, 'rgba(255,255,255,.28)'); R(x + 1, yt + 3, ww2, 1, 'rgba(0,0,0,.25)'); R(x + ww2 - 2, yt + 1, 3, 2, 'rgba(0,0,0,.18)'); for (let i = 3; i < ww2 - 4; i += 5) R(x + i, yt + 1, 2, 1, '#e8a85a'); R(x + 2, yt + 1, 2, 2, '#d8d8e0'); if (j === 1) R(x + ww2 - 1, yt + 2, 3, 4, c); if (j === 2) R(x - 1, yt + 1, 3, 3, c); }); }
+    { const x0 = Math.round(X(922)), w = Math.round(X(1050) - X(922)), yb = Math.round(Y(940)); [['#1e1e26', -1, 0], ['#c8b898', 2, 1], ['#2a2a32', -2, 0], ['#4f5a3a', 3, 3], ['#6a6a74', 0, 1]].forEach(([c, dx, ww], k) => { const yt = yb - 4 * (k + 1) - (k > 2 ? 1 : 0), x = x0 + dx, ww2 = w - 4 - ww * 2; R(x + 1, yt, ww2, 4, c); R(x + 1, yt, ww2, 1, 'rgba(255,255,255,.25)'); R(x + 1, yt + 3, ww2, 1, 'rgba(0,0,0,.3)'); R(x + ww2 - 2, yt + 1, 3, 2, 'rgba(0,0,0,.18)'); R(x + 4, yt + 1, 1, 2, 'rgba(255,255,255,.2)'); if (k === 3) R(x + ww2, yt + 2, 3, 5, c); if (k === 1) R(x - 2, yt + 1, 3, 4, c); }); }
+    // 11: the right rail, jackets, coats and fancy dresses
+    const coat = (xu, len, c, k) => { const x = Math.round(X(xu)), top = Math.round(Y(470)), h = Math.round(len * .185), w = 8;
+      R(x + 3, top - 5, 1, 3, '#a8a8b0'); R(x + 3, top - 5, 2, 1, '#a8a8b0'); R(x, top - 1, w, 1, '#a8844a');
+      R(x, top, w, h, c); R(x, top, w, 1, 'rgba(255,255,255,.3)'); R(x + w - 1, top, 1, h, 'rgba(0,0,0,.22)'); R(x, top + 1, 1, h - 1, 'rgba(255,255,255,.14)');
+      if (k === 'fur') { R(x - 1, top, w + 2, 5, '#9a9aa4'); R(x - 1, top, w + 2, 2, '#c8c8d0'); for (let j = 0; j < w + 2; j += 2) R(x - 1 + j, top + 5, 1, 1, '#9a9aa4'); R(x + 3, top + 6, 1, h - 8, 'rgba(0,0,0,.25)'); }
+      else if (k === 'leather') { R(x + 1, top + 1, 2, h - 3, 'rgba(255,255,255,.28)'); R(x + 3, top + 2, 1, h - 4, '#c8ccd6'); R(x, top + h - 3, w, 1, 'rgba(0,0,0,.35)'); R(x + 5, top + 6, 2, 1, 'rgba(0,0,0,.4)'); }
+      else if (k === 'sparkle') { R(x + 1, top - 1, 1, 2, c); R(x + w - 2, top - 1, 1, 2, c); R(x, top + Math.round(h * .25), w, 1, 'rgba(0,0,0,.25)'); for (let j = 0; j < 12; j++) R(x + (j * 3) % w, top + 2 + (j * 7) % (h - 4), 1, 1, '#fffbe0'); R(x - 1, top + h - 3, w + 2, 3, c); R(x - 1, top + h - 3, w + 2, 1, '#fffbe0'); }
+      else { R(x + 1, top, 2, 6, 'rgba(0,0,0,.22)'); R(x + 5, top, 2, 6, 'rgba(0,0,0,.22)'); R(x + 3, top + 3, 1, 1, '#d9b04a'); R(x + 3, top + 6, 1, 1, '#d9b04a'); R(x + 3, top + 9, 1, 1, '#d9b04a'); R(x + 1, top + 12, 2, 1, 'rgba(0,0,0,.3)'); R(x + 5, top + 12, 2, 1, 'rgba(0,0,0,.3)'); if (k === 'belt') R(x, top + 13, w, 1, '#a8744a'); } };
+    [['#1e1e26', 330, 'fur'], ['#16121a', 330, 'plain'], ['#c8b898', 345, 'belt'], ['#6a4a2a', 250, 'leather'], ['#2a3a5a', 300, 'plain'], ['#8a2234', 230, 'sparkle'], ['#f0e8d8', 225, 'sparkle'], ['#5a3a2a', 335, 'plain'], ['#e8b8c4', 250, 'sparkle'], ['#3a3a44', 320, 'plain']].forEach(([c, len, k], i) => coat(1092 + i * 35, len, c, k));
+    // 12 and 13: two wheeled drawer units with somewhat see-through drawers. 12 is grey, 13 is white
+    for (const [x0, y0, x1, y1, grey] of [[425, 750, 760, 925, true], [780, 745, 890, 905, false]]) {
+      const fr = grey ? '#8a8e9a' : '#f4f2ec', frL = grey ? '#a8acb8' : '#ffffff', frD = grey ? '#6a6e7a' : '#d0ccc0';
+      bx(x0, y0, x1, y1, fr); bx(x0, y0, x1, y0 + 8, frL); px(x0, y0 + 8, Math.round(X(x1) - X(x0)), 1, frD); R(Math.round(X(x1)) - 2, Math.round(Y(y0)), 2, Math.round(Y(y1) - Y(y0)), 'rgba(0,0,0,.14)'); R(Math.round(X(x0)), Math.round(Y(y0)), 1, Math.round(Y(y1) - Y(y0)), 'rgba(255,255,255,.18)');
+      const h = (y1 - y0) / 3, dxl = Math.round(X(x0 + 6)), dxr = Math.round(X(x1 - 6));
+      for (let k = 0; k < 3; k++) {
+        const dy0 = Math.round(Y(y0 + k * h + 6)), dy1 = Math.round(Y(y0 + (k + 1) * h - 3)), dw = dxr - dxl, dh = dy1 - dy0;
+        R(dxl, dy0, dw, dh, grey ? '#3a3e48' : '#d8d6d0'); // inside of the drawer
+        if (grey) { // folded white towels and a few other things
+          for (let r = 0; r < 3; r++) { const tc = ['#ffffff', '#e8e8f0', '#f4f0e8'][(r + k) % 3]; R(dxl + 2 + (r % 2), dy1 - 3 - r * 3, dw - 5 - (r % 2) * 2, 3, tc); R(dxl + 2 + (r % 2), dy1 - 3 - r * 3, dw - 5 - (r % 2) * 2, 1, 'rgba(0,0,0,.12)'); }
+          if (k === 1) { R(dxl + 6, dy1 - 11, 6, 8, '#8fc4ea'); R(dxl + 20, dy1 - 9, 5, 6, '#e8b8c4'); } if (k === 2) { R(dxl + dw - 22, dy1 - 10, 8, 7, '#c8a064'); R(dxl + dw - 10, dy1 - 9, 5, 6, '#f0e8d8'); } }
+        else { // skincare, bathroom things and medicine
+          const it = [['#8fc4ea', 4, 7], ['#e8b8c4', 3, 8], ['#f4f4f8', 4, 5], ['#e8d8a0', 3, 6], ['#7ab456', 4, 6]]; let ix = dxl + 2; it.forEach(([c, w2, h2], q) => { if (ix + w2 < dxr - 1) { R(ix, dy1 - 1 - h2, w2, h2, c); R(ix, dy1 - 1 - h2, w2, 1, 'rgba(255,255,255,.4)'); ix += w2 + 1; } }); }
+        R(dxl, dy0, dw, dh, grey ? 'rgba(150,156,170,.55)' : 'rgba(250,248,244,.62)'); // the see-through front
+        R(dxl, dy0, dw, 1, grey ? '#c8ccd8' : '#ffffff'); R(dxl, dy1 - 1, dw, 1, frD); R(dxl, dy0, 1, dh, 'rgba(255,255,255,.35)');
+        const hx = Math.round(X((x0 + x1) / 2)), hy = Math.round(Y(y0 + k * h + h / 2)); R(hx - 4, hy - 1, 9, 2, grey ? '#4a4e58' : '#a8a498'); R(hx - 4, hy - 1, 9, 1, grey ? '#7a7e8a' : '#d8d4c8');
+      }
+      for (const wx of [x0 + 6, x1 - 28]) { bx(wx, y1, wx + 22, y1 + 14, '#3a3a44'); px(wx + 4, y1 + 4, 3, 3, '#8a8f98'); px(wx + 12, y1 + 4, 3, 3, '#8a8f98'); }
+    }
+    // 14: shoes
+    const sx0 = i => Math.round(X(1090 + i * 44)), sb = Math.round(Y(910));
+    const sh = [
+      (x, y) => { R(x, y - 14, 4, 14, '#16121a'); R(x, y - 14, 1, 14, '#3a3a44'); R(x + 4, y - 3, 7, 3, '#16121a'); R(x + 9, y - 1, 2, 1, '#2a2a32'); R(x, y, 1, 3, '#16121a'); R(x, y - 14, 4, 1, '#4a4a56'); R(x + 1, y - 7, 2, 1, '#c8ccd6'); },
+      (x, y) => { R(x, y - 7, 11, 7, '#16121a'); R(x, y - 7, 11, 1, '#3a3a44'); R(x - 1, y, 13, 1, '#e8e0cc'); R(x, y - 1, 11, 1, '#c8a050'); for (let k = 0; k < 4; k++) { R(x + 5 + k, y - 7 + k, 1, 1, '#c8ccd6'); R(x + 6 + k, y - 6 + k, 1, 1, '#f4f4f8'); } R(x + 1, y - 3, 3, 1, '#2a2a32'); },
+      (x, y) => { R(x, y - 6, 11, 6, '#d8a860'); R(x, y - 6, 11, 1, '#e8c080'); R(x - 1, y, 13, 1, '#f4f4f8'); for (const [dx, dy] of [[1, -5], [4, -4], [7, -5], [9, -3], [3, -2], [6, -2], [8, -1]]) { R(x + dx, y + dy, 2, 1, '#3a2418'); } R(x + 4, y - 6, 3, 1, '#f4f4f8'); },
+      (x, y) => { R(x, y - 7, 11, 7, '#a8a8b0'); R(x, y - 7, 11, 1, '#c8c8d0'); R(x - 1, y, 13, 1, '#f4f4f8'); R(x + 4, y - 5, 3, 3, '#f4f4f8'); R(x + 5, y - 4, 1, 1, '#a8a8b0'); R(x + 1, y - 3, 3, 1, '#7a7a84'); R(x + 8, y - 2, 2, 1, '#7a7a84'); R(x, y - 7, 2, 1, '#f4f4f8'); },
+      (x, y) => { R(x, y - 6, 11, 6, '#f4f4f8'); R(x, y - 6, 11, 1, '#fff'); R(x - 1, y, 13, 1, '#d8d8e4'); for (const dx of [3, 5, 7]) R(x + dx, y - 5, 1, 4, '#16161c'); R(x + 9, y - 5, 2, 5, '#e8e8f0'); R(x + 9, y - 3, 2, 1, '#c8c8d4'); R(x, y - 5, 2, 1, '#16161c'); },
+      (x, y) => { R(x, y - 5, 11, 5, '#7a4a2a'); R(x, y - 5, 11, 1, '#9a6a3a'); R(x - 1, y, 13, 1, '#f4ead8'); R(x + 2, y - 4, 6, 1, '#f4ead8'); R(x + 3, y - 3, 2, 1, '#f4ead8'); R(x + 9, y - 3, 2, 3, '#5a3418'); },
+      (x, y) => { R(x, y - 12, 6, 12, '#d8a850'); R(x, y - 12, 6, 1, '#7a5a28'); R(x + 6, y - 6, 5, 6, '#d8a850'); R(x - 1, y, 13, 1, '#6a4a28'); R(x + 1, y - 8, 4, 1, '#a88438'); R(x + 1, y - 5, 4, 1, '#a88438'); R(x + 7, y - 4, 3, 1, '#a88438'); R(x, y - 12, 1, 12, '#e8c070'); },
+      (x, y) => { R(x, y - 7, 11, 7, '#9a9aa6'); R(x, y - 7, 11, 1, '#b8b8c4'); R(x - 1, y, 13, 1, '#f4f4f8'); R(x + 3, y - 5, 4, 4, '#f4f4f8'); R(x + 4, y - 4, 1, 3, '#9a9aa6'); R(x + 6, y - 4, 1, 3, '#9a9aa6'); R(x + 9, y - 3, 2, 3, '#7a7a84'); R(x, y - 3, 2, 1, '#7a7a84'); }
+    ];
+    sh.forEach((f, i) => f(sx0(i), sb));
+    // one big curtain, pushed aside (to the left or to the right) once opened
+    { const w = Math.round(14 + 278 * (1 - smooth6(p))), lx = S && S.dir > 0 ? 306 - w : 14; R(lx, 0, w, 152, '#e8e0cc'); const n = Math.max(2, Math.round(w / 6)); for (let i = 0; i < n; i++) { const fx = lx + Math.round(i * w / n); R(fx, 0, Math.max(1, Math.round(w / n / 2)), 152, '#d6ccb4'); R(fx + Math.max(1, Math.round(w / n / 2)), 0, 1, 152, '#f4eedc'); } R(lx, 148, w, 4, '#b8ae94'); R(lx, 0, w, 5, '#cfc4a8'); }
+    R(14, 0, 292, 4, '#6a4630');
+    if (SHOW_NUMS6 && p > .8) { g.font = '8px HopPixel'; g.textBaseline = 'top'; for (const z of CLOSET6) { const r = z.rect, tx = r[0] + 2, ty = r[1] + 1; g.fillStyle = '#16121a'; g.fillRect(tx - 1, ty - 1, String(z.num).length * 5 + 3, 10); g.fillStyle = '#ffe27a'; g.fillText(String(z.num), tx, ty); } }
+    if (S && S.hov) { const r = S.hov.rect; g.fillStyle = 'rgba(255,240,150,.18)'; g.fillRect(r[0], r[1], r[2], r[3]); g.strokeStyle = Math.floor(t / 250) % 2 ? '#ffe27a' : '#fff6c8'; g.lineWidth = 1; g.strokeRect(r[0] + .5, r[1] + .5, r[2] - 1, r[3] - 1); }
+  } }
+};
+// ---------- the scene ----------
+const game6 = {
+  enter() {
+    this.run = (this.run || 0) + 1; PJ6 = false; this.keys = {}; this.state = 'intro'; doorOpen6 = false; this.doorT = 0; this.camSet = false; this.x = 1096; this.y = 158; this.walk = 0; this.target = null; this.after = null; this.visited = new Set(); this.pov = null; this.fade = 0; this.last = clock; this.hint = null; this.mouseSpot = null; this.cam = 0; cam6 = 0;
+    this.bind();
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    this.begin();
+  },
+  begin() { this.state = 'door'; this.doorT = 0; this.doorSnd = 0; panel.replaceChildren(); },
+  panelRoom() { const b = say('Where could they be? Check all the spots'); b.append(el('p', 'small', `Arrows or A D to walk  \u00b7  Space or click to search  \u00b7  Searched ${this.visited.size}/${SPOTS6.length}`)); },
+  bind() {
+    const map = { KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right', KeyW: 'up', ArrowUp: 'up', KeyS: 'down', ArrowDown: 'down' };
+    this.kd = e => {
+      if (e.target && /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
+      if (map[e.code]) { e.preventDefault(); this.keys[map[e.code]] = true; this.target = null; this.after = null; }
+      else if ((e.code === 'Space' || e.code === 'Enter' || e.code === 'KeyE') && this.state === 'room') { e.preventDefault(); this.interact(); }
+    };
+    this.ku = e => { if (map[e.code]) this.keys[map[e.code]] = false; };
+    this.bl = () => { this.keys = {}; };
+    window.addEventListener('keydown', this.kd); window.addEventListener('keyup', this.ku); window.addEventListener('blur', this.bl);
+  },
+  leave() { this.state = 'gone'; this.run++; window.removeEventListener('keydown', this.kd); window.removeEventListener('keyup', this.ku); window.removeEventListener('blur', this.bl); },
+  spotAt(x, y) { for (const s of SPOTS6) { if (!this.open6(s)) continue; const r = s.rect; if (x >= r[0] && x < r[0] + r[2] && y >= r[1] && y < r[1] + r[3]) return s; } return null; },
+  open6(s) { return s.id !== 'nightstand' || this.visited.size >= 5; }, // the nightstand can only be searched after five other spots
+  cands() { return SPOTS6.filter(s => { if (!this.open6(s)) return false; const r = s.rect; return Math.max(r[0] - this.x, 0, this.x - (r[0] + r[2])) <= 12; }); },
+  interact() {
+    const c = this.cands(); if (!c.length) return;
+    if (c.length === 1) return this.openSpot(c[0].id);
+    say('What do you want to search?', ...c.map(s => button(s.name, () => this.openSpot(s.id))), button('Never mind', () => this.panelRoom()));
+  },
+  closetZone(x, y) { return CLOSET6.find(o => x >= o.rect[0] && x < o.rect[0] + o.rect[2] && y >= o.rect[1] && y < o.rect[1] + o.rect[3]) || null; },
+  move(x, y) {
+    if (this.state === 'pov' && this.pov && this.pov.menu) { const z = this.closetZone(x, y); this.pov.hov = z && !z.no ? z : null; if (this.pov.lab) this.pov.lab.textContent = z ? z.label + (z.no ? '  (nothing to search)' : '') : '\u00a0'; cv.style.cursor = z && !z.no ? 'pointer' : 'default'; return; }
+    if (this.state !== 'room') return; this.mouseSpot = this.spotAt(x + cam6, y); cv.style.cursor = this.mouseSpot ? 'pointer' : 'default';
+  },
+  click(x, y) {
+    if (this.state === 'pov' && this.pov && this.pov.menu) { const z = this.closetZone(x, y); if (z && z.no) { sfx.click(); bubble(z.note, Math.round(z.rect[0] + z.rect[2] / 2), Math.round(z.rect[1] + z.rect[3] / 2), 1800); return; } if (z) { const pv = this.pov; pv.menu = false; pv.hov = null; cv.style.cursor = 'default'; pv.hand = [z.rect[0] + z.rect[2] / 2, Math.max(36, z.rect[1] + z.rect[3] / 2)]; pv.needStool = z.rect[1] + z.rect[3] / 2 < 60; pv.key = z.key; sfx.click(); this.closetPick(z); } return; }
+    if (this.state !== 'room') return;
+    const wx = x + cam6, s = this.spotAt(wx, y);
+    if (!s) for (const r of STUCK6) if (wx >= r[0] && wx < r[0] + r[2] && y >= r[1] && y < r[1] + r[3]) { sfx.click(); bubble('This drawer is stuck.', Math.round(wx - cam6), r[1] - 8, 1600); return; }
+    if (s) { if (this.cands().includes(s)) return this.openSpot(s.id); this.target = s.stand.slice(); this.after = s.id; this.keys = {}; return; }
+    if (y > 110) { this.target = [Math.max(24, Math.min(WW6 - 24, wx)), Math.max(YMIN6, Math.min(YMAX6, y))]; this.after = null; this.keys = {}; }
+  },
+  tick(dt) {
+    let dx = (this.keys.right ? 1 : 0) - (this.keys.left ? 1 : 0), dy = (this.keys.down ? 1 : 0) - (this.keys.up ? 1 : 0);
+    const sx = .1 * dt, sy = .06 * dt;
+    if (!dx && !dy && this.target) {
+      const vx = this.target[0] - this.x, vy = this.target[1] - this.y;
+      if (Math.abs(vx) <= sx && Math.abs(vy) <= sy) { this.x = this.target[0]; this.y = this.target[1]; this.target = null; if (this.after) { const id = this.after; this.after = null; this.openSpot(id); return; } }
+      else { dx = Math.abs(vx) <= sx ? 0 : Math.sign(vx); dy = Math.abs(vy) <= sy ? 0 : Math.sign(vy); }
+    }
+    if (doorOpen6 && this.x < 1060) { doorOpen6 = false; sfx.click(); }
+    this.x = Math.max(24, Math.min(WW6 - 24, this.x + dx * sx)); this.y = Math.max(YMIN6, Math.min(YMAX6, this.y + dy * sy));
+    this.walk = dx || dy ? this.walk + dt : 0;
+  },
+  async openSpot(id) {
+    if (this.state !== 'room') return;
+    const run = this.run, sp = SPOTS6.find(s => s.id === id);
+    this.state = 'pov'; this.path = []; this.after = null; this.keys = {}; cv.style.cursor = 'default';
+    this.visited.add(id); this.pov = { id, dir: Math.random() < .5 ? -1 : 1, key: id, p: 0, reach: 0, low: POV6[id].low, hand: POV6[id].hand.slice(), shown: false, hov: null, climb: 0 };
+    showPanel(el('div')); sfx.click();
+    this.fade = 1; await tween(this, { fade: 0 }, 380); if (run !== this.run) return;
+    if (id === 'closet') return this.closetMenu();
+    await this.reveal(id);
+  },
+  async reveal(key) {
+    const run = this.run, pv = this.pov; pv.key = key; pv.shown = false; pv.p = 0;
+    await tween(pv, { reach: 1 }, 750); if (run !== this.run) return;
+    if (pv.id === 'covers') { const o = { v: 0 }; tween(pv, { p: .4 }, 600).then(() => { if (run === this.run) sfx.startle(); }); await wait(650); if (run !== this.run) return; await tween(pv, { p: 1 }, 500); }
+    else { sfx.whoosh(); await tween(pv, { p: 1 }, POV6[pv.id].dur || 900); }
+    if (run !== this.run) return;
+    if (key === EARRINGS_AT) return this.win();
+    pv.shown = true; sfx.giggle();
+    const f = FIND6[key];
+    if (pv.id === 'covers') bubble('BOO!', 92, 34, 2200, 'big');
+    const row = [];
+    if (pv.id === 'closet') row.push(button('Keep looking in the closet', () => this.closetMenu()));
+    row.push(button('Back to the room', () => this.backToRoom()));
+    say(f.text, ...row);
+    if (key === 'drawer3') { await wait(1400); if (run !== this.run) return; PJ6 = true; sfx.whoosh(); for (let k = 0; k < 14; k++) spawn('bit', rand(130, 190), rand(60, 120), { color: ['#ffe27a', '#f6b0c0', '#ffffff'][k % 3], vx: rand(-.6, .6), vy: rand(-.8, .2), g: .02, life: 40 }); } // she puts the pyjamas on once the text is up
+  },
+  closetMenu() {
+    const run = this.run, pv = this.pov; pv.key = 'closet'; pv.shown = false; pv.reach = 0; pv.hand = [160, 150]; pv.hov = null; pv.menu = false; if (pv.climb) tween(pv, { climb: 0 }, 1100);
+    const go = () => {
+      if (run !== this.run) return; pv.menu = true;
+      const box = say('Open the closet', button('Back to the room', () => { pv.menu = false; this.backToRoom(); }));
+      const lab = el('p', 'small', '\u00a0'); box.insertBefore(lab, box.querySelector('.row')); pv.lab = lab;
+    };
+    if (pv.p < 1) { sfx.whoosh(); tween(pv, { p: 1 }, 800).then(go); } else go();
+  },
+  async closetPick(o) {
+    const run = this.run, pv = this.pov; showPanel(el('div'));
+    if (pv.needStool) { sfx.click(); await tween(pv, { climb: .5 }, 1300); if (run !== this.run) return; sfx.click(); await tween(pv, { climb: 1 }, 900); if (run !== this.run) return; await wait(200); if (run !== this.run) return; }
+    else if (pv.climb) { await tween(pv, { climb: 0 }, 1000); if (run !== this.run) return; }
+    await tween(pv, { reach: 1 }, 850); if (run !== this.run) return;
+    sfx.whoosh(); await wait(700); if (run !== this.run) return;
+    if (o.key === EARRINGS_AT) return this.win();
+    pv.shown = true; sfx.giggle();
+    say(FIND6[o.key].text, button('Keep looking in the closet', () => this.closetMenu()), button('Back to the room', () => this.backToRoom()));
+  },
+  async backToRoom() {
+    const run = this.run; if (this.pov && this.pov.id === 'drawer3' && this.pov.shown) PJ6 = true; this.fade = 0; await tween(this, { fade: 1 }, 260); if (run !== this.run) return;
+    this.pov = null; this.state = 'room'; this.panelRoom(); await tween(this, { fade: 0 }, 300);
+  },
+  async win() {
+    const run = this.run, pv = this.pov; this.state = 'win'; pv.shown = true; pv.earrings = true; showPanel(el('div'));
+    sfx.win(); save.done[6] = true; persist();
+    for (let k = 0; k < 40; k++) spawn('bit', rand(100, 220), rand(20, 90), { color: ['#ffe27a', '#e4506e', '#c7a6ff', '#fffbe0'][k % 4], vx: rand(-1, 1), vy: rand(-1.2, .2), g: .04, life: 90 });
+    await wait(1500); if (run !== this.run) return;
+    if (this.visited.has('brian') && this.visited.has('covers')) { // she found both Lassa and Lasse: how does she feel about Lasse?
+      this.mood = true;
+      say('How do you feel about Lasse?', button('I am mad at Lasse for scaring me', () => this.outro('mad')), button('I am glad Lasse is here', () => this.outro('glad')));
+      return;
+    }
+    this.finishCard();
+  },
+  finishCard(scene) {
+    if (!scene) { const card = el('div', 'memo-card beachcard'); card.append(el('h2', '', 'Day 6 successfully completed!'), el('p', '', 'The earrings are back.')); overlay.append(card); }
+    sfx.yippee();
+    for (let k = 0; k < 60; k++) spawn('bit', rand(0, W), rand(-60, 0), { color: ['#ffe27a', '#e4506e', '#7fd0ff', '#b7e07a'][k % 4], vx: rand(-.2, .2), vy: rand(.5, 1.3), life: 200 });
+    const box = say(scene ? 'Day 6 successfully completed!' : 'One more hop done.', button('Back to the river', () => setScene(river)), button('Play again', () => setScene(game6)));
+    if (scene) box.insertBefore(el('p', 'small', 'The earrings are back. One more hop done.'), box.querySelector('.row'));
+  },
+  async outro(kind) { // the ending picture: she tickles Lasse, or she sends him off with Lassa
+    const run = this.run; showPanel(el('div'));
+    this.fade = 0; await tween(this, { fade: 1 }, 320); if (run !== this.run) return;
+    overlay.querySelectorAll('.bubble').forEach(b => b.remove());
+    this.state = 'outro'; this.outroKind = kind; this.outroT0 = clock; this.pov = null;
+    await tween(this, { fade: 0 }, 450); if (run !== this.run) return;
+    await wait(500); if (run !== this.run) return;
+    if (kind === 'mad') { sfx.giggle(); bubble('Hehehe!', 140, 26, 1800); await wait(1100); if (run !== this.run) return; bubble('Mercy! I give up!', 206, 26, 3600, 'big'); }
+    else { sfx.giggle(); bubble('Now go down there and do your job', 170, 24, 4200, 'big'); }
+    await wait(4200); if (run !== this.run) return;
+    this.finishCard(true);
+  },
+  drawOutro(t) {
+    const k = this.outroKind, e = Math.max(0, t - this.outroT0);
+    const cx = k === 'mad' ? 498 : 366, cy = k === 'mad' ? 100 : 106; cam6 = cx - W / 4 - 12;
+    g.save(); g.translate(Math.round(W / 2 - cx * 2), Math.round(H / 2 - cy * 2)); g.scale(2, 2); // a close view, twice as big
+    bed6.noPlush = k === 'glad'; drawRoom6(t, [{ y: 124, fn: () => k === 'mad' ? outroTickle6(t, e) : outroSend6(t, e) }]); bed6.noPlush = false;
+    g.restore();
+    if (this.fade > 0) { g.globalAlpha = this.fade; R(0, 0, W, H, '#120a08'); g.globalAlpha = 1; }
+  },
+  draw() {
+    const dt = Math.min(50, clock - this.last); this.last = clock;
+    if (this.state === 'room') this.tick(dt);
+    const t = clock;
+    if (this.state === 'intro') return planScene6(t);
+    if (this.state === 'door') return this.drawDoorScene(t, dt);
+    if (this.state === 'outro') return this.drawOutro(t);
+    if (this.state === 'pov' || this.state === 'win') return this.drawPov(t);
+    const want = Math.max(0, Math.min(WW6 - W, this.x - W / 2));
+    this.cam = !this.camSet ? want : this.cam + (want - this.cam) * Math.min(1, dt * .008); this.camSet = true; cam6 = Math.round(this.cam);
+    g.save(); g.translate(-cam6, 0);
+    drawRoom6(t, [{ y: this.y, fn: () => drawPerson('rania', this.x, this.y, { outfit: PJ6 ? 'raniaZebra' : 'raniaRoom', face: 'serious', arms: 'down', step: this.walk > 0 ? 1 + Math.floor(this.walk / 150) % 2 : 0 }) }]);
+    for (const s of SPOTS6) {
+      const r = s.rect;
+      if (this.state === 'room' && this.mouseSpot === s) { g.strokeStyle = Math.floor(t / 250) % 2 ? '#ffe27a' : '#fff6c8'; g.lineWidth = 1; g.strokeRect(r[0] + .5, r[1] + .5, r[2] - 1, r[3] - 1); }
+      if (this.visited.has(s.id)) { const x = Math.round(r[0] + r[2] / 2), y = Math.round(Math.min(r[1] + 10, 100)); disc(x, y, 4, OUT6); disc(x, y, 3, '#2f7a3a'); R(x - 2, y, 1, 1, '#ffffff'); R(x - 1, y + 1, 1, 1, '#ffffff'); R(x, y, 1, 1, '#ffffff'); R(x + 1, y - 1, 1, 1, '#ffffff'); R(x + 2, y - 2, 1, 1, '#ffffff'); }
+    }
+    g.restore();
+    // little map of the room at the top: where Rania is and which spots are done
+    R(113, 5, 94, 7, 'rgba(30,20,20,.55)'); for (const s of SPOTS6) R(114 + Math.round((s.rect[0] + s.rect[2] / 2) / WW6 * 92), 7, 2, 3, this.visited.has(s.id) ? '#6fd07a' : '#e8dcc0');
+    R(113 + Math.round(cam6 / WW6 * 94), 4, Math.round(W / WW6 * 94), 1, '#ffffff'); R(113 + Math.round(this.x / WW6 * 94) - 1, 5, 3, 7, '#ff9ab0');
+    const c = this.state === 'room' && !this.target ? this.cands() : [];
+    if (c.length) { if (!this.hint) { this.hint = el('div', 'bubble', ''); overlay.append(this.hint); } this.hint.textContent = c.length === 1 ? 'Check ' + c[0].name.replace(/^The /, 'the ').replace(/^Under /, 'under ').replace(/^Behind /, 'behind ').replace(/^Lower /, 'the lower ').replace(/^Upper /, 'the upper ') : 'Check here'; this.hint.style.left = Math.round((this.x - cam6) * 3) + 'px'; this.hint.style.top = Math.round((this.y - 62) * 3) + 'px'; }
+    else if (this.hint) { this.hint.remove(); this.hint = null; }
+    if (this.fade > 0) { g.globalAlpha = this.fade; R(0, 0, W, H, '#120a08'); g.globalAlpha = 1; }
+  },
+  drawDoorScene(t, dt) {
+    const T = this.doorT += dt, ex = (x) => x * x * (3 - 2 * x);
+    const turn = Math.min(1, T / 700), open = T < 900 ? 0 : Math.min(1, (T - 900) / 1300), a = ex(open) * 1.42;
+    if (T > 80 && !this.doorSnd) { this.doorSnd = 1; sfx.click(); }
+    if (T > 900 && this.doorSnd === 1) { this.doorSnd = 2; sfx.whoosh(); }
+    // the hallway: a cream wall, a dark floor and the light wooden door in its frame
+    R(0, 0, W, H, '#e2d9c6'); R(0, 150, W, 30, '#7a5a42'); for (let y = 152; y < H; y += 7) R(0, y, W, 1, '#6a4a34'); R(0, 146, W, 5, '#cfc4aa'); R(0, 146, W, 1, '#f0e8d4');
+    drawLaundry6(); g.save(); g.translate(86 - 1068, 20); drawHoop6(); g.restore(); g.save(); g.translate(214, 148); drawTV6(); g.restore();
+    R(112, 12, 96, 140, OUT6); R(114, 14, 92, 138, '#d9cfb8'); R(116, 20, 88, 132, OUT6);
+    const X0 = 118, Y0 = 22, DW = 84, DH = 130;
+    // the room behind the door, seen through the doorway
+    g.save(); g.beginPath(); g.rect(X0, Y0, DW, DH); g.clip();
+    // the far corner of the room (mirror, lamp, the end of the bed) as seen from the door
+    const keep = cam6;
+    for (const [w0, w1, ox] of [[208, 234, 12], [286, 320, 38], [366, 378, 72]]) {
+      g.save(); g.beginPath(); g.rect(X0 + ox, Y0, w1 - w0, DH); g.clip(); cam6 = w0 - 10; g.translate(X0 + ox - w0, 2); drawRoom6(t, []); g.restore();
+    }
+    cam6 = keep; g.restore();
+    // the door leaf swings into the room; its right edge moves away from us
+    const cw = Math.cos(a), sw = Math.sin(a), hr = u => DH * (1 - .22 * sw * u), xr = u => X0 + DW * cw * u;
+    const quad = (u0, u1, v0, v1, c) => { g.fillStyle = c; g.beginPath(); [[u0, v0], [u1, v0], [u1, v1], [u0, v1]].forEach(([u, v], i) => { const yy = Y0 + DH / 2 - hr(u) / 2 + hr(u) * v; if (i) g.lineTo(xr(u), yy); else g.moveTo(xr(u), yy); }); g.closePath(); g.fill(); };
+    quad(0, 1, 0, 1, '#c9a070'); quad(0, 1, 0, .03, '#e0b888'); quad(.9, 1, 0, 1, 'rgba(90,60,30,.35)');
+    quad(.1, .9, .07, .46, '#d8b080'); quad(.1, .9, .54, .93, '#d8b080'); quad(.1, .9, .46, .47, '#a8804e'); quad(.1, .9, .93, .94, '#a8804e');
+    // round silver doorknob, turned to open
+    const ku = .87, kx = Math.round(xr(ku)), ky = Math.round(Y0 + DH / 2 - hr(ku) / 2 + hr(ku) * .52), rw = Math.max(1, Math.round(6 * Math.abs(cw)));
+    R(kx - rw, ky - 10, rw * 2, 20, '#a8acb8'); ell(R, kx, ky, rw, 6, '#6a6e7a'); ell(R, kx, ky, Math.max(1, rw - 1), 5, '#c8ccd6'); ell(R, kx - 1, ky - 2, Math.max(1, rw - 3), 2, '#ffffff');
+    const th = turn * (open > 0 ? 1 - open : 1); seg(kx, ky, kx + Math.cos(th) * 4 * cw, ky + Math.sin(th) * 4, 1, '#5a5e68');
+    if (T > 2700) { g.globalAlpha = Math.min(1, (T - 2700) / 500); R(0, 0, W, H, '#120a08'); g.globalAlpha = 1; }
+    if (T > 3300) { this.state = 'room'; doorOpen6 = false; this.camSet = false; this.target = [1040, 158]; this.after = null; this.panelRoom(); }
+  },
+  drawRania(t) {
+    const pv = this.pov, P = POV6[pv.id];
+    const w = pv.reach > .9 && !pv.shown && pv.id !== 'covers' ? smooth6((pv.reach - .9) / .1) * (pv.id === 'closet' ? .8 : 1 - smooth6(pv.p)) : 0; // she rummages a little before she finds something
+    const o = {}; let cx = P.cx || 160;
+    if (pv.id === 'covers' && pv.p > .4) { const j = (pv.p - .4) / .6; o.recoil = smooth6(Math.min(1, j / .5)); o.hop = Math.sin(Math.min(1, j / .55) * Math.PI) * 14; } // Lasse scares her: she jumps back
+    if (pv.id === 'closet' && pv.climb > .001) { // she walks up to the closet, steps onto the stool and reaches up from there
+      const c = pv.climb, sx = Math.max(72, Math.min(248, pv.hand[0])), w1 = smooth6(Math.min(1, c / .5)), w2 = smooth6(Math.max(0, (c - .5) / .5)), K = lerp(2, 1.7, w1), topY = 146;
+      const fy = lerp(lerp(272, 186, w1), topY, w2) - Math.sin(Math.PI * w2) * 11;
+      cx = lerp(160, sx, w1); o.K = K; o.feetY = Math.round(fy); o.by = Math.round(fy - 19 * K); o.leanMax = 12; o.step = (c < .49 && c > .01) || (c > .52 && c < .98);
+      o.beforeBody = null; drawStool6(Math.round(sx), topY);
+    }
+    backRania(t, pv.reach, pv.hand[0] + Math.sin(t / 95) * 2.4 * w, pv.hand[1] + 10 + Math.sin(t / 70 + 1) * 1.7 * w, pv.low, cx, o);
+  },
+  drawPov(t) {
+    const pv = this.pov, P = POV6[pv.id];
+    if (this.hint) { this.hint.remove(); this.hint = null; }
+    P.draw(pv.p, t, pv);
+    // item that shows up
+    const f = FIND6[pv.key];
+    if (P.big || pv.id === 'closet') this.drawRania(t);
+    if ((pv.id === 'closet' || P.big) && pv.shown && f && f.art && !pv.earrings) { g.fillStyle = 'rgba(18,10,14,.62)'; g.fillRect(0, 0, W, 152); disc(160, 70, 38, 'rgba(255,240,170,.22)'); g.save(); g.translate(160, 76); g.scale(2, 2); f.art(0, 0, t); g.restore(); }
+    else if (pv.shown && f && f.art && !pv.earrings) { const it = POV6[pv.id].item || [pv.hand[0], Math.max(20, pv.hand[1] - 30)]; f.art(Math.round(it[0]), Math.round(it[1]), t); }
+    if (pv.earrings) { const it = POV6[pv.id].item || [pv.hand[0], pv.hand[1] - 34], hx = it[0], hy = Math.max(30, it[1] + Math.round(Math.sin(t / 250) * 3)); disc(hx, hy, 30, 'rgba(255,240,170,.35)'); g.save(); g.translate(Math.round(hx), Math.round(hy)); g.scale(2, 2); artEarrings(0, 0, t); g.restore(); }
+    if (!(P.big || pv.id === 'closet')) this.drawRania(t);
+    if (this.fade > 0) { g.globalAlpha = this.fade; R(0, 0, W, H, '#120a08'); g.globalAlpha = 1; }
+  }
+};
+// ---------- the two endings ----------
+const zebraLegs6 = (x, y, w, h) => { R(x, y, w, h, '#f6b0c0'); for (let xx = x; xx < x + w; xx++) if ((xx - x) % 4 < 2) R(xx, y, 1, h, '#cf3b55'); };
+// the upper body of a sitting person (cut at the hips); the legs are added by the caller
+function sitTop6(who, o, x, hip) { g.drawImage(person(who, o), 0, 0, 32, 37, Math.round(x - 16), Math.round(hip - 37), 32, 37); }
+function limb6(sx, sy, hx, hy, bend) { // an arm in a long pink sleeve (striped) from the shoulder to the hand, with a little bend
+  const ex = (sx + hx) / 2, ey = (sy + hy) / 2 + bend, d = Math.hypot(hx - ex, hy - ey) || 1, wx = hx - (hx - ex) / d * 2.5, wy = hy - (hy - ey) / d * 2.5;
+  seg(sx, sy, ex, ey, 6, OUT6); seg(ex, ey, wx, wy, 6, OUT6); seg(sx, sy, ex, ey, 4, '#f6b0c0'); seg(ex, ey, wx, wy, 4, '#f6b0c0');
+  for (const k of [.3, .65]) { seg(sx + (ex - sx) * k - 1, sy + (ey - sy) * k, sx + (ex - sx) * k + 1, sy + (ey - sy) * k, 3, '#cf3b55'); seg(ex + (wx - ex) * k - 1, ey + (wy - ey) * k, ex + (wx - ex) * k + 1, ey + (wy - ey) * k, 3, '#cf3b55'); }
+  disc(Math.round(hx), Math.round(hy), 2, '#d49a6e'); R(Math.round(hx) - 1, Math.round(hy) - 1, 2, 1, '#f2b8b0');
+}
+function artLassaMini(x, y) { // a small Lassa, the bloom centred on (x, y), stem to the right
+  R(x + 4, y - 3, 13, 6, OUT6); R(x + 5, y - 2, 11, 4, '#8a1424'); R(x + 5, y - 2, 11, 1, '#b8283a'); R(x + 5, y + 1, 11, 1, '#5a0c18'); R(x + 13, y - 3, 4, 6, OUT6); R(x + 14, y - 2, 2, 4, '#6a1020');
+  ell(R, x, y, 7, 7, OUT6); ell(R, x, y, 6, 6, '#a81828'); ell(R, x, y, 5, 5, '#d8323c'); ell(R, x + 1, y + 1, 3, 3, '#b81f30'); ell(R, x, y, 1, 1, '#8a1424'); R(x - 4, y - 3, 3, 1, '#f06070'); R(x + 1, y - 5, 2, 1, '#f06070');
+}
+function outroTickle6(t, e) { // both sit on the bed; Rania tickles Lasse, who laughs and gives up
+  const lx = 522, rx = 495, hip = 108, sh = Math.round(Math.sin(e / 40) * 1.2), bo = Math.round(Math.sin(e / 65));
+  // Lasse: legs stretched out to the left, arms up, laughing
+  ob(lx - 36, hip - 4 + bo, 42, 9, '#d8323c'); for (let xx = lx - 36; xx < lx + 6; xx += 2) for (let yy = hip - 4 + bo; yy < hip + 5 + bo; yy += 2) if (((xx - lx) / 2 + (yy - hip) / 2 & 1)) R(xx, yy, 2, 2, '#8e1c2a'); ob(lx - 41, hip - 3 + bo, 6, 7, '#cfa56a');
+  g.save(); g.translate(sh, bo); sitTop6('lasseBr', { outfit: 'lasseCover', face: 'grin', arms: 'up' }, lx, hip); g.restore();
+  // Rania: sits cross-legged and tickles his ribs with both hands
+  R(rx - 16, hip + 4, 34, 2, 'rgba(60,20,30,.25)');
+  ob(rx - 15, hip - 4, 30, 9, '#f6b0c0'); zebraLegs6(rx - 15, hip - 4, 30, 9); tinyZebra(R, rx - 8, hip - 3); tinyZebra(R, rx + 5, hip - 3); R(rx - 17, hip, 5, 4, '#fbfaf7'); R(rx + 12, hip, 5, 4, '#fbfaf7');
+  sitTop6('rania', { outfit: 'raniaZebraE', face: 'happy', arms: 'none' }, rx, hip);
+  const w1 = Math.sin(e / 55) * 1.6, w2 = Math.cos(e / 48) * 1.6;
+  limb6(rx + 6, hip - 14, lx - 10 + w1, hip - 15 + w2, 4); limb6(rx - 7, hip - 14, lx - 6 + w2, hip - 8 + w1, 7);
+  for (const [dx, dy] of [[-13, -20], [-5, -21]]) if (Math.floor(e / 120) % 2) R(lx + dx, hip + dy, 2, 1, '#7fd0ff');
+}
+function outroSend6(t, e) { // Rania sits on a white towel on the bed, legs spread, with Lassa in her hand and sends Lasse off
+  const rx = 414, hip = 108, lx = 320;
+  // the plushies lie on the floor
+  if (bed6.pl) for (const [px, py, rot, i] of [[336, 128, 1, 0], [358, 122, -1, 1], [342, 143, -1, 2], [361, 139, 1, 3]]) { g.save(); g.translate(px, py); g.rotate(rot * Math.PI / 2); bed6.pl(0, 0, i); g.restore(); }
+  ob(rx - 28, hip - 4, 56, 17, '#fbfaf7'); R(rx - 28, hip - 4, 56, 1, '#ffffff'); for (const xx of [rx - 25, rx + 22]) R(xx, hip - 3, 2, 15, '#d6dde8'); for (let k = 0; k < 9; k++) R(rx - 28 + k * 7, hip + 13, 1, 2, '#e8ecf4');
+  // legs spread: two pyjama legs going out to the sides and down, sandals at the ends
+  for (const sd of [-1, 1]) {
+    const hx0 = rx + sd * 6, hy0 = hip - 3, fx = rx + sd * 21, fy = hip + 9;
+    seg(hx0, hy0, fx, fy, 10, OUT6); seg(hx0, hy0, fx, fy, 8, '#f6b0c0');
+    for (const k of [.2, .45, .7]) seg(hx0 + (fx - hx0) * k - 2, hy0 + (fy - hy0) * k - 1, hx0 + (fx - hx0) * k + 2, hy0 + (fy - hy0) * k + 1, 3, '#cf3b55');
+    tinyZebra(R, Math.round(rx + sd * 12) - 2, Math.round(hip + 1));
+    R(fx - 3 + sd * 2, fy, 7, 4, OUT6); R(fx - 2 + sd * 2, fy, 5, 3, '#fbfaf7'); R(fx - 2 + sd * 2, fy + 1, 5, 1, '#e0a838');
+  }
+  sitTop6('rania', { outfit: 'raniaZebraE', face: 'smirk', arms: 'none' }, rx, hip - 1);
+  const hx = rx - 24, hy = hip - 26 + Math.round(Math.sin(e / 300) * 1);
+  limb6(rx - 7, hip - 15, hx, hy, 3); artLassaMini(hx - 14, hy - 3);
+  limb6(rx + 7, hip - 15, rx + 14, hip - 3, 3);
+  // Lasse stands next to the lamp, with a big happy smile
+  const hop = Math.abs(Math.round(Math.sin(e / 180) * 1.5));
+  drawPerson('lasseBr', lx, 146, { outfit: 'lasseCover', face: 'grin', arms: 'down' }, hop);
+}
+LEVELS[6] = {
+  title: 'SHINE BRIGHT LIKE A DIAMOND',
+  teaser: 'Rania lost her diamond earrings somewhere in the Warehouse room',
+  scene: game6,
+  button: 'Start the scavenger hunt',
+  backdrop: t => planScene6(t)
+};
+if (PREVIEW) { window.__game6 = game6; window.__game6x = { getPJ: () => PJ6, SPOTS6, FIND6, CLOSET6, setEarrings: k => { EARRINGS_AT = k; } }; }
 
 // ---------- one interlude background per day ----------
 const disc = (cx, cy, r, c) => { for (let y = -r; y <= r; y++) { const w = Math.round(Math.sqrt(r * r + r * .8 - y * y)); R(cx - w, cy + y, w * 2 + 1, 1, c); } };
