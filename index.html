@@ -33,6 +33,7 @@ body { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; margin-top: 8px; }
 button.cursive { font-family: 'Bradley Hand', 'Noteworthy', 'Apple Chancery', 'Segoe Script', cursive; font-size: 28px; font-style: normal; font-weight: 700; letter-spacing: .5px; padding: 2px 22px; color: #3a1c10; }
 button { font-family: inherit; font-size: 19px; color: #4a2a1c; background: #ffeec8; border: 4px solid #7a4a2a; box-shadow: 0 4px 0 #5a341d; padding: 4px 16px; cursor: pointer; }
+button.quiet { font-size: 14px; background: transparent; border-width: 3px; box-shadow: none; padding: 2px 10px; color: #8a5a3c; border-color: #b89878; }
 button:hover, button:focus-visible { background: #fff8e4; transform: translateY(-1px); }
 button:active { transform: translateY(3px); box-shadow: 0 1px 0 #5a341d; }
 .song { font-size: 19px; line-height: 1.8; }
@@ -65,6 +66,10 @@ button:active { transform: translateY(3px); box-shadow: 0 1px 0 #5a341d; }
 .title.day3 h1 { font-size: 112px; line-height: 1; letter-spacing: 8px; color: #ffd45c; text-shadow: 0 5px 0 #d8486a, 5px 0 0 #d8486a, -5px 0 0 #d8486a, 0 -5px 0 #d8486a, 5px 5px 0 #d8486a, -5px -5px 0 #d8486a, 5px -5px 0 #d8486a, -5px 5px 0 #d8486a, 0 14px 0 #241a45; }
 .title.day7 { left: 330px; right: 330px; top: 28px; text-shadow: 0 3px 0 #4a2a1c, 3px 0 0 #4a2a1c, -3px 0 0 #4a2a1c, 0 -3px 0 #4a2a1c, 3px 3px 0 #4a2a1c, -3px -3px 0 #4a2a1c, 3px -3px 0 #4a2a1c, -3px 3px 0 #4a2a1c; }
 .title.day8 { left: 160px; right: 160px; top: 392px; text-shadow: 0 3px 0 #2a1450, 3px 0 0 #2a1450, -3px 0 0 #2a1450, 0 -3px 0 #2a1450, 3px 3px 0 #2a1450, -3px -3px 0 #2a1450, 3px -3px 0 #2a1450, -3px 3px 0 #2a1450; }
+.title.day9 { left: 160px; right: 160px; top: 24px; text-shadow: 0 3px 0 #3a0f26, 3px 0 0 #3a0f26, -3px 0 0 #3a0f26, 0 -3px 0 #3a0f26, 3px 3px 0 #3a0f26, -3px -3px 0 #3a0f26, 3px -3px 0 #3a0f26, -3px 3px 0 #3a0f26; }
+.title.day9 h1, .title.day9 h2 { font-family: Blox, Pixel, sans-serif; font-weight: 900; letter-spacing: 1px; color: #fff; }
+.title.day9 h1 { font-size: 36px; padding: 0; line-height: 1.1; color: #ffb0d0; }
+.title.day9 h2 { font-size: 24px; }
 .title.day8 h1, .title.day8 h2 { font-family: Blox, Pixel, sans-serif; font-weight: 900; letter-spacing: 1px; color: #fff; }
 .title.day8 h1 { font-size: 38px; padding: 0; line-height: 1.1; color: #ff9ad0; }
 .title.day8 h2 { font-size: 24px; }
@@ -984,6 +989,7 @@ const river = {
 const p0 = p => p;
 
 function startInterlude(n) {
+  if (LEVELS[n].direct) return setScene(LEVELS[n].scene);
   setScene({
     enter() {
       this.t0 = clock;
@@ -7061,6 +7067,1052 @@ LEVELS[8] = {
   backdrop: t => drawFaceOff8(t)
 };
 if (PREVIEW) { window.__game8 = game8; window.__setScene8 = () => { game8.noAuto = true; setScene(game8); }; window.__sim8 = sec => { for (let i = 0; i < Math.round(sec * 60); i++) { clock += 16.7; stepAnimations(); game8.draw(); } }; }
+
+// ================= DAY 9 ART: horses, riders and portraits =================
+// Everything here is drawn with smooth shapes on a small canvas and then cut to hard pixels (alpha threshold) and outlined,
+// so the horses and costumes get proper curves, shading and details instead of boxes.
+function vec9(w, h, fn, line = '#1a1020', sc = 1) {
+  const cv = makeCanvas(Math.ceil(w * sc), Math.ceil(h * sc)), c = cv.getContext('2d', { willReadFrequently: true });
+  const used = new Set(); for (const k of ['fillStyle', 'strokeStyle']) { const d = Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype, k); Object.defineProperty(c, k, { get() { return d.get.call(this); }, set(v) { if (typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v)) used.add(v.toLowerCase()); d.set.call(this, v); } }); }
+  c.scale(sc, sc); fn(c); c.setTransform(1, 0, 0, 1, 0, 0); w = cv.width; h = cv.height;
+  const pal = [...used].map(v => [parseInt(v.slice(1, 3), 16), parseInt(v.slice(3, 5), 16), parseInt(v.slice(5, 7), 16)]);
+  const id = c.getImageData(0, 0, w, h), d = id.data;
+  for (let i = 0; i < d.length; i += 4) {
+    if (d[i + 3] <= 100) { d[i + 3] = 0; continue; } d[i + 3] = 255;   // hard pixels only: no soft edges
+    let best = 0, bd = 1e9; for (let k = 0; k < pal.length; k++) { const q = pal[k], e = (q[0] - d[i]) ** 2 + (q[1] - d[i + 1]) ** 2 + (q[2] - d[i + 2]) ** 2; if (e < bd) { bd = e; best = k; } }
+    if (pal.length) { d[i] = pal[best][0]; d[i + 1] = pal[best][1]; d[i + 2] = pal[best][2]; }
+  }
+  c.putImageData(id, 0, 0);
+  return line ? outline(cv, line) : cv;
+}
+const S9 = {
+  poly(c, pts, col) { c.fillStyle = col; c.beginPath(); c.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) c.lineTo(pts[i][0], pts[i][1]); c.closePath(); c.fill(); },
+  blob(c, pts, col) { // a smooth closed shape through the points
+    const n = pts.length, mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; c.fillStyle = col; c.beginPath(); const m0 = mid(pts[0], pts[1]); c.moveTo(m0[0], m0[1]);
+    for (let i = 1; i <= n; i++) { const p = pts[i % n], m = mid(p, pts[(i + 1) % n]); c.quadraticCurveTo(p[0], p[1], m[0], m[1]); } c.closePath(); c.fill();
+  },
+  ell(c, x, y, rx, ry, col, rot = 0) { c.fillStyle = col; c.beginPath(); c.ellipse(x, y, rx, ry, rot, 0, 7); c.fill(); },
+  line(c, pts, w, col) { c.strokeStyle = col; c.lineWidth = w; c.lineCap = 'round'; c.lineJoin = 'round'; c.beginPath(); c.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) c.lineTo(pts[i][0], pts[i][1]); c.stroke(); },
+  rect(c, x, y, w, h, col) { c.fillStyle = col; c.fillRect(x, y, w, h); },
+  shade(c, fn) { c.save(); c.globalCompositeOperation = 'source-atop'; fn(c); c.restore(); } // paint only on what is already there
+};
+// two-bone leg: hip -> knee -> foot (the joint bends to `bend` = +1 forward, -1 backward)
+function leg9(c, hx, hy, fx, fy, l1, l2, bend, w, col, hoofCol) {
+  let dx = fx - hx, dy = fy - hy, d = Math.hypot(dx, dy); const mx = l1 + l2 - .4; if (d > mx) { fx = hx + dx / d * mx; fy = hy + dy / d * mx; dx = fx - hx; dy = fy - hy; d = mx; }
+  const a = (l1 * l1 - l2 * l2 + d * d) / (2 * d), h = Math.sqrt(Math.max(0, l1 * l1 - a * a)), ux = dx / d, uy = dy / d, kx = hx + ux * a + (-uy) * h * bend, ky = hy + uy * a + ux * h * bend;
+  S9.line(c, [[hx, hy], [kx, ky]], w + 1.4, col); S9.line(c, [[kx, ky], [fx, fy - 1.5]], w, col); S9.ell(c, kx, ky, w / 2 + .6, w / 2 + .6, col);
+  S9.rect(c, fx - w / 2 - .4, fy - 2.5, w + .8, 3, hoofCol);
+}
+const HGX = 40, HGY = 64; // where the middle of the horse and the ground are in the horse canvas
+function horseFrame9(pal, fr, hs = 1) { // fr in 0..1 gallop cycle, undefined = standing
+  const stand = fr === undefined, f = stand ? 0 : fr;
+  return vec9(92, 74, c => {
+    const gy = HGY, run = !stand, ph = [0, .09, .52, .43]; // near fore, far fore, near hind, far hind
+    const foot = (hx, k, hind) => { const u = ((f + ph[k]) % 1 + 1) % 1; if (!run) return [hx + (hind ? -2 : 2), gy]; const A = hind ? 9 : 10; if (u < .42) return [hx + A - (u / .42) * 2 * A, gy]; const v = (u - .42) / .58; return [hx - A + v * 2 * A, gy - Math.sin(v * Math.PI) * (hind ? 9 : 11)]; };
+    const hipH = [24, 44], hipF = [54, 44], dark = pal.shade, light = pal.body;
+    for (const [k, hind, hx, hy] of [[1, 0, hipF[0], hipF[1]], [3, 1, hipH[0], hipH[1]]]) { const p = foot(hx, k, hind); leg9(c, hx, hy, p[0], p[1], 11, 11, hind ? -1 : 1, 4, dark, pal.hoof); } // the legs on the far side
+    // tail
+    const sw = run ? Math.sin(f * Math.PI * 4) * 2 : 0;
+    S9.blob(c, [[20, 31], [12, 33 + sw], [4, 40 + sw], [1, 52], [5, 58], [7, 48], [12, 41], [18, 38]], pal.mane);
+    // body
+    S9.blob(c, [[19, 33], [24, 27], [37, 25], [50, 26], [60, 30], [61, 38], [55, 47], [40, 50], [26, 49], [17, 44], [15, 38]], light);
+    // neck and head
+    S9.blob(c, [[52, 30], [58, 20], [64, 12], [70, 10], [75, 14], [75, 22], [66, 27], [62, 38]], light);
+    S9.blob(c, [[68, 13], [76, 14], [86, 22], [88, 28], [84, 31], [76, 29], [70, 24]], light);
+    S9.poly(c, [[67, 12], [66, 4], [71, 11]], light);                                                         // ear
+    // shading: a darker belly and haunch, lighter back
+    S9.shade(c, c => { S9.ell(c, 38, 56, 30, 12, dark); S9.ell(c, 18, 44, 6, 12, dark); S9.ell(c, 60, 44, 6, 10, dark); S9.ell(c, 78, 31, 9, 4, dark); c.fillStyle = pal.hi; c.beginPath(); c.ellipse(36, 25, 20, 2.5, 0, 0, 7); c.fill(); c.beginPath(); c.ellipse(70, 15, 6, 2, -.5, 0, 7); c.fill(); });
+    // mane and forelock
+    for (let i = 0; i < 6; i++) S9.poly(c, [[60 - i * 1.8 + 5, 13 + i * 3.4 - 3], [55 - i * 1.8, 20 + i * 3.4 + (run ? Math.sin(f * 12 + i) : 0)], [61 - i * 1.8, 20 + i * 3.4]], pal.mane);
+    S9.poly(c, [[71, 10], [76, 11], [78, 17], [73, 14]], pal.mane);
+    // the near-side legs
+    for (const [k, hind, hx, hy] of [[0, 0, hipF[0] + 2, hipF[1]], [2, 1, hipH[0] - 3, hipH[1]]]) { const p = foot(hx, k, hind); leg9(c, hx, hy, p[0], p[1], 11, 11, hind ? -1 : 1, 4.4, light, pal.hoof); }
+    if (pal.plate) { // real plate barding: crinet lames on the neck, a peytral on the chest, flanchards, a crupper and a chanfron over the face
+      const pk = pal.cloth, pl = pal.clothL, pd = pal.clothD, tr = pal.trim;
+      S9.blob(c, [[13, 34], [21, 29], [25, 34], [24, 42], [19, 46], [13, 42]], pk); S9.line(c, [[16, 34], [20, 32]], 1.4, pl);             // crupper over the rump
+      S9.blob(c, [[24, 31], [36, 28], [48, 30], [49, 37], [47, 44], [36, 46], [26, 44], [22, 37]], pk);                                      // flanchard
+      S9.shade(c, c => { c.fillStyle = pd; c.beginPath(); c.ellipse(36, 48, 16, 5, 0, 0, 7); c.fill(); c.fillStyle = pl; c.beginPath(); c.ellipse(35, 30, 12, 2.4, 0, 0, 7); c.fill(); });
+      S9.line(c, [[30, 31], [29, 45]], 1, pd); S9.line(c, [[41, 30], [41, 45]], 1, pd); S9.line(c, [[24, 33], [48, 32]], 1.2, tr); S9.line(c, [[24, 44], [47, 45.4]], 1.2, tr); S9.line(c, [[18, 48], [52, 50]], 1.6, '#5a3a24');
+      for (const [rx, ry] of [[27, 36], [27, 41], [36, 37], [36, 41], [45, 36], [45, 41]]) S9.rect(c, rx, ry, 1.2, 1.2, tr);
+      S9.blob(c, [[51, 27], [60, 25], [64, 33], [63, 45], [57, 51], [51, 47], [49, 36]], pk); S9.line(c, [[56, 28], [57, 49]], 1.2, pl); S9.line(c, [[51, 28], [62, 33]], 1.2, tr);   // peytral on the chest
+      for (let i = 0; i < 6; i++) { const u = i / 5, x = 56 + 10 * u, y = 29 - 16 * u; S9.ell(c, x, y, 5.4, 3.4, pk, -1); S9.ell(c, x - .5, y - .9, 4, 1.2, pl, -1); S9.line(c, [[x - 4, y + 2], [x + 3, y - 3]], .8, pd); } // crinet lames along the neck
+      S9.blob(c, [[69, 11], [76, 13], [85, 21], [88, 26], [80, 28], [71, 23]], pk); S9.line(c, [[70, 12], [86, 24]], 1.5, pl); S9.line(c, [[71, 22], [82, 27]], 1, tr); S9.rect(c, 77, 18, 1.2, 1.2, tr); // chanfron
+    } else {
+      // barding: a cloth over the horse, plates on the neck and head
+      const cap = pal.cloth, tr = pal.trim;
+      S9.blob(c, [[22, 29], [38, 26], [52, 29], [54, 38], [53, 46], [38, 47], [24, 46], [20, 38]], cap);
+      for (let i = 0; i < 7; i++) S9.ell(c, 23 + i * 5, 47, 3, 3.2, cap); for (let i = 0; i < 7; i++) S9.ell(c, 23 + i * 5, 47.6, 2.2, 1.6, tr);
+      S9.rect(c, 22, 29, 31, 1.5, tr); S9.shade(c, c => { c.fillStyle = pal.clothD; c.fillRect(22, 42, 34, 8); });
+      if (pal.emblem) pal.emblem(c, 38, 38);
+      S9.blob(c, [[54, 27], [60, 18], [67, 11], [70, 14], [65, 24], [60, 33]], cap); S9.line(c, [[57, 24], [66, 14]], 1.2, tr); S9.line(c, [[59, 29], [68, 19]], 1.2, tr);
+      S9.blob(c, [[69, 12], [76, 14], [85, 22], [87, 26], [80, 26], [71, 22]], cap); S9.line(c, [[70, 14], [85, 24]], 1.2, tr);    // the plate over its face
+    }
+    S9.ell(c, 70, 18, 1.8, 1.8, pal.eye === 'red' ? '#ff4a3a' : '#1a1522'); if (pal.eye !== 'red') S9.rect(c, 69.4, 17, 1, 1, '#ffffff');
+    S9.ell(c, 85, 25, 1, 1.2, '#2a1a22');
+    if (pal.spike) { S9.poly(c, [[72, 13], [74, 5], [76, 14]], pal.spike); S9.poly(c, [[61, 15], [60, 8], [64, 14]], pal.spike); }
+    if (pal.plume) S9.blob(c, [[66, 5], [64, -1], [68, 0], [72, 6], [70, 9]], pal.plume);
+    // saddle
+    S9.blob(c, [[30, 26], [37, 23], [44, 26], [42, 30], [32, 30]], pal.saddle || '#7a4a2c');
+  }, '#1a1020', hs);
+}
+const HPAL9 = {
+  rania: { body: '#d2d6de', shade: '#9aa2b2', hi: '#eef0f6', mane: '#4a4e5c', hoof: '#3a3d48', plate: true, cloth: '#f0b4c8', clothL: '#fde2ec', clothD: '#cf86a4', trim: '#e8c060', saddle: '#7a4a2c', eye: 'dark' },
+  foucault: { body: '#4a526e', shade: '#2a3046', hi: '#6a7494', mane: '#161824', hoof: '#0c0c12', cloth: '#2a3350', clothD: '#1c2238', trim: '#b8cae8', eye: 'red', saddle: '#1c2238', emblem: (c, x, y) => { S9.ell(c, x, y, 5, 3, '#b8cae8'); S9.ell(c, x, y, 2.2, 2.2, '#2a3350'); S9.ell(c, x, y, 1, 1, '#ff4a3a'); } },
+  kant: { body: '#3e3250', shade: '#241c32', hi: '#5c4c76', mane: '#161020', hoof: '#0c0a12', cloth: '#5a4584', clothD: '#3e2f62', trim: '#e8c050', eye: 'red', saddle: '#3e2f62', emblem: (c, x, y) => { S9.rect(c, x - 4, y - 3, 8, 6, '#e8c050'); S9.rect(c, x - 3, y - 2, 6, 4, '#3e2f62'); S9.rect(c, x - .5, y - 2, 1, 4, '#e8c050'); } },
+  rawls: { body: '#3c4a42', shade: '#242e29', hi: '#5a6e62', mane: '#141a16', hoof: '#0a0e0c', cloth: '#2f6a50', clothD: '#1f4a38', trim: '#d4e0a8', eye: 'red', saddle: '#1f4a38', emblem: (c, x, y) => { S9.rect(c, x - .5, y - 4, 1.4, 7, '#d4e0a8'); S9.rect(c, x - 5, y - 3, 10, 1.2, '#d4e0a8'); S9.ell(c, x - 4, y + 1, 2, 1.2, '#d4e0a8'); S9.ell(c, x + 4, y + 1, 2, 1.2, '#d4e0a8'); } },
+  schopenhauer: { body: '#26242e', shade: '#14121a', hi: '#403c4c', mane: '#0c0a10', hoof: '#050508', cloth: '#32202a', clothD: '#1e1018', trim: '#c83a48', eye: 'red', spike: '#c8ccd6', saddle: '#1e1018', emblem: (c, x, y) => { S9.ell(c, x, y, 3.2, 3.4, '#14121a'); S9.ell(c, x - 3, y - 2, 1.6, 1.8, '#14121a'); S9.ell(c, x + 3, y - 2, 1.6, 1.8, '#14121a'); S9.rect(c, x - 2, y - .5, 1, 1, '#c83a48'); S9.rect(c, x + 1, y - .5, 1, 1, '#c83a48'); } }
+};
+const horseCache9 = {};
+const HSC9 = id => id === 'schopenhauer' ? 1.18 : 1;
+function horseImg9(id, fr) { const k = id + (fr === undefined ? 's' : Math.floor(fr * 8) % 8); return horseCache9[k] || (horseCache9[k] = horseFrame9(HPAL9[id], fr === undefined ? undefined : (Math.floor(fr * 8) % 8) / 8, HSC9(id))); }
+
+// ----- riders (side view, facing right; the saddle is at RX9, RY9 in the rider canvas) -----
+const RSC9 = .78, RHW = 64, RHH = 72, RSCID = id => RSC9 * HSC9(id);   // riders are drawn at this fraction of the horse's size
+const PK9 = { b: '#f0b4c8', l: '#fde2ec', d: '#cf86a4', dd: '#a65a80', g: '#e8c060', gd: '#b08a30', sk: '#c98d62', skD: '#a8714a', skL: '#e0a67a', hair: '#2a1712', hairL: '#6a3a28' };
+
+// a wavy lock of hair: a ribbon that follows a wave and ends in a small curl (not a ball)
+function lock9(c, x0, y0, dx, dy, amp, freq, ph, w, curlDir) {
+  const pts = []; for (let i = 0; i <= 14; i++) { const u = i / 14, nx = -dy, ny = dx, L = Math.hypot(dx, dy) || 1, wv = Math.sin(u * freq + ph) * amp * (.25 + u); pts.push([x0 + dx * u + nx / L * wv, y0 + dy * u + ny / L * wv]); }
+  const e = pts[pts.length - 1], dl = Math.hypot(dx, dy) || 1, ux = dx / dl, uy = dy / dl; for (let a = 1; a <= 7; a++) { const ang = a * .85, r = w * .9 - a * .34; pts.push([e[0] + (ux * Math.sin(ang) + (-uy) * curlDir * (1 - Math.cos(ang))) * r * 1.2, e[1] + (uy * Math.sin(ang) + ux * curlDir * (1 - Math.cos(ang))) * r * 1.2]); }
+  S9.line(c, pts, w, PK9.hair); S9.line(c, pts.map(p => [p[0] + .5, p[1] - w * .28]), Math.max(.9, w * .26), PK9.hairL);
+}
+// ---- Rania, Day 1 style: her little pixel head with a helmet on top, and a chunky pixel armour body ----
+function pix9(w, h, fn, line = '#2a1a1f') { const cv = makeCanvas(w, h), x = cv.getContext('2d'); const r = (px, py, pw, ph, col) => { x.fillStyle = col; x.fillRect(px, py, pw, ph); }; fn(r, x); return outline(cv, line); }
+const BON9 = { b: '#d79a94', l: '#eec2bc', h: '#f8dcd6', dd: '#94605c', d: '#b4746f', in: '#efb6b0', band: '#f0c6bc', bandD: '#c98e86' };   // bonnet colours: change here
+const PX9 = { b: '#f0b4c8', l: '#fde2ec', d: '#cf86a4', dd: '#a65a80', g: '#e8c060', gd: '#b08a30', in: '#c8587c' };
+function raniaHelmHead9(face) { // her Day 1 face in a satin bonnet: a wide band over the forehead, gathered satin above it, and the bag falls behind her head (hair all inside)
+  const B = BON9, head = headOnly('rania', face, 'raniaPink');
+  return pix9(36, 32, (r0, x) => {
+    const r = (a, b, c, d, e) => r0(a + 2, b, c, d, e);   // drawn on a 32-wide grid, centred in a 36-wide canvas
+    const tmp = makeCanvas(32, 26), tx = tmp.getContext('2d', { willReadFrequently: true }); tx.drawImage(head, 0, 0);
+    const id = tx.getImageData(0, 0, 32, 26), d = id.data, hair = [[44, 27, 22], [83, 52, 42], [42, 26, 31]];   // her curls and the outline round them are tucked away inside the bonnet
+    for (let i = 0; i < d.length; i += 4) if (hair.some(h => d[i] === h[0] && d[i + 1] === h[1] && d[i + 2] === h[2])) d[i + 3] = 0;
+    tx.putImageData(id, 0, 0);
+    // 1. the satin bag: a wide, soft dome on top and a short, slim lobe hanging behind each side of her head
+    const rows = [[12, 19], [9, 22], [7, 24], [6, 25], [5, 26], [4, 27], [4, 27]];                     // dome rows y = 2..8
+    rows.forEach(([a, b], i) => r(a, 2 + i, b - a + 1, 1, B.b));
+    for (const [y0, y1, a, b] of [[9, 13, 5, 8], [14, 18, 5, 8], [19, 19, 6, 8], [20, 20, 6, 8], [21, 21, 7, 8]]) { r(a, y0, b - a + 1, y1 - y0 + 1, B.b); r(31 - b, y0, b - a + 1, y1 - y0 + 1, B.d); }
+    r(8, 9, 1, 13, B.d); r(23, 9, 1, 13, B.dd);
+    x.drawImage(tmp, 2, 6);
+    // 2. satin sheen: broad glossy patches, deep fold valleys
+    r(9, 3, 7, 1, B.l); r(7, 4, 8, 1, B.l); r(6, 5, 6, 1, B.l); r(5, 6, 4, 2, B.l); r(10, 3, 3, 1, B.h); r(8, 4, 3, 1, B.h); r(7, 5, 2, 1, B.h); r(5, 6, 1, 1, B.h);
+    r(19, 3, 3, 1, B.l); r(22, 4, 2, 1, B.l); r(20, 3, 1, 1, B.h);
+    r(5, 10, 1, 8, B.l); r(5, 12, 1, 3, B.h); r(6, 10, 1, 3, B.l); r(7, 15, 1, 4, B.d);
+    r(22, 5, 5, 4, B.d); r(24, 4, 3, 1, B.d); r(26, 6, 2, 3, B.dd); r(26, 9, 1, 9, B.dd); r(24, 15, 1, 4, B.dd);
+    r(9, 8, 1, 1, B.dd); r(8, 7, 1, 1, B.dd); r(7, 6, 1, 1, B.dd); r(6, 5, 1, 1, B.d); r(15, 7, 1, 2, B.dd); r(16, 5, 1, 2, B.dd); r(17, 4, 1, 1, B.d); r(20, 8, 1, 1, B.dd); r(21, 7, 1, 1, B.dd); r(22, 6, 1, 1, B.dd); r(13, 5, 1, 2, B.d); r(12, 7, 1, 1, B.d);
+    // 3. the gathers: satin cinched into the band
+    for (let gx = 8; gx <= 23; gx++) r(gx, 7, 1, 2, gx % 2 ? B.d : B.l);
+    r(8, 6, 16, 1, B.b);
+    // 4. the wide, stretchy band: forehead to just above her brows, a lighter matte stripe with a soft fold
+    r(8, 9, 16, 6, B.band); r(8, 9, 16, 1, B.bandD); r(9, 10, 14, 1, B.l); r(8, 12, 9, 1, B.bandD); r(17, 13, 7, 1, B.bandD); r(9, 11, 6, 1, B.l); r(8, 14, 16, 1, B.bandD); r(8, 9, 1, 6, B.bandD); r(23, 9, 1, 6, B.bandD);
+  });
+}
+function riderRania9(frame, face) {
+  const P = PX9, w = [0, 1, 0][frame % 3], boot = '#5a3a2c', bootL = '#7a5240';
+  return pix9(46, 64, (r, x) => {
+    x.translate(2, 0);
+    x.drawImage(raniaHelmHead9(face || 'serious'), 2, 0);
+    // far arm (holds the lance behind the near hand) comes out from behind her chest
+    // leg: thigh along the saddle, round knee plate, greave, boot
+    r(11, 44, 16, 7, P.b); r(11, 44, 16, 1, P.l); r(11, 50, 16, 1, P.d); r(11, 45, 2, 5, P.l);
+    r(24, 45, 7, 8, P.l); r(25, 46, 5, 6, P.b); r(26, 47, 3, 1, P.l); r(25, 51, 5, 1, P.d);
+    r(24, 53, 6, 7 - w, P.b); r(24, 53, 2, 7 - w, P.l); r(28, 53, 2, 7 - w, P.d); r(24, 56, 6, 1, P.g);
+    r(23, 60 - w, 9, 3, boot); r(23, 60 - w, 9, 1, bootL); r(30, 61 - w, 3, 2, boot);
+    // body: fauld lames, breastplate, gorget
+    for (let i = 0; i < 3; i++) { r(11, 40 + i * 2, 18, 2, i % 2 ? P.b : P.l); r(11, 41 + i * 2, 18, 1, P.d); }
+    r(12, 28, 16, 12, P.b); r(12, 28, 3, 12, P.l); r(25, 28, 3, 12, P.d); r(19, 29, 2, 11, P.l); r(12, 36, 16, 1, P.g); r(13, 32, 5, 1, P.d); r(22, 32, 5, 1, P.d);
+    r(14, 26, 12, 2, P.l); r(15, 28, 10, 1, P.d);
+    // her shield arm (the far arm): forearm from the far shoulder to a gauntlet gripping a purple shield with the grey cat of her flag
+    r(12, 35, 9, 4, P.d); r(12, 35, 9, 1, P.b); r(12, 38, 9, 1, P.dd);
+    const SH = { p: '#6a3aa0', pl: '#8e60c8', pd: '#4a2478', g: '#e8c060' };
+    for (const [y, x0, w] of [[28, 19, 15], [29, 19, 15], [30, 19, 15], [31, 19, 15], [32, 19, 15], [33, 19, 15], [34, 19, 15], [35, 19, 15], [36, 19, 15], [37, 19, 15], [38, 20, 13], [39, 20, 13], [40, 21, 11], [41, 21, 11], [42, 22, 9], [43, 23, 7], [44, 24, 5], [45, 25, 3], [46, 26, 1]]) { r(x0 - 1, y, w + 2, 1, SH.g); r(x0, y, w, 1, SH.p); r(x0, y, 2, 1, SH.pl); r(x0 + w - 2, y, 2, 1, SH.pd); }
+    r(19, 27, 15, 1, SH.g); r(21, 28, 11, 1, SH.pl);
+    r(22, 30, 3, 3, '#a8a8b0'); r(28, 30, 3, 3, '#a8a8b0'); r(22, 32, 9, 7, '#a8a8b0'); r(23, 39, 7, 1, '#8a8a94'); r(24, 34, 2, 2, '#4c8a3a'); r(28, 34, 2, 2, '#4c8a3a'); r(26, 37, 2, 1, '#e0787f'); r(22, 31, 1, 1, '#e79a9a'); r(30, 31, 1, 1, '#e79a9a'); // the grey cat
+    r(18, 36, 4, 5, '#8a7a96'); r(18, 36, 4, 1, '#b8a8c4'); r(18, 40, 4, 1, '#5a4a66');   // her gauntlet holding the shield
+    // pauldrons and the near arm: shoulder -> upper arm -> elbow -> forearm -> gauntlet
+    r(6, 28, 8, 2, P.l); r(5, 30, 8, 2, P.b); r(6, 32, 7, 2, P.d); r(5, 34, 8, 1, P.dd);
+    r(26, 27, 9, 2, P.l); r(26, 29, 10, 3, P.b); r(27, 32, 9, 2, P.d); r(27, 34, 8, 1, P.dd);
+    r(31, 34, 5, 6, P.b); r(31, 34, 2, 6, P.l); r(35, 34, 1, 6, P.d); r(30, 39, 7, 4, P.l); r(31, 40, 5, 2, P.b);                    // upper arm and elbow plate
+    r(34, 39, 9, 4, P.b); r(34, 39, 9, 1, P.l); r(34, 42, 9, 1, P.dd); r(39, 40, 1, 2, P.g);                                          // forearm
+  });
+}
+function riderKnight9(id, frame) {
+  return vec9(RHW, RHH + 6, c => {
+    const K = KN9.find(k => k.id === id), ar = K.armor, hi = K.hi, tr = K.trim, sk = K.skin, skD = K.skinD, ey = K.eye, w = [0, 1, -1][frame % 3];
+    if (id === 'kant') S9.poly(c, [[16, 40], [3 + w, 60], [6 + w, 70], [18, 66]], '#5a4584');                                // cape
+    if (id === 'schopenhauer') S9.poly(c, [[16, 40], [1 + w, 62], [5 + w, 72], [18, 66]], '#7a1c28');
+    if (id === 'rawls') S9.poly(c, [[16, 38], [6 + w, 52], [10, 58], [18, 50]], '#2f6a50');
+    S9.poly(c, [[15, 66], [29, 66], [31, 42], [19, 38]], ar); S9.poly(c, [[15, 66], [19, 66], [20, 40], [17, 41]], hi); S9.rect(c, 16, 56, 14, 2, tr);
+    S9.poly(c, [[14, 72], [31, 72], [33, 64], [13, 64]], ar); S9.rect(c, 14, 64, 19, 1.4, tr);
+    S9.ell(c, 28, 43, 6, 5, ar); S9.ell(c, 27, 42, 3.4, 2.6, hi); S9.poly(c, [[24, 40], [25, 33], [29, 39]], tr); S9.poly(c, [[29, 38], [32, 32], [33, 40]], tr);   // spiked shoulder
+    S9.line(c, [[28, 44], [40, 47]], 5, ar); S9.ell(c, 41, 47, 3, 3, '#14131a');
+    S9.line(c, [[19, 64], [22, 72]], 5, '#14131a');
+    // heads
+    const headY = 29;
+    S9.poly(c, [[16, 28], [6, 22], [15, 33]], sk);                                                                              // back ear
+    S9.ell(c, 24, headY, 9.5, 9, sk); S9.ell(c, 31, headY + 4, 6, 5, sk);
+    S9.shade(c, c => { c.fillStyle = skD; c.beginPath(); c.ellipse(24, 38, 12, 5, 0, 0, 7); c.fill(); });
+    S9.poly(c, [[33, 27], [38, 31], [33, 33]], skD);                                                                            // big nose
+    S9.rect(c, 29, 25.5, 4, 3, '#101010'); S9.rect(c, 30, 26, 2.4, 2.2, ey); S9.line(c, [[28, 24], [34, 25.6]], 1.6, '#101010');  // angry glowing eye with a heavy brow
+    S9.line(c, [[28, 35], [35, 34]], 1, '#2a1212'); S9.poly(c, [[31, 34], [32.6, 34], [32, 38]], '#f0ecd0'); S9.poly(c, [[34, 33.6], [35.4, 33.4], [35, 37]], '#f0ecd0'); // mean mouth, tusks
+    if (id === 'foucault') { // bald, big round gold glasses, black turtleneck
+      S9.rect(c, 17, 37, 14, 5, '#0e0e14'); S9.shade(c, c => { c.fillStyle = '#ffffff22'; c.fillRect(0, 0, 0, 0); }); S9.ell(c, 31.5, 25.5, 5, 5, '#d6b24a'); S9.ell(c, 31.5, 25.5, 3.7, 3.7, '#dbeaf5'); S9.ell(c, 32.2, 25.6, 1.6, 1.6, ey); S9.line(c, [[27, 25], [18, 24]], 1, '#d6b24a'); S9.ell(c, 22, 20, 3, 1.5, '#a8cf8a');
+    }
+    if (id === 'kant') { // tall powdered wig, side curls, a ribboned queue, frilly cravat
+      S9.ell(c, 22, 18, 11, 9, '#e6e6f0'); S9.ell(c, 28, 14, 6, 5, '#f4f4fa'); S9.ell(c, 14, 26, 4, 3.2, '#e6e6f0'); S9.ell(c, 14, 31, 4, 3.2, '#d2d2e0'); S9.line(c, [[12, 24], [5 + w, 32]], 3, '#e6e6f0'); S9.ell(c, 6 + w, 34, 2, 2, '#14121c');
+      S9.poly(c, [[26, 38], [36, 39], [34, 44], [28, 46], [22, 43]], '#f2f2f8'); S9.line(c, [[27, 41], [33, 41.5]], 1, '#c0c0d4'); S9.ell(c, 24, 18, 5, 1.6, '#c8c8d8');
+    }
+    if (id === 'rawls') { // soft round face, thin grey hair, small round glasses, red bow tie
+      S9.ell(c, 22, 21, 8, 4.4, '#bcbecb'); S9.ell(c, 15, 27, 2.4, 3, '#bcbecb'); S9.ell(c, 31, 26, 3.2, 3.2, '#cfd6dc'); S9.ell(c, 31, 26, 2, 2, '#dbeaf5'); S9.line(c, [[28, 25.5], [20, 25]], .9, '#cfd6dc');
+      S9.poly(c, [[24, 39], [31, 38], [31, 43], [24, 42]], '#b02c34'); S9.ell(c, 27.5, 40.5, 2, 2, '#7a1c24');
+    }
+    if (id === 'schopenhauer') { // wild white hair, bushy brows, a big crown and a fur collar
+      for (const [x, y, r] of [[12, 22, 5], [17, 15, 6.5], [24, 11, 6], [31, 12, 5], [10, 30, 4.5], [14, 36, 4]]) { S9.ell(c, x, y, r, r, '#ececf2'); S9.ell(c, x - 1, y - 1, r * .5, r * .5, '#ffffff'); }
+      S9.ell(c, 31, 22, 5, 2, '#ececf2');
+      S9.poly(c, [[14, 15], [16, 6], [19, 11], [22, 4], [25, 10], [28, 4], [31, 11], [33, 15]], '#e0b030'); S9.rect(c, 14, 14, 19, 3, '#e8c040'); S9.ell(c, 24, 15.5, 1.4, 1.4, '#c83a48');
+      S9.ell(c, 24, 40, 12, 5, '#34303c'); for (let i = 0; i < 6; i++) S9.ell(c, 14 + i * 4.4, 42, 2.8, 2.6, '#4a4452');
+    }
+  }, '#14101a', RSC9 * (id === 'schopenhauer' ? 1.18 : 1));
+}
+const riderCache9 = {};
+function riderImg9(id, frame, face) { const k = id + (frame % 3) + (face || ''); return riderCache9[k] || (riderCache9[k] = id === 'rania' ? riderRania9(frame, face) : riderKnight9(id, frame)); }
+function poodle9(frame) {
+  return vec9(40, 30, c => {
+    const bl = '#17151c', hl = '#2c2834', up = frame % 2;
+    S9.line(c, [[10, 20 - up * 2], [8, 27]], 3, bl); S9.line(c, [[16, 20], [17, 27 - up * 3]], 3, bl); S9.line(c, [[27, 20 - up * 2], [29, 27]], 3, bl); S9.line(c, [[32, 20], [31, 27 - up * 3]], 3, bl);
+    S9.ell(c, 21, 17, 12, 6.5, bl); S9.ell(c, 13, 14, 4, 4, hl); S9.ell(c, 26, 14, 4, 4, bl); S9.ell(c, 8, 12, 4.5, 4.5, bl); S9.ell(c, 2.8, 9 - up, 3.4, 3.4, bl);          // fluffy body, tail pompom
+    S9.ell(c, 32, 11, 5, 5, bl); S9.ell(c, 36, 14, 3.2, 2.2, bl); S9.ell(c, 33, 6, 3, 3, hl); S9.ell(c, 29, 11, 2.6, 4, bl); S9.ell(c, 38.5, 14, 1, 1, '#ff8fa8'); S9.rect(c, 33, 9.5, 1.6, 1.6, '#ffffff'); S9.rect(c, 33.6, 10, .9, .9, '#000000');
+  }, '#0a080e');
+}
+const poodleCache9 = {}; const poodleImg9 = f => poodleCache9[f % 2] || (poodleCache9[f % 2] = poodle9(f));
+
+// ----- close-up portraits for the face-off card (about 110 x 130) -----
+function bustRania9(face = 'serious') { // the same Day 1 head, big, with shoulders in pixel armour (drawn at 3x)
+  const P = PX9;
+  return pix9(40, 44, (r, x) => {
+    r(2, 38, 36, 6, P.b);
+    x.drawImage(raniaHelmHead9(face), 2, 0);
+    r(8, 30, 24, 14, P.b); r(8, 30, 5, 14, P.l); r(27, 30, 5, 14, P.d); r(19, 31, 2, 13, P.l);
+    r(13, 27, 14, 2, P.l); r(13, 29, 14, 1, P.d); r(11, 30, 18, 1, P.g);
+    for (const [px, m] of [[1, 0], [29, 1]]) { r(px + (m ? 0 : 1), 32, 9, 3, P.l); r(px, 35, 10, 3, P.b); r(px + (m ? 1 : 0), 38, 9, 3, P.d); r(px, 41, 10, 3, P.dd); r(px + 4, 33, 1, 1, P.g); }
+    r(12, 38, 16, 1, P.g);
+  });
+}
+function bustKnight9(id, sc = 1) {
+  return vec9(110, 130, c => {
+    const K = KN9.find(k => k.id === id), ar = K.armor, hi = K.hi, tr = K.trim, sk = K.skin, skD = K.skinD, ey = K.eye;
+    if (id === 'kant') S9.poly(c, [[0, 130], [6, 96], [30, 92], [22, 130]], '#5a4584');
+    if (id === 'schopenhauer') { S9.poly(c, [[0, 130], [4, 92], [30, 90], [24, 130]], '#7a1c28'); S9.poly(c, [[110, 130], [106, 92], [80, 90], [86, 130]], '#7a1c28'); }
+    S9.blob(c, [[8, 130], [12, 106], [28, 96], [42, 92], [68, 92], [82, 96], [98, 106], [102, 130]], ar);                       // armour
+    S9.ell(c, 16, 104, 15, 11, ar); S9.ell(c, 16, 102, 9, 6, hi); S9.ell(c, 94, 104, 15, 11, ar); S9.ell(c, 94, 102, 9, 6, hi);
+    S9.poly(c, [[8, 100], [14, 78], [24, 98]], tr); S9.poly(c, [[102, 100], [96, 78], [86, 98]], tr); S9.rect(c, 20, 118, 70, 3, tr);
+    S9.rect(c, 44, 82, 22, 14, skD);                                                                                                    // neck
+    S9.poly(c, [[28, 60], [4, 44], [26, 76]], sk); S9.poly(c, [[82, 60], [106, 44], [84, 76]], sk);                                  // big pointed ears
+    S9.poly(c, [[28, 58], [12, 48], [27, 70]], skD); S9.poly(c, [[82, 58], [98, 48], [83, 70]], skD);
+    S9.blob(c, [[55, 28], [76, 36], [84, 58], [78, 82], [66, 92], [44, 92], [32, 82], [26, 58], [34, 36]], sk);                   // head
+    S9.shade(c, c => { c.fillStyle = skD; c.beginPath(); c.ellipse(55, 88, 22, 8, 0, 0, 7); c.fill(); });
+    for (const x of [42, 68]) { S9.ell(c, x, 56, 7.5, 5.5, '#101010'); S9.ell(c, x + (x < 55 ? 1 : -1), 56.5, 4.4, 4, ey); S9.ell(c, x, 57, 1.6, 2.6, '#101010'); }  // glowing eyes
+    S9.line(c, [[32, 46], [50, 52]], 3.4, '#101010'); S9.line(c, [[78, 46], [60, 52]], 3.4, '#101010');                                // angry brows
+    S9.poly(c, [[51, 60], [59, 60], [62, 72], [55, 76], [48, 72]], skD);                                                               // nose
+    S9.line(c, [[40, 82], [55, 78], [70, 82]], 2, '#2a1212'); S9.poly(c, [[44, 82], [48, 82], [46, 90]], '#f0ecd0'); S9.poly(c, [[62, 82], [66, 82], [64, 90]], '#f0ecd0'); // scowl and tusks
+    if (id === 'foucault') { S9.ell(c, 55, 33, 21, 8, '#9fc47c'); S9.ell(c, 48, 30, 8, 2.6, '#cfe8b4'); for (const x of [42, 68]) { c.strokeStyle = '#d6b24a'; c.lineWidth = 3.2; c.beginPath(); c.arc(x, 56, 11, 0, 7); c.stroke(); S9.ell(c, x, 56, 8, 8, '#dbeaf544'); S9.ell(c, x, 56, 7.5, 5.8, '#101010'); S9.ell(c, x + (x < 55 ? 1 : -1), 56.5, 4.4, 4, ey); } S9.line(c, [[53, 54], [57, 54]], 2.4, '#d6b24a'); S9.rect(c, 40, 92, 30, 14, '#0e0e14'); S9.ell(c, 55, 24, 3, 1.4, '#9cc880'); }  // bald with huge round glasses, turtleneck
+    if (id === 'kant') { S9.ell(c, 55, 24, 33, 22, '#e6e6f0'); S9.ell(c, 62, 14, 16, 11, '#f6f6fb'); for (const sx of [-1, 1]) for (let i = 0; i < 3; i++) { S9.ell(c, 55 + sx * 36, 50 + i * 11, 7, 5.4, i % 2 ? '#d2d2e0' : '#e6e6f0'); } S9.ell(c, 55, 14, 8, 3, '#c8c8d8'); S9.poly(c, [[38, 90], [72, 90], [78, 108], [55, 118], [32, 108]], '#f2f2f8'); for (let i = 0; i < 4; i++) S9.line(c, [[40 + i * 8, 94], [42 + i * 8, 112]], 1.2, '#c0c0d4'); } // powdered wig with curls, frilly cravat
+    if (id === 'rawls') { S9.ell(c, 55, 30, 20, 7, '#bcbecb'); S9.ell(c, 34, 48, 4, 8, '#bcbecb'); S9.ell(c, 76, 48, 4, 8, '#bcbecb'); for (const x of [42, 68]) { c.strokeStyle = '#cfd6dc'; c.lineWidth = 2; c.beginPath(); c.arc(x, 56, 9.4, 0, 7); c.stroke(); } S9.poly(c, [[36, 98], [55, 104], [74, 98], [74, 112], [55, 108], [36, 112]], '#b02c34'); S9.ell(c, 55, 105, 5, 5.4, '#7a1c24'); S9.ell(c, 55, 56, 20, 12, '#ffffff22'); } // thin hair, thin glasses, big red bow tie
+    if (id === 'schopenhauer') { for (const [x, y, r] of [[20, 52, 13], [24, 32, 14], [38, 16, 14], [56, 10, 13], [74, 16, 14], [88, 32, 14], [92, 52, 13], [24, 70, 9], [86, 70, 9]]) { S9.ell(c, x, y, r, r, '#ececf2'); S9.ell(c, x - 2, y - 2, r * .5, r * .5, '#ffffff'); } S9.line(c, [[30, 50], [52, 54]], 5, '#f4f4fa'); S9.line(c, [[80, 50], [58, 54]], 5, '#f4f4fa'); S9.poly(c, [[30, 28], [34, 12], [42, 22], [50, 6], [56, 20], [62, 6], [68, 22], [76, 12], [80, 28]], '#e0b030'); S9.rect(c, 30, 26, 50, 8, '#e8c040'); S9.ell(c, 55, 30, 3.2, 3.2, '#c83a48'); S9.ell(c, 55, 100, 36, 10, '#34303c'); for (let i = 0; i < 9; i++) S9.ell(c, 24 + i * 8, 102, 5, 5, '#4a4452'); } // wild white hair, crown, fur collar
+  }, '#14101a', sc);
+}
+const bustCache9 = {}; const bustImg9 = (id, face) => { const k = id + (face || ''); return bustCache9[k] || (bustCache9[k] = id === 'rania' ? bustRania9(face || 'serious') : bustKnight9(id)); };
+const miniCache9 = {}; const miniImg9 = id => miniCache9[id] || (miniCache9[id] = bustKnight9(id, .32));
+
+// ----- Lasse as a cat (brown fur like his hair, green eyes, the green bracelet) and a goblin soldier -----
+function catLasse9(mood, fr) {
+  return vec9(44, 46, c => {
+    const fur = '#8a5a34', furL = '#b07a4a', furD = '#5a361c', belly = '#d8b88a', up = mood === 'up';
+    const sw = Math.sin(fr * 1.4) * 4; S9.line(c, [[31, 41], [38, 39 + sw * .2], [40, 31 + sw], [36, 26 + sw * 1.4]], 5, fur); for (const [x, y] of [[38.6, 37], [39.8, 33], [39.4, 29.6], [37.6, 27]]) S9.line(c, [[x - 2, y], [x + 2, y - 1]], 1.2, furD);   // ringed tail
+    S9.blob(c, [[13, 44], [12, 35], [16, 29], [22, 27], [28, 29], [32, 35], [31, 44]], fur); S9.ell(c, 22, 38, 5, 6, belly);
+    for (const y of [32, 35.4, 38.8]) { S9.line(c, [[13, y], [16.4, y + .6]], 1.2, furD); S9.line(c, [[31, y], [27.6, y + .6]], 1.2, furD); }   // tabby stripes on the sides
+    S9.ell(c, 16, 44, 4.2, 2.8, belly); S9.ell(c, 28, 44, 4.2, 2.8, belly); S9.rect(c, 13, 41.6, 5, 1.6, '#3fbf70'); S9.rect(c, 13.4, 41.6, 1.4, 1.6, '#9af0b8');   // paws and the green gem bracelet
+    S9.poly(c, [[6.4, 16], [6, 2.6], [17, 9.6]], fur); S9.poly(c, [[27, 9.6], [38, 2.6], [37.6, 16]], fur); S9.poly(c, [[8.6, 13.6], [8.4, 6.4], [14.4, 10.6]], '#f0a6b4'); S9.poly(c, [[29.6, 10.6], [35.6, 6.4], [35.4, 13.6]], '#f0a6b4');
+    S9.ell(c, 22, 18, 16, 12.4, fur); S9.shade(c, c => { c.fillStyle = furL; c.beginPath(); c.ellipse(22, 9.6, 10, 3, 0, 0, 7); c.fill(); c.fillStyle = belly; c.beginPath(); c.ellipse(22, 25.6, 8, 4.6, 0, 0, 7); c.fill(); c.fillStyle = furD; for (const x of [-5, 0, 5]) { c.fillRect(22 + x - .6, 6, 1.3, 6 - Math.abs(x) * .3); } for (const sx of [-1, 1]) for (const y of [17, 20.4]) c.fillRect(sx < 0 ? 6.4 : 33, y, 4.6, 1.3); });   // forehead stripes and cheek stripes
+    S9.poly(c, [[17, 5.6], [21, 9.4], [14.4, 9.4]], furL); S9.poly(c, [[23, 4.6], [26.4, 9.4], [19.6, 9]], furL);                         // a messy tuft of hair
+    for (const x of [15, 29]) { S9.ell(c, x, 18, 5.2, up ? 4.2 : 5.4, '#ffffff'); S9.ell(c, x, 18.2, 4.2, up ? 3.6 : 4.6, '#58b84a'); S9.ell(c, x, 18.6, 2.6, up ? 2.6 : 3.4, '#14240e'); S9.ell(c, x + 1.4, 16.2, 1.5, 1.5, '#ffffff'); S9.rect(c, x - 2, 20.4, 1, 1, '#e8ffd8'); }  // big sparkly eyes
+    S9.ell(c, 22, 22, 1.8, 1.3, '#f08a9a'); if (up) { S9.blob(c, [[19, 24], [22, 23.6], [25, 24], [22, 28]], '#a8404c'); S9.ell(c, 22, 26.6, 1.6, 1, '#f08a9a'); } else { S9.line(c, [[22, 23], [22, 24.4]], .8, furD); S9.line(c, [[22, 24.4], [19.8, 25.6]], .8, furD); S9.line(c, [[22, 24.4], [24.2, 25.6]], .8, furD); }
+    S9.ell(c, 10, 22.6, 3, 1.6, '#e8928c'); S9.ell(c, 34, 22.6, 3, 1.6, '#e8928c');                                                       // blush
+    for (const dy of [0, 1.8]) { S9.line(c, [[14, 23 + dy], [4, 21.6 + dy * 1.5]], .8, '#f4eadc'); S9.line(c, [[30, 23 + dy], [40, 21.6 + dy * 1.5]], .8, '#f4eadc'); }
+  }, '#1a0e08', .84);
+}
+CATS.lasseCat = { base: '#7a5230', dark: '#4a2e18', light: '#c4a074', eye: '#5aa040', stripes: true };   // Lasse as one of the Day 1 cats, in his own brown
+const catImg9 = (mood) => catSit('lasseCat', false, mood === 'up' ? 1 : 0);
+function guardGob9(frame) {
+  return pix9(28, 48, (r, x) => {
+    const sk = '#6f9a58', skD = '#557a42', jk = '#2e3a30', w = frame % 2;
+    r(23, 3, 1, 44 - w, '#7a5a3a'); r(22, 0, 3, 1, '#e0e4ee'); r(22, 1, 3, 2, '#cfd3dc'); r(23, 3, 1, 1, '#9aa0ae');                         // spear
+    // very skinny jeans and white sneakers
+    r(10, 37, 3, 9, '#6d9bd2'); r(15, 37, 3, 9 - w, '#6d9bd2'); r(10, 37, 1, 9, '#9bc2ec'); r(15, 37, 1, 9 - w, '#9bc2ec'); r(12, 40, 1, 5, '#4d79b0'); r(17, 40, 1, 5 - w, '#4d79b0');
+    r(8, 45, 6, 3, '#f0f0f0'); r(8, 47, 6, 1, '#b8b8c0'); r(14, 45 - w, 6, 3, '#f0f0f0'); r(14, 47 - w, 6, 1, '#b8b8c0'); r(8, 45, 2, 1, '#cfd3dc');
+    // button-down shirt under a big, boxy bomber jacket (green-black speckled)
+    r(3, 19, 22, 17, jk); r(2, 20, 24, 8, jk); r(1, 24, 3, 11, jk); r(24, 24, 3, 11, jk);
+    r(3, 35, 22, 3, '#1a221c'); r(1, 33, 3, 3, '#1a221c'); r(24, 33, 3, 3, '#1a221c'); r(9, 17, 10, 2, '#1a221c'); r(10, 19, 1, 17, '#1a221c'); r(17, 19, 1, 17, '#1a221c');
+    r(3, 20, 6, 1, '#445646'); r(19, 20, 6, 1, '#445646'); r(1, 25, 1, 8, '#445646');
+    for (let py = 20; py < 35; py++) for (let px = 1; px < 27; px++) { const inBody = px >= 3 && px <= 24, inSleeve = (px < 3 || px > 24) && py >= 24 && py < 34, shoulder = py < 28 && px >= 2 && px <= 25; if (!(inBody || inSleeve || shoulder) || (px >= 10 && px <= 17) || (py < 23 && (px < 5 || px > 22))) continue; r(px, py, 1, 1, (px + py) % 2 ? '#37e04a' : '#0a0c0a'); }   // tiny bright green / black checkers
+    // ribbed knit collar, cuffs and hem (the bomber look), then the olive button-down showing between the zipper
+    r(9, 17, 10, 2, '#12161a'); for (let rx = 9; rx < 19; rx += 2) r(rx, 17, 1, 2, '#2c342c');
+    for (let rx = 3; rx < 25; rx++) { r(rx, 35, 1, 3, rx % 2 ? '#10140f' : '#2a322a'); }
+    for (const cx of [1, 24]) for (let ry = 33; ry < 36; ry++) for (let rxx = 0; rxx < 3; rxx++) r(cx + rxx, ry, 1, 1, (rxx + ry) % 2 ? '#10140f' : '#2a322a');
+    r(10, 19, 8, 17, '#12161a'); r(11, 18, 6, 19, '#7a8040'); r(11, 18, 1, 19, '#5e6430'); r(16, 20, 1, 15, '#69702f'); for (const y of [22, 26, 30, 34]) r(13, y, 1, 1, '#2e3218'); r(10, 17, 8, 2, '#12161a'); r(11, 18, 2, 1, '#b0b66a'); r(15, 18, 2, 1, '#b0b66a'); r(13, 18, 2, 1, '#8a9048');
+    for (let zy = 20; zy < 36; zy += 2) { r(10, zy, 1, 1, '#aeb4ae'); r(17, zy, 1, 1, '#aeb4ae'); }   // zipper teeth
+    r(10, 19, 1, 17, '#0a0c0a'); r(17, 19, 1, 17, '#0a0c0a'); r(4, 22, 1, 5, '#0a0c0a'); r(23, 22, 1, 5, '#0a0c0a'); r(1, 27, 2, 1, '#0a0c0a'); r(25, 27, 2, 1, '#0a0c0a'); r(24, 26, 2, 3, '#d8c040');   // shoulder seams, sleeve pocket tab
+    r(21, 31, 4, 4, sk); r(21, 31, 4, 1, '#8ab870');                                                                                              // a hand on the spear
+    // head: goblin ears, yellow eyes, short black hair and a stubble beard
+    r(4, 8, 4, 2, sk); r(2, 6, 3, 2, sk); r(3, 7, 3, 3, sk); r(20, 8, 4, 2, sk); r(23, 6, 3, 2, sk); r(22, 7, 3, 3, sk);
+    r(8, 5, 12, 11, sk); r(7, 7, 14, 7, sk); r(9, 16, 10, 1, skD); r(8, 14, 1, 2, skD); r(19, 14, 1, 2, skD);
+    r(8, 3, 12, 3, sk); r(9, 3, 9, 1, '#90be78'); r(11, 4, 4, 1, '#a8d090'); r(7, 5, 2, 5, '#1a1a1e'); r(19, 5, 2, 5, '#1a1a1e'); r(8, 5, 1, 2, '#3a3a44'); r(12, 3, 5, 1, '#2a3a20'); r(15, 4, 3, 1, '#2a3a20');   // bald on top, some hair left at the sides
+    r(9, 8, 4, 3, '#101010'); r(15, 8, 4, 3, '#101010'); r(10, 9, 2, 2, '#ffe04a'); r(16, 9, 2, 2, '#ffe04a'); r(9, 7, 4, 1, '#1a2a12'); r(15, 7, 4, 1, '#1a2a12');
+    for (let yy = 12; yy < 17; yy++) for (let xx = 8; xx < 20; xx++) if ((xx + yy * 2) % 3 === 0 && !(yy < 13 && xx > 11 && xx < 16)) r(xx, yy, 1, 1, '#2a3a20');   // stubble
+    r(12, 14, 4, 1, '#1a1010'); r(11, 13, 1, 1, '#f0ecd0'); r(16, 13, 1, 1, '#f0ecd0');
+  });
+}
+const guardCache9 = {}; const guardImg9 = f => guardCache9[f % 2] || (guardCache9[f % 2] = guardGob9(f));
+if (PREVIEW) window.__sheet9 = () => { const cv = makeCanvas(960, 520), x = cv.getContext('2d'); x.imageSmoothingEnabled = false; x.fillStyle = '#c9a56e'; x.fillRect(0, 0, 960, 520); let px = 0; for (const id of ['rania', 'foucault', 'kant', 'rawls', 'schopenhauer']) { { const hs = HSC9(id), rs = RSCID(id), hi = horseImg9(id, .25), ri = riderImg9(id, 0); x.drawImage(hi, px, 20, hi.width * 2, hi.height * 2); x.drawImage(ri, px + (id === 'rania' ? 17 * 2 : (37 * hs - 24 * rs) * 2), 20 + (id === 'rania' ? -18 * 2 : (28 * hs - 64 * rs) * 2), ri.width * 2, ri.height * 2); } px += 190; } x.drawImage(poodleImg9(0), 0, 160, 80, 60); x.drawImage(catImg9('n'), 300, 150, 120, 120); x.drawImage(catImg9('up'), 430, 150, 120, 120); x.drawImage(guardImg9(0), 500, 150, 52, 92); x.drawImage(miniImg9('kant'), 570, 150); x.drawImage(riderImg9('rania', 0, 'serious'), 700, 150, 120, 168); x.drawImage(horseImg9('rania'), 90, 160, 92 * 2, 74 * 2); let bx = 0; for (const id of ['rania', 'foucault', 'kant', 'rawls', 'schopenhauer']) { x.drawImage(bustImg9(id), bx, 330, id === 'rania' ? 120 : 165, id === 'rania' ? 132 : 195); bx += 190; } return cv.toDataURL(); };
+if (PREVIEW) window.__head9 = () => { const cv = makeCanvas(960, 360), x = cv.getContext('2d'); x.imageSmoothingEnabled = false; x.fillStyle = '#c9a56e'; x.fillRect(0, 0, 960, 360); x.drawImage(headOnly('rania', 'serious', 'raniaPink'), 0, 0, 32 * 10, 26 * 10); const h = raniaHelmHead9('serious'); x.drawImage(h, 330, 0, h.width * 10, h.height * 10); const rd = riderRania9(0, 'serious'); x.drawImage(rd, 700, 0, rd.width * 4, rd.height * 4); return cv.toDataURL(); };
+
+// ================= DAY 9: THE TOURNAMENT =================
+// Lasse is locked in a tower. Rania (light pink armour, cat helmet, light grey horse) has to win a joust against
+// three goblin philosophers and their king. Aim, then charge: a lance sways up and down, she locks it with SPACE or a click.
+Object.assign(FONT7, { ',': '000000000010100', '(': '001010010010001', ')': '100010010010100', ';': '000010000010100' });
+const TOUR9 = [      // the guards speak exactly twice in the whole day: once in the first fight, once in the third
+  [1, ['UNLIKE ALCATRAZ, THIS', 'PRISON HAS AN ESCAPE', 'RATE OF 0. NOBODY HAS', 'EVER BROKEN OUT.']],
+  [0, ['ALL PRISONERS ARE KEPT', 'IN ISOLATION CELLS.']]
+];
+const T9 = {
+  title: 'LANCES FOR LASSE',
+  teaser: 'The Goblosophers joined their dark powers and built a wand. One flick, and Lasse is a cat. Now he sits in a cage above the tournament field, and the only way to get him out is to beat all four of them in a joust. Armor on, helmet on, lance up!',
+  howto: 'SPACE or a click locks your aim. Hit the glowing zone on the enemy. First to two clean hits wins (the king needs three).',
+  cards: ['THE GOBLIN SERGEANT', 'THE GOBLIN LIEUTENANT', 'THE GOBLIN GENERAL', 'THE GOBLIN LEVIATHAN'],
+  lostHead: 'Rania got knocked off her horse!',
+  lostSub: 'Dust yourself off. Get back on!',
+  fightWon: ['Down he goes!', 'Another one in the mud!', 'Third Goblosopher down!'],
+  win: 'None of these Goblosophers have anything on Bonnetia. She made quick work of all of them, grabbed the wand and set Lasse free...',
+  winSub: 'Lasse is free!',
+  winNext: 'Next',
+  backRiver: 'Back to the river',
+  again: 'Play again'
+};
+
+// the four goblin knights: look, armour and the way their weak spot moves
+const KN9 = [
+  { id: 'foucault', name: 'Sergeant Foucault', title: 'The Watcher', need: 2, e: .35, w: 2.2, skin: '#6f9a58', skinD: '#557a42', armor: '#3c4868', hi: '#7a8cb8', trim: '#b8cae8', horse: '#3a3a48', horseHi: '#5a5a6c', eye: '#ffe04a', hint: 'Sees everything: the weak spot slowly drifts up and down.' },
+  { id: 'kant', name: 'Imperator Kant', title: 'The Imperative', need: 2, e: .42, w: 2.6, skin: '#8aa862', skinD: '#6b8648', armor: '#4a3a6a', hi: '#8e74c8', trim: '#e8c050', horse: '#38343f', horseHi: '#5a5668', eye: '#ffe04a', hint: 'Follows a strict rule: the weak spot jumps between two places, always on the same beat.' },
+  { id: 'rawls', name: 'General Rawls', title: 'The Veiled', need: 2, e: .48, w: 2.8, skin: '#7fa07a', skinD: '#5f805c', armor: '#2c5a48', hi: '#5aa684', trim: '#d4e0a8', horse: '#343a3c', horseHi: '#565e62', eye: '#ffd24a', hint: 'Hides behind a veil: the weak spot flickers in and out of sight.' },
+  { id: 'schopenhauer', name: 'Professor Schopenhauer', title: 'The Gloom King', need: 3, e: .52, w: 3.3, skin: '#5f8a48', skinD: '#46702f', armor: '#34303c', hi: '#74587a', trim: '#c83a48', horse: '#2c2a34', horseHi: '#4c485a', eye: '#ff5a3c', big: 1.25, hint: 'The Will itself: the weak spot jumps around wildly.' }
+];
+
+
+// --- drawing: the horses, riders and portraits come from art9.js ---
+// one mounted fighter, drawn facing right and mirrored for D = -1. (x, fy) = middle of the horse, where its hooves touch the ground
+function seat9(id, fy, bob) { if (id === 'rania') return { hx: -HGX, hy: -HGY, rx: 15 - HGX, ry: 28 - 47 - HGY + (bob || 0), lx: 43, ly: 41 }; const hs = HSC9(id), rs = RSCID(id); return { hx: -Math.round(HGX * hs), hy: -Math.round(HGY * hs), rx: Math.round(37 * hs - 24 * rs) - Math.round(HGX * hs), ry: Math.round(28 * hs - 64 * rs) - Math.round(HGY * hs) + (bob || 0), lx: Math.round(41 * rs) , ly: Math.round(47 * rs) }; }
+function lance9(hx, hy, len, slope, c1, c2, tip) {
+  for (let i = -9; i < len; i++) { const y = hy + Math.round(slope * i); R(hx + i, y, 1, 2, ((i + 9) / 5 | 0) % 2 ? c1 : c2); }
+  const ty = hy + Math.round(slope * len); for (let k = 0; k < 6; k++) R(hx + len + k, ty - (k < 4 ? 1 : 0) + Math.round(slope * k), 1, k < 4 ? 3 : 1, tip);
+}
+function unit9(id, x, fy, D, gal, o = {}) {
+  const fr = gal === undefined ? undefined : (((gal % 1) + 1) % 1), bob = fr === undefined ? 0 : Math.round(Math.sin(fr * Math.PI * 4) * 1.2), P = seat9(id, fy, bob), hi = horseImg9(id, fr);
+  g.save(); g.translate(Math.round(x), 0); g.scale(D, 1);
+  if (id === 'schopenhauer' && !o.noDog) { const df = fr === undefined ? 0 : Math.floor(fr * 8) % 2; g.drawImage(poodleImg9(df), 64 + Math.round(Math.sin((o.t || 0) * 3) * 2), fy - 27 - (fr === undefined ? 0 : df)); } // his poodle trots along in front of his horse
+  g.drawImage(hi, P.hx, fy + P.hy);
+  if (!o.noRider) {
+    const ri = riderImg9(id, fr === undefined ? 0 : Math.floor(fr * 3), id === 'rania' ? (o.face || 'serious') : undefined);
+    g.drawImage(ri, P.rx, fy + P.ry);
+    const lx = P.rx + P.lx, ly = fy + P.ry + P.ly, rania = id === 'rania';
+    lance9(lx, ly, o.len || 66, o.slope === undefined ? (rania ? -.45 : .12) : o.slope, rania ? '#ffffff' : '#3a2f42', rania ? '#ff8fb8' : '#c83a48', rania ? '#fff0f6' : '#d8dce6');
+    if (!rania) { R(lx - 2, ly - 2, 5, 5, '#14131a'); R(lx - 1, ly - 2, 2, 1, '#3a3846'); }
+    else { const sl = o.slope === undefined ? -.45 : o.slope; for (const [hx, hy] of [[lx - 1, ly + 1 + Math.round(sl * -1)], [lx - 11, ly + Math.round(sl * -11) - 1]]) { R(hx - 2, hy - 3, 5, 6, '#2a1a1f'); R(hx - 1, hy - 2, 3, 4, '#8a7a96'); R(hx - 1, hy - 2, 3, 1, '#b8a8c4'); R(hx - 1, hy + 1, 3, 1, '#5a4a66'); } }   // her gauntlets grip the lance
+  }
+  g.restore();
+  return P;
+}
+function tumble9(id, x, y, D, ang) { // a knocked-out rider in the air
+  const ri = riderImg9(id, 1, id === 'rania' ? 'shock' : undefined); g.save(); g.translate(Math.round(x), Math.round(y)); g.rotate(ang); g.scale(D, 1); g.drawImage(ri, -ri.width / 2 | 0, -ri.height / 2 | 0); g.restore();
+}
+
+
+// --- the dark tournament field: mud, a plain wooden fence and one wooden lounge where the goblins keep Lasse (as a cat) in a cage ---
+let rain9 = null;
+const ell9 = (x, y, w, h, fn) => { for (let dy = 0; dy < h; dy++) { const u = (dy + .5) / h * 2 - 1, ww = Math.round(w * Math.sqrt(Math.max(0, 1 - u * u))); fn(x + Math.round((w - ww) / 2), y + dy, ww, dy, h); } };
+function mud9(tt) {
+  R(0, 106, W, 74, '#5a4533'); for (let y = 108; y < H; y += 5) R(0, y, W, 1, y % 10 < 5 ? '#4e3b2b' : '#64503a');
+  for (let i = 0; i < 80; i++) { const x = (i * 71) % W, y = 112 + (i * 37) % 66; R(x, y, 4 + i % 5, 1, '#3e2e22'); R(x + 1, y + 1, 2 + i % 3, 1, '#6e583f'); }
+  for (let i = 0; i < 14; i++) { const x = (i * 83 + 20) % W, y = 112 + (i * 47) % 64; R(x, y, 6, 1, '#6a7a3a'); R(x + 1, y - 1, 1, 1, '#7c8c46'); R(x + 3, y - 2, 1, 2, '#6a7a3a'); R(x + 5, y - 1, 1, 1, '#7c8c46'); }  // grass tufts
+  for (const [x, y] of [[60, 112], [240, 118], [150, 175], [290, 150], [12, 168]]) { R(x, y, 7, 4, '#6a6672'); R(x + 1, y - 1, 5, 1, '#8a8694'); R(x, y + 3, 7, 1, '#4a4650'); R(x + 2, y + 1, 2, 1, '#7a7684'); }  // rocks
+  for (const [x, y, w, h] of [[20, 150, 46, 9], [118, 160, 56, 10], [224, 146, 50, 9], [270, 168, 40, 8], [70, 116, 30, 5], [186, 120, 36, 5]]) {
+    ell9(x - 1, y - 1, w + 2, h + 2, (xx, yy, ww) => R(xx, yy, ww, 1, '#3a2a1e'));
+    ell9(x, y, w, h, (xx, yy, ww, dy) => R(xx, yy, ww, 1, dy < 2 ? '#a6b0c4' : dy < h - 2 ? '#7f8aa2' : '#626c84'));
+    const rp = (tt * 1.6 + x) % 2.4; ell9(x + w / 2 - rp * 5, y + h / 2 - rp * 1.4, Math.round(rp * 10), Math.max(1, Math.round(rp * 3)), (xx, yy, ww, dy, hh) => { if (dy === 0 || dy === hh - 1) R(xx, yy, ww, 1, 'rgba(230,238,255,.35)'); else R(xx, yy, 1, 1, 'rgba(230,238,255,.35)'), R(xx + ww - 1, yy, 1, 1, 'rgba(230,238,255,.35)'); });   // puddles with rain ripples
+  }
+  for (let i = 0; i < 20; i++) { const x = (i * 59 + 13) % W, y = 128 + (i * 43) % 48; R(x, y, 3, 2, '#3e2e22'); R(x + 5, y + 1, 3, 2, '#3e2e22'); R(x + 1, y, 1, 1, '#6e583f'); }  // hoof prints
+  for (let i = 0; i < 4; i++) { const x = 30 + i * 80; R(x, 138 + i % 2 * 12, 22, 1, '#3e2e22'); R(x, 140 + i % 2 * 12, 22, 1, '#3e2e22'); }                                                               // cart tracks
+  R(0, 106, W, 2, '#3e2e22');
+}
+function flag9(x, col, emblem, tt) { // a tall tournament banner on a pole standing in the mud
+  R(x, 62, 2, 58, '#4a3626'); R(x - 1, 60, 4, 3, '#e8c060'); for (let k = 0; k < 16; k++) { const w = Math.round(Math.sin(tt * 4 + k * .5) * 1.4); R(x + 2 + k, 64 + w, 1, 20 - (k >> 2), k % 8 < 1 ? col[1] : col[0]); }
+  if (emblem === 'cat') { R(x + 5, 70, 8, 6, '#a8a8b0'); R(x + 5, 68, 2, 3, '#a8a8b0'); R(x + 11, 68, 2, 3, '#a8a8b0'); R(x + 5, 75, 8, 1, '#8a8a94'); R(x + 6, 72, 2, 2, '#4c8a3a'); R(x + 10, 72, 2, 2, '#4c8a3a'); R(x + 8, 74, 2, 1, '#e0787f'); R(x + 6, 69, 1, 1, '#e79a9a'); R(x + 12, 69, 1, 1, '#e79a9a'); }
+  else { R(x + 5, 69, 8, 7, '#e8e4c8'); R(x + 6, 71, 2, 2, '#2a1020'); R(x + 10, 71, 2, 2, '#2a1020'); R(x + 8, 74, 2, 2, '#2a1020'); R(x + 6, 76, 6, 1, '#2a1020'); }
+}
+function props9(tt) { // the field behind the fence: hay, barrels, a weapon rack, flags
+  for (const x of [8, 22]) { R(x, 108, 14, 9, '#b8963e'); R(x, 108, 14, 2, '#d8b858'); for (let k = 0; k < 4; k++) R(x + 1 + k * 3, 110 + (k % 2), 1, 6, '#8a6a2a'); R(x, 115, 14, 2, '#6a4a1e'); R(x + 2, 106, 3, 2, '#d8b858'); }
+  R(14, 100, 14, 9, '#b8963e'); R(14, 100, 14, 2, '#d8b858'); for (let k = 0; k < 4; k++) R(15 + k * 3, 102 + (k % 2), 1, 5, '#8a6a2a');
+  for (const x of [300, 310]) { R(x, 106, 9, 12, '#5a3e26'); R(x, 106, 9, 2, '#7a5a38'); R(x, 110, 9, 1, '#2e2016'); R(x, 115, 9, 1, '#2e2016'); R(x + 1, 108, 1, 10, '#6e4e30'); R(x + 7, 108, 1, 10, '#3e2a1a'); }
+  R(262, 110, 28, 3, '#4a3626'); R(262, 102, 2, 14, '#4a3626'); R(288, 102, 2, 14, '#4a3626'); for (let k = 0; k < 5; k++) { R(266 + k * 5, 90 + (k % 2) * 2, 1, 24, '#7a5a3a'); R(265 + k * 5, 87 + (k % 2) * 2, 3, 4, '#c8ccd8'); }   // lances on a rack
+  R(236, 108, 12, 5, '#cfcab4'); R(238, 106, 3, 3, '#cfcab4'); R(246, 111, 6, 2, '#cfcab4');                                                                                                           // bones
+  flag9(6, ['#6a3aa0', '#8e60c8'], 'cat', tt); flag9(306, ['#7a1c2c', '#c83a48'], 'skull', tt);
+}
+function drawLounge9(tt, o) { // the raised wooden lounge at the back
+  const L = 44, Rr = 296;
+  R(L - 4, 104, Rr - L + 8, 4, '#2a1e18');
+  R(L, 30, Rr - L, 74, '#3a2c2e'); for (let x = L; x < Rr; x += 9) R(x, 30, 1, 74, '#2a2024'); for (let y = 36; y < 100; y += 12) R(L, y, Rr - L, 1, '#2a2024'); for (let i = 0; i < 26; i++) { const x = L + (i * 37) % (Rr - L), y = 34 + (i * 23) % 56; R(x, y, 2, 1, '#4a3a3c'); R(x + 1, y + 1, 1, 1, '#241a1e'); }
+  for (const bx of [126, 170, 214, 258]) { R(bx, 36, 14, 22, '#6a1c2c'); R(bx, 36, 14, 2, '#c8a040'); for (let k = 0; k < 3; k++) R(bx + 2 + k * 4, 58, 3, 3 + k % 2 * 2, '#6a1c2c'); R(bx + 4, 43, 6, 4, '#e8c040'); R(bx + 6, 44, 2, 2, '#2a1020'); }  // goblin banners on the wall
+  for (const [sx, sy] of [[108, 62], [292, 52]]) { R(sx, sy, 9, 9, '#5a5a68'); R(sx + 1, sy + 1, 7, 7, '#8a8a9a'); R(sx + 4, sy + 1, 1, 7, '#c83a48'); R(sx + 1, sy + 4, 7, 1, '#c83a48'); }                  // trophy shields
+  R(L - 6, 24, Rr - L + 12, 8, '#4a382a'); R(L - 6, 24, Rr - L + 12, 2, '#6e5238'); for (let x = L - 6; x < Rr + 6; x += 10) R(x, 32, 5, 6 + (x / 10 % 3 | 0), '#7a1c2c');
+  R(160, 14, 24, 10, '#4a382a'); R(168, 8, 8, 8, '#e8e4c8'); R(169, 10, 2, 2, '#2a1020'); R(173, 10, 2, 2, '#2a1020'); R(170, 13, 4, 1, '#2a1020'); R(163, 17, 18, 2, '#e8e4c8');        // a skull on the roof
+  R(L - 4, 26, 6, 80, '#4a382a'); R(Rr - 2, 26, 6, 80, '#4a382a'); R(L - 4, 26, 2, 80, '#6e5238'); R(Rr - 2, 26, 2, 80, '#6e5238');
+  for (const lx of [118, 244]) { R(lx, 32, 1, 8, '#2a2024'); R(lx - 3, 40, 7, 8, '#2a2024'); R(lx - 2, 41, 5, 6, '#ffb040'); R(lx - 1, 42, 3, 3, '#fff0a0'); g.fillStyle = 'rgba(255,170,60,.12)'; g.beginPath(); g.ellipse(lx, 44, 16, 18, 0, 0, 7); g.fill(); }  // hanging lanterns
+  for (const tx of [L + 12, Rr - 12]) { R(tx - 1, 54, 3, 12, '#6e5238'); const f = Math.sin(tt * 11 + tx) * 1.2; R(tx - 2, 49, 5, 5, '#ff9a2a'); R(tx - 1, 46 + f, 3, 4, '#ffd24a'); R(tx, 44 + f, 1, 3, '#fff2b0');
+    g.fillStyle = 'rgba(255,150,40,.14)'; g.beginPath(); g.ellipse(tx, 52, 26, 30, 0, 0, 7); g.fill(); g.fillStyle = 'rgba(255,170,60,.14)'; g.beginPath(); g.ellipse(tx, 52, 14, 17, 0, 0, 7); g.fill(); }
+  for (const [cx0, cy0, dx] of [[L, 30, 1], [Rr, 30, -1]]) for (let k = 0; k < 7; k++) { R(cx0 + dx * k - (dx < 0 ? 1 : 0), cy0 + k, 1, 1, 'rgba(230,230,240,.5)'); R(cx0 + dx * (k >> 1), cy0 + 2 * k - (k > 2 ? 2 : 0), 1, 1, 'rgba(230,230,240,.4)'); }   // cobwebs
+  if (!o.free) {
+  // Lasse the cat in a hanging cage
+  const cx = 95, up = o.cheer; R(cx, 30, 1, 20, '#7a7a88'); R(cx - 2, 28, 5, 3, '#7a7a88'); for (let k = 0; k < 4; k++) R(cx + (k % 2), 32 + k * 5, 1, 2, '#9a9aa8');
+  R(cx - 22, 49, 45, 2, '#8a8a98'); for (let k = 0; k < 9; k++) R(cx - 20 + k * 5, 50, 1, 46, '#76768a'); R(cx - 22, 70, 45, 1, '#5a5a68');
+  const ch = up ? Math.round(Math.abs(Math.sin(tt * 9)) * 3) : 0, ci = catImg9(up ? 'up' : 'n'); g.drawImage(ci, cx - 15, 66 - ch, 30, 30); R(cx - 10, 91 - ch, 4, 2, '#3fbf70'); R(cx - 10, 91 - ch, 2, 1, '#9af0b8');
+  R(cx - 22, 95, 45, 3, '#5a5a68'); R(cx - 22, 50, 2, 47, '#8a8a98'); R(cx + 21, 50, 2, 47, '#8a8a98');
+  R(cx + 8, 93, 10, 2, '#c8c4b0'); R(cx + 9, 92, 8, 1, '#d8d4c0');   // a little food dish
+  }
+  if (o.tour) { const [who, lines] = o.tour; const w = Math.max(...lines.map(l => l.length)) * 4 + 8, h = lines.length * 7 + 6, cxg = who ? 133 : 59, bx = Math.max(40, Math.min(300 - w, cxg - Math.round(w / 2))), by = 57 - h - 4;
+    R(bx + 1, by, w - 2, h, '#2a1a1f'); R(bx, by + 1, w, h - 2, '#2a1a1f'); R(bx + 2, by + 1, w - 4, h - 2, '#fdf8e8'); R(bx + 1, by + 2, w - 2, h - 4, '#fdf8e8');
+    R(cxg - 2, by + h - 1, 5, 1, '#fdf8e8'); R(cxg - 2, by + h, 5, 1, '#2a1a1f'); R(cxg - 1, by + h - 1, 3, 3, '#fdf8e8'); R(cxg - 2, by + h + 1, 5, 1, '#2a1a1f'); R(cxg - 1, by + h + 1, 3, 1, '#fdf8e8'); R(cxg, by + h + 2, 1, 1, '#2a1a1f');
+    lines.forEach((l, i) => txt7(g, l, bx + 4, by + 4 + i * 7, '#2a1a1f', 1)); }
+  const k0 = o.fromK; for (let j = k0; j < KN9.length; j++) { const im = miniImg9(KN9[j].id), x = 166 + j * 29 - Math.round(im.width / 2); g.drawImage(im, x, 94 - im.height + Math.round(Math.sin(tt * 3 + j) * (o.boo ? 1 : 0))); }
+  R(L, 88, Rr - L, 5, '#4a382a'); R(L, 88, Rr - L, 1, '#6e5238'); R(L, 93, Rr - L, 11, '#3a2a20'); for (let x = L + 6; x < Rr; x += 18) R(x, 93, 1, 11, '#2a1e18'); for (let x = L + 12; x < Rr; x += 36) { R(x, 96, 8, 6, '#5a4430'); R(x + 1, 97, 6, 1, '#7a5e42'); }   // the railing and front wall with little crates
+  const gj = o.boo ? Math.round(Math.abs(Math.sin(tt * 10)) * 2) : 0;   // the two goblin guards stand on the platform in front of the cage
+  if (!o.free) { g.drawImage(guardImg9(Math.floor(tt * 2)), 46, 57 - gj); g.save(); g.translate(146, 0); g.scale(-1, 1); g.drawImage(guardImg9(Math.floor(tt * 2) + 1), 0, 57 - gj); g.restore(); }
+}
+function crow9(x, y, fl, tt) { R(x, y, 6, 3, '#14121a'); R(x + 5, y - 1, 3, 3, '#14121a'); R(x + 8, y, 2, 1, '#e8c040'); R(x - 3, y + 1, 4, 1, '#14121a'); if (fl) { const w = Math.round(Math.sin(tt * 18) * 3); R(x + 1, y - 2 + w, 5, 1, '#14121a'); R(x + 1, y + 3 - w, 5, 1, '#14121a'); } else R(x, y + 3, 1, 2, '#e8c040'), R(x + 3, y + 3, 1, 2, '#e8c040'); }
+
+function drawArena9(t, o = {}) {
+  const tt = t / 1000, fl = (tt % 9) < .22 ? 1 - (tt % 9) / .22 : ((tt % 9) > .4 && (tt % 9) < .5 ? .5 : 0);
+  for (let y = 0; y < 108; y++) { const u = y / 108; R(0, y, W, 1, `rgb(${Math.round(70 + 62 * u)},${Math.round(72 + 56 * u)},${Math.round(98 + 40 * u)})`); }                                // a heavy grey storm sky
+  for (const [x, y, rx, ry, a] of [[30, 12, 56, 10, .5], [140, 22, 80, 12, .45], [250, 10, 70, 11, .5], [300, 26, 40, 8, .45], [90, 30, 60, 9, .3], [200, 36, 70, 10, .3]]) { g.fillStyle = `rgba(44,46,66,${a})`; g.beginPath(); g.ellipse(x + Math.sin(tt * .15 + x) * 8, y, rx, ry, 0, 0, 7); g.fill(); g.fillStyle = 'rgba(150,150,172,.22)'; g.beginPath(); g.ellipse(x + Math.sin(tt * .15 + x) * 8, y + ry * .6, rx * .8, ry * .4, 0, 0, 7); g.fill(); }
+  for (const [x0, w, h] of [[-10, 60, 26], [20, 50, 18], [292, 50, 24], [270, 40, 16]]) for (let dx = 0; dx < w; dx++) { const hh = Math.round(h * Math.sin(dx / w * Math.PI) ** .8); R(x0 + dx, 100 - hh, 1, hh + 6, '#4a4660'); }   // far hills
+  R(0, 98, W, 8, '#403a4c'); for (const x of [4, 22, 312]) { R(x, 80, 3, 26, '#241e2c'); R(x - 7, 87, 8, 2, '#241e2c'); R(x + 3, 83, 9, 2, '#241e2c'); R(x - 3, 80, 4, 2, '#241e2c'); R(x + 8, 79, 1, 4, '#241e2c'); }
+  if (fl > 0) { const bx = Math.floor(tt / 9) % 2 ? 18 : 310; g.fillStyle = `rgba(235,238,255,${fl * .5})`; g.fillRect(0, 0, W, 106); let x = bx, y = 0; while (y < 98) { const nx = x + (((y * 7 + bx) % 9) - 4), ny = y + 9; for (let k = 0; k < 9; k++) R(Math.round(x + (nx - x) * k / 9), y + k, 2, 1, '#ffffff'); x = nx; y = ny; } }
+  drawLounge9(tt, { cheer: o.cheer, boo: o.boo, fromK: o.fromK === undefined ? 0 : o.fromK, tour: o.tour, free: o.free });
+  g.fillStyle = 'rgba(190,196,214,.14)'; g.fillRect(0, 96, W, 14);
+  mud9(tt); props9(tt);
+  crow9(34, 111, false, tt); crow9(184, 111, false, tt); if (tt % 15 > 2) crow9(274, 111, false, tt); else crow9(274 + (2 - tt % 15) * 80, 100 - (2 - tt % 15) * 40, true, tt);
+  if (tt % 20 < 5) crow9(Math.round(330 - (tt % 20) * 80), 52 + Math.round(Math.sin(tt * 2) * 6), true, tt);
+  if (!rain9) { rain9 = []; for (let i = 0; i < 70; i++) rain9.push([(i * 97) % W, (i * 53) % H, 5 + i % 4]); }
+  for (const [x, y, l] of rain9) { const yy = (y + tt * 170 * (1 + l / 12)) % (H + 10); R(x - Math.round(yy / 14) % 3, yy, 1, l, 'rgba(190,205,235,.34)'); }
+  R(0, 0, W, H, 'rgba(24,20,44,.10)'); const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, 'rgba(0,0,0,.18)'); gr.addColorStop(.4, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,.18)'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+}
+function barrier9() { // a plain old wooden fence between the two lanes
+  for (let x = 6; x < 316; x += 30) { R(x, 116, 5, 26, '#5a4430'); R(x, 116, 5, 2, '#7a6044'); R(x + 4, 118, 1, 24, '#3a2a1e'); R(x + 1, 126, 1, 2, '#3a2a1e'); R(x + 1, 134, 1, 3, '#4a3828'); R(x - 1, 140, 7, 2, '#3a2a1e'); }
+  R(4, 122, 312, 4, '#6a5238'); R(4, 122, 312, 1, '#8a6e50'); R(4, 126, 312, 1, '#3a2a1e'); R(4, 131, 312, 4, '#604a34'); R(4, 131, 312, 1, '#80664a'); R(4, 135, 312, 1, '#3a2a1e');
+  for (let x = 14; x < 316; x += 41) { R(x, 123, 9, 1, '#4a382a'); R(x + 14, 132, 7, 1, '#4a382a'); } for (const x of [66, 126, 246]) { R(x, 123, 3, 3, '#3a2a1e'); R(x + 40, 132, 3, 3, '#3a2a1e'); }
+  for (const x of [38, 98, 158, 218, 278]) { R(x, 126, 1, 8, '#a8884c'); R(x + 1, 127, 1, 1, '#a8884c'); }   // loose strands of rope
+}
+
+// --- the game ---
+const LAN9 = { x: [48, 272], fyR: 168, fyE: 126 };
+const game9 = {
+  enter() {
+    this.run = (this.run || 0) + 1; this.tourT = []; this.fT = 0; this.t = 0; this.fight = 0; this.state = 'idle'; this.pulse = 0; this.shake = 0; this.fade = 0; this.cheer = 0; this.boo = 0; this.msg = null; this.lasseMood = 0;
+    this.kd = e => { if (e.target && /^(INPUT|TEXTAREA|BUTTON)$/.test(e.target.tagName)) return; if (e.code === 'Space' || e.code === 'Enter' || e.code === 'ArrowUp' || e.code === 'KeyW') { e.preventDefault(); if (!e.repeat) this.lock(); } };
+    window.addEventListener('keydown', this.kd);
+    if (!this.noAuto) this.startFight(0);
+  },
+  leave() { this.state = 'gone'; this.run++; window.removeEventListener('keydown', this.kd); },
+  alive(run) { return run === this.run && this.state !== 'gone'; },
+  click() { this.lock(); },
+  startFight(i) {
+    this.fight = i; this.fT = this.t; this.k = KN9[i]; this.hits = { r: 0, e: 0 }; this.pass = 0; this.dir = 1; this.state = 'card'; this.sT = this.t; this.msg = null; this.down = null; this.fallen = null; this.zoneSeed = Math.random() * 10;
+    this.xr = -80; this.xe = W + 80; this.slope = -.5; this.reticle = .5; this.locked = null; this.aimT0 = 0; this.last = null;
+    this.ph = 0; this.gal = undefined; sfx.shout && sfx.shout(); this.fanfare();
+    say('').replaceChildren(el('p', 'small', i === 0 ? T9.howto : this.k.hint));
+  },
+  tourNow() { // the two speech bubbles: guard 2 in the first fight, guard 1 in the third, each shown once
+    for (const [f, i] of [[0, 0], [2, 1]]) if (this.fight === f && this.tourT[i] === undefined && ['aim', 'charge'].includes(this.state) && this.t - this.fT > 2.5) this.tourT[i] = this.t;
+    for (const i of [0, 1]) if (this.tourT[i] !== undefined && this.t - this.tourT[i] < 6) return TOUR9[i];
+    return null;
+  },
+  fanfare() { [392, 392, 523, 659, 784].forEach((f, i) => tone(f, f, i === 4 ? .5 : .14, 'square', .045, i * .13)); },
+  // ---- where the weak spot is (0 = top, 1 = bottom) for this knight at this moment ----
+  zone(t) {
+    const id = this.k.id, a = t - this.aimT0, z = this.zoneSeed;
+    if (id === 'foucault') return .5 + .26 * Math.sin(a * .95 + z);
+    if (id === 'kant') return (Math.floor(a / 1.1) % 2) ? .68 : .32;
+    if (id === 'rawls') return [.34, .5, .66][Math.floor(z * 3 + this.pass) % 3];
+    const h = n => { const x = Math.sin(n * 91.7 + z) * 43758.5; return x - Math.floor(x); }; return .2 + .6 * h(Math.floor(a / .55));
+  },
+  veil(t) { return this.k.id === 'rawls' ? .5 + .5 * Math.sin((t - this.aimT0) * 5.2) : 0; },
+  ret(t) { const a = t - this.aimT0; return .5 + .5 * Math.sin(a * this.k.w + 1.6 + this.pass * .9); },
+  lock() {
+    if (this.state === 'card') { if (this.t - this.sT > .8) this.setPass(); return; }
+    if (this.state !== 'aim') return;
+    const r = this.reticle, c = this.zone(this.t), d = Math.abs(r - c), q = d <= .05 ? 'perfect' : d <= .13 ? 'hit' : d <= .24 ? 'graze' : 'miss';
+    this.locked = { r, c, q }; sfx.click && sfx.click();
+    const k = this.k, power = q === 'perfect' ? 2 : q === 'hit' ? 1 : 0, eHit = power === 0 && Math.random() < Math.min(.78, k.e + .06 * (this.pass - 1));
+    this.out = { q, power, eHit }; this.state = 'charge'; this.sT = this.t; this.clashed = false; this.gal = 0; this.slope = this.sl(r);
+    this.last = null; sfx.whoosh && sfx.whoosh();
+  },
+  sl(r) { return -.62 + .28 * r; },
+  setPass() {
+    this.pass++; this.dir = this.pass % 2 ? 1 : -1; this.state = 'enter'; this.sT = this.t; this.locked = null; this.out = null; this.msg = null; this.slope = -.5;
+  },
+  update(dt) {
+    this.t += dt; this.shake = Math.max(0, this.shake - dt * 3); this.pulse = Math.max(0, this.pulse - dt * 3); this.cheer = Math.max(0, this.cheer - dt); this.boo = Math.max(0, this.boo - dt);
+    if (this.gal !== undefined && (this.state === 'enter' || this.state === 'charge' || this.state === 'down') && Math.random() < dt * 22) { const D0 = this.dir; for (const [x, fy, d] of [[this.xr, LAN9.fyR, D0], [this.xe, LAN9.fyE, -D0]]) spawn('bit', x - d * 30 + rand(-8, 8), fy - 2, { color: ['#6e583f', '#4e3b2b', '#8a7048'][Math.random() * 3 | 0], vx: -d * rand(.2, .9), vy: -rand(.5, 1.3), life: 28 }); }
+    const st = this.state, e = this.t - this.sT, D = this.dir, XR = LAN9.x[D > 0 ? 0 : 1], XE = LAN9.x[D > 0 ? 1 : 0];
+    if (st === 'card') { if (e > 3.4) this.setPass(); }
+    else if (st === 'enter') { const a0 = D > 0 ? -80 : W + 80, b0 = D > 0 ? W + 80 : -80, u = Math.min(1, e / 1), ease = 1 - Math.pow(1 - u, 2); this.xr = a0 + (XR - a0) * ease; this.xe = b0 + (XE - b0) * ease; this.gal = u < 1 ? e * 2.6 : undefined; if (u >= 1) { this.state = 'aim'; this.sT = this.t; this.aimT0 = this.t; } }
+    else if (st === 'aim') { this.reticle = this.ret(this.t); this.slope = this.sl(this.reticle); this.xr = XR; this.xe = XE; }
+    else if (st === 'charge') {
+      const T = 2.4, u = Math.min(1, e / T), acc = u < .15 ? u * u / .3 : u - .075, V = 380;
+      const xs = D > 0 ? XR + V * acc / .925 : XR - V * acc / .925, xes = D > 0 ? XE - V * acc / .925 : XE + V * acc / .925; this.xr = xs; this.xe = xes; this.gal = e * 2.8;
+      if (Math.floor(e * 6.8) !== this.last) { this.last = Math.floor(e * 6.8); tone(90, 60, .07, 'triangle', .05); }
+      this.shake = Math.max(this.shake, .15 * Math.min(1, e / .6));
+      const cross = Math.abs(this.xr - this.xe) <= 92;
+      if (!this.clashed && cross) this.clash();
+      if (u >= 1) this.afterPass();
+    }
+    else if (st === 'down') { // someone flies out of the saddle, the horses run on
+      this.gal = e * 2.8; this.xr += (this.dir > 0 ? 1 : -1) * 190 * dt; this.xe -= (this.dir > 0 ? 1 : -1) * 190 * dt;
+      if (e > 2.4) this.afterDown();
+    }
+    else if (st === 'won') { this.gal = undefined; if (e > 2.4) { if (this.fight >= KN9.length - 1) this.finishAll(); else this.startFight(this.fight + 1); } }
+  },
+  clash() {
+    this.clashed = true; const o = this.out, D = this.dir; this.shake = 1; sfx.pomf && sfx.pomf(); noise && noise(.22, 1500, .12);
+    const cx = (this.xr + this.xe) / 2, hy = LAN9.fyE - 52; for (let i = 0; i < 14; i++) spawn('bit', cx, hy + rand(-8, 8), { color: ['#8a6a46', '#e8c040', '#5a4430', '#ff8fb8'][i % 4], vx: rand(-.9, .9) + D * .3, vy: rand(-1.1, -.2), life: 70 });
+    let q = o.q; const eHit = o.eHit, my = 70;
+    if (q === 'perfect') this.msg = { t: 'PERFECT!', c: '#ffe27a', at: this.t, x: cx, y: my }; else if (q === 'hit') this.msg = { t: 'HIT!', c: '#8be07a', at: this.t, x: cx, y: my }; else if (q === 'graze') this.msg = { t: 'GRAZE', c: '#ffb050', at: this.t, x: cx, y: my }; else this.msg = { t: 'MISS', c: '#ff7a7a', at: this.t, x: cx, y: my };
+    this.hits.r += o.power; if (eHit) this.hits.e += 1;
+    this.eHurt = o.power > 0 ? this.t : -9; this.rHurt = eHit ? this.t : -9;
+    if (o.power > 0) { this.cheer = 1.2; this.boo = 1.6; sfx.right && sfx.right(this.hits.r); for (let i = 0; i < 6; i++) spawn('bit', cx, hy, { color: '#fffbe0', vx: rand(-1, 1), vy: rand(-1.2, -.3), life: 55 }); }
+    if (eHit) { this.boo = 1.6; this.shake = 1.2; sfx.wrong && sfx.wrong(); }
+    for (let i = 0; i < 10; i++) spawn('bit', cx, hy + rand(-6, 6), { color: i % 2 ? '#ffffff' : '#ff8fb8', vx: rand(-1.3, 1.3), vy: rand(-1.3, -.2), life: 60 });   // lance splinters
+    if (this.hits.r >= this.k.need) { this.fallen = 'e'; this.fallT = this.t; this.state = 'down'; this.sT = this.t; }
+    else if (this.hits.e >= (this.k.need)) { this.fallen = 'r'; this.fallT = this.t; this.state = 'down'; this.sT = this.t; }
+  },
+  afterPass() {
+    if (this.fallen) return;
+    this.setPass();
+  },
+  afterDown() {
+    if (this.fallen === 'e') { this.state = 'won'; this.sT = this.t; this.cheer = 2.4; sfx.win && sfx.win(); this.msg = null;   // no banner text after a win
+      for (let k = 0; k < 40; k++) spawn('bit', rand(0, W), rand(-30, 0), { color: ['#ffe27a', '#ff8fb8', '#7fd0ff', '#b7e07a'][k % 4], vx: rand(-.2, .2), vy: rand(.5, 1.3), life: 160 }); }
+    else { this.state = 'lost'; sfx.fail && sfx.fail(); const box = say(T9.lostHead, button('Get back on the horse', () => this.startFight(this.fight))); box.insertBefore(el('p', 'small', T9.lostSub), box.querySelector('.row')); }
+  },
+  finishAll() {
+    this.state = 'end'; save.done[9] = true; persist(); this.sT = this.t;
+    const box = say(T9.win, button(T9.winNext, () => setScene(outro9)));
+    box.insertBefore(el('p', 'small', T9.winSub), box.querySelector('.row'));
+  },
+  // ---------------- drawing ----------------
+  draw() {
+    const dt = Math.min(.05, Math.max(0, (clock - (this.lastC || clock)) / 1000)); this.lastC = clock; this.update(dt);
+    const t = this.t, tm = t * 1000, st = this.state;
+    if (st === 'card' && this.k) { this.drawCard(t); return; }
+    g.save(); if (this.shake > 0) g.translate(Math.round((Math.random() - .5) * 3 * this.shake), Math.round((Math.random() - .5) * 2 * this.shake));
+    drawArena9(tm, { tour: st === 'lost' || st === 'end' ? null : this.tourNow(), cheer: this.cheer > 0 || st === 'won' || st === 'end', boo: this.boo > 0, fromK: st === 'end' ? KN9.length : (st === 'card' ? this.fight : this.fight + 1) });
+    if (st === 'idle' || !this.k) { g.restore(); return; }
+    this.drawEnemy(t);
+    barrier9();
+    this.drawRania(t);
+    g.restore();
+    this.drawHud(t);
+  },
+  drawEnemy(t) { // the enemy rides in the far lane, behind the barrier
+    const k = this.k, D = this.dir, flip = -D, st = this.state, hurt = this.eHurt && t - this.eHurt < .5 ? Math.round(Math.sin(t * 60) * 1.5) : 0;
+    if (this.fallen === 'e' && (st === 'charge' || st === 'down' || st === 'won')) { // knocked out of the saddle: the horse runs on, he tumbles backwards
+      unit9(k.id, this.xe, LAN9.fyE, flip, this.gal, { noRider: true, t });
+      const e = Math.max(0, t - (this.fallT || t)), u = Math.min(1, e / 1.1), px = this.xe + D * (u * 70) + (st === 'won' ? D * 70 : 0), py = LAN9.fyE - 50 - 36 * Math.sin(u * Math.PI) + u * 40;
+      tumble9(k.id, px, py, flip, -flip * u * 7); return;
+    }
+    unit9(k.id, this.xe + hurt, LAN9.fyE, flip, this.gal, { t, slope: this.state === 'charge' ? .2 + Math.sin(t * 20) * .02 : .08 });
+  },
+  drawRania(t) {
+    const D = this.dir, st = this.state, slope = this.locked || st === 'aim' ? this.slope : -.5;
+    const hurt = this.rHurt && t - this.rHurt < .5 ? Math.round(Math.sin(t * 60) * 1.5) : 0;
+    if (this.fallen === 'r' && (st === 'charge' || st === 'down' || st === 'lost')) {
+      unit9('rania', this.xr, LAN9.fyR, D, this.gal, { noRider: true, t });
+      const e = Math.max(0, t - (this.fallT || t)), u = Math.min(1, e / 1.1);
+      tumble9('rania', this.xr - D * u * 70, LAN9.fyR - 56 - 36 * Math.sin(u * Math.PI) + u * 40, D, D * u * 7); return;
+    }
+    unit9('rania', this.xr + hurt, LAN9.fyR, D, this.gal, { t, slope });
+  },
+  drawCard(t) { // the face-off: close-ups of Rania and the knight, like the cover of a boxing match
+    const k = this.k, e = t - this.sT, u = Math.min(1, e / .55), ease = 1 - Math.pow(1 - u, 3);
+    for (let y = 0; y < H; y++) { const x = Math.round(172 - y * .22); R(0, y, x, 1, y % 6 < 3 ? '#5a2a52' : '#522450'); R(x, y, W - x, 1, y % 6 < 3 ? '#34121f' : '#2c0f1a'); }
+    for (let i = 0; i < 26; i++) { const a = i / 26 * 6.283 + .1, x1 = 160 + Math.cos(a) * 30, y1 = 80 + Math.sin(a) * 30; for (let r = 0; r < 160; r += 3) R(Math.round(x1 + Math.cos(a) * r), Math.round(y1 + Math.sin(a) * r), 1, 1, i % 2 ? 'rgba(255,230,150,.16)' : 'rgba(255,255,255,.05)'); } // speed lines
+    const rb = bustImg9('rania'), kb = bustImg9(k.id), bob = Math.round(Math.sin(t * 3) * 1.4);
+    g.drawImage(rb, Math.round(-112 + ease * 126), 48 + bob, 120, 132); g.save(); g.translate(Math.round(W + 112 - ease * 126), 50 - bob); g.scale(-1, 1); g.drawImage(kb, 0, 0); g.restore();
+    R(0, 0, W, 16, 'rgba(8,5,14,.82)'); R(0, 16, W, 1, '#e8c040');
+    txt7(g, T9.cards[this.fight], 160, 5, '#ffd8e8', 1, '#20102e', 'center');
+    const pu = e < .3 ? 0 : Math.min(1, (e - .3) / .25), vs = 3 + (e > .55 && e < .75 ? 1 : 0); g.globalAlpha = pu; txt7(g, 'VS', 160, 96, '#ffe27a', vs, '#3a0f2a', 'center'); g.globalAlpha = 1;
+    R(8, 148, 116, 26, 'rgba(8,5,14,.88)'); R(8, 148, 116, 1, '#ff8fb8'); R(196, 148, 116, 26, 'rgba(8,5,14,.88)'); R(196, 148, 116, 1, '#c8323c');
+    txt7(g, 'BONNETIA', 66, 156, '#ffb8d0', 2, '#3a0f2a', 'center');
+    const nm = k.name.toUpperCase(); txt7(g, nm, 254, nm.length > 11 ? 159 : 156, '#ffffff', nm.length > 11 ? 1 : 2, '#3a0f2a', 'center');
+    if (e > 1) { g.globalAlpha = .5 + .5 * Math.sin(t * 6); txt7(g, 'CLICK TO START', 160, 118, '#ffffff', 1, '#20102e', 'center'); g.globalAlpha = 1; }
+  },
+  drawHud(t) {
+    const k = this.k, st = this.state; if (!k) return;
+    R(0, 0, W, 13, 'rgba(8,5,14,.78)'); txt7(g, 'BONNETIA', 30, 4, '#ffb8d0', 1);
+    for (let i = 0; i < k.need; i++) R(64 + i * 9, 3, 7, 7, i < this.hits.r ? '#ff8fb8' : '#3a2c44'), R(65 + i * 9, 4, 5, 1, i < this.hits.r ? '#ffe0ec' : '#4a3a56');
+    const nm = k.name.toUpperCase().split(' ').pop(), w = nm.length * 4 - 1; txt7(g, nm, 278 - w, 4, '#ffffff', 1);
+    for (let i = 0; i < k.need; i++) R(278 - w - 12 - i * 9, 3, 7, 7, i < this.hits.e ? '#c8323c' : '#3a2c44');
+    txt7(g, `FIGHT ${this.fight + 1} OF ${KN9.length}  -  PASS ${Math.max(1, this.pass)}`, 160, 4, '#d8c8f0', 1, null, 'center');
+    if (st === 'aim' || st === 'charge' || st === 'enter') this.drawRuler(t);
+    if (this.msg && t - this.msg.at < 1.4) { const m = this.msg, u = t - m.at, y = m.y - Math.min(10, u * 24), s = u < .15 ? 3 : 2; g.globalAlpha = Math.min(1, 1.6 - u); txt7(g, m.t, Math.max(40, Math.min(280, m.x)), y, m.c, s, '#20102e', 'center'); g.globalAlpha = 1; }
+    if (st === 'aim' && Math.floor(t * 2.4) % 2 === 0) txt7(g, 'SPACE OR CLICK TO LOCK YOUR AIM', 160, 18, '#ffffff', 1, '#20102e', 'center');
+  },
+  drawRuler(t) { // the aiming ruler at the right edge: gold = perfect, green = hit, orange = graze
+    const rx = 304, y0 = 40, h = 56, veil = this.veil(t), c = this.locked ? this.locked.c : this.zone(t), r = this.locked ? this.locked.r : this.reticle;
+    R(rx - 12, y0 - 4, 26, h + 8, 'rgba(8,5,14,.7)'); R(rx, y0, 6, h, '#2a2236');
+    const band = (hw, col) => { const a = Math.max(0, c - hw), b = Math.min(1, c + hw); R(rx, y0 + Math.round(a * h), 6, Math.max(1, Math.round((b - a) * h)), col); };
+    if (this.k.id === 'rawls' && !this.locked) { g.globalAlpha = 1 - veil * .92; band(.24, '#b87a30'); band(.13, '#4fb04a'); band(.05, '#ffd84a'); g.globalAlpha = 1; for (let y = 0; y < h; y += 4) R(rx, y0 + y, 6, 2, `rgba(120,100,150,${.25 + .5 * veil})`); }
+    else { band(.24, '#b87a30'); band(.13, '#4fb04a'); band(.05, '#ffd84a'); }
+    const ry = y0 + Math.round(r * h); R(rx - 7, ry - 1, 7, 3, '#ffffff'); R(rx - 9, ry - 2, 2, 5, '#ff8fb8'); R(rx + 6, ry - 1, 3, 3, '#ffffff');
+  }
+};
+LEVELS[9] = {
+  title: T9.title,
+  teaser: T9.teaser,
+  scene: game9,
+  button: 'To the tournament',
+  intro: () => { const t = el('div', 'title day9'); t.append(el('h2', '', 'Day 9'), el('h1', '', T9.title)); return t; },
+  backdrop: t => { drawArena9(t, { cheer: true, fromK: 0 }); const tt = t / 1000, gx = (tt * 110) % 560; unit9('schopenhauer', Math.round(400 - gx), LAN9.fyE, -1, tt * 2.8, { t: tt }); barrier9(); unit9('rania', Math.round(-80 + gx), LAN9.fyR, 1, tt * 2.8, { t: tt, slope: -.5 }); }
+};
+if (PREVIEW) { window.__game9 = game9; window.__setScene9 = () => { game9.noAuto = true; setScene(game9); }; window.__sim9 = sec => { for (let i = 0; i < Math.round(sec * 60); i++) { clock += 16.7; stepAnimations(); game9.draw(); } }; }
+
+// ================= DAY 9 INTRO: the story in seven pictures =================
+// the castle in the countryside -> breakfast in pyjamas -> the Goblosophers burst in -> the wand -> Lasse is carried off -> Rania walks to her bonnet -> she rides out into goblin country.
+// Every picture has one or two captions that appear letter by letter. All the words live in ST9.
+const ST9 = {
+  next: 'Next',
+  skip: 'Skip story',
+  go: 'Onto the tournament.',
+  caps: [
+    ['Somewhere where the grass is greener, the cats are cuter, and the sky is bluer than anywhere else, Rania and Lasse lived, and life was blissful.'],
+    ['Every morning, still in their comfiest pajamas, they sat down to the best breakfast in the kingdom: menemen, fresh baguette and sizzling sucuk.',
+     'Warm tea, soft eggs and nowhere else to be. What could possibly go wrong?'],
+    ['The castle had unexpected guests. The four Goblosophers, who think a lot and smile never, kicked in the door.',
+     'They had waited years for a chance to ruin a perfectly good breakfast.'],
+    ['Together they combined all of their powers into a single wand.',
+     'One flick, and a couple of unproven hypotheses spoken out loud, and Lasse was a cat.'],
+    ['Goblin guards in solid bomber jacket armors locked the cage and carried him off to their country of gloom.'],
+    ['Rania did not waste a second. It was clear to her what she would have to do. It was time to become Bonnetia.'],
+    ['She saddled her horse (Dior, of course) and rode as fast as she could into the lands of endless essays.']
+  ]
+};
+
+const h9 = n => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+const LX9 = 60, RX9 = 260, SEATY9 = 52, TABLE9 = 128;                    // where the two of them sit, and the edge of the table
+const arch9 = (x, y, w, h) => { const out = [], rad = Math.floor(w / 2); for (let i = 0; i < rad; i++) { const hw = Math.round(Math.sqrt(rad * rad - (rad - i - .5) * (rad - i - .5))); out.push([x + rad - hw, y + i, hw * 2 + (w % 2), 1]); } out.push([x, y + rad, w, h - rad]); return out; };
+const WIN9 = [[24, 16, 30, 42], [266, 16, 30, 42]], DOOR9 = [138, 38, 44, 74];
+const pxe9 = (c, cx, cy, rx, ry, col) => { c.fillStyle = col; for (let y = Math.floor(cy - ry); y <= Math.ceil(cy + ry); y++) { const dy = (y + .5 - cy) / ry; if (Math.abs(dy) > 1) continue; const w = Math.sqrt(1 - dy * dy) * rx; c.fillRect(Math.round(cx - w), y, Math.max(1, Math.round(w * 2)), 1); } };
+const pxr9 = (c, x, y, w, h, col) => { c.fillStyle = col; c.fillRect(x, y, w, h); };
+
+// ---------- the room (same look as Day 1: green wallpaper, cream wainscot, wooden floor, maroon rug, gold frames, brass chandelier) ----------
+const mkHall9 = chairs => {
+  const cv = makeCanvas(W, H), c = cv.getContext('2d'), r = (x, y, w, h, col) => pxr9(c, x, y, w, h, col), oval = (cx, cy, rx, ry, col) => pxe9(c, cx, cy, rx, ry, col);
+  r(0, 12, W, 82, '#7f9c8c'); for (let i = 6; i < W; i += 14) r(i, 18, 3, 74, '#88a695');
+  for (let y = 22; y < 90; y += 12) for (let i = (y % 24 === 22 ? 14 : 7); i < W; i += 14) { r(i, y, 1, 3, '#b9cdb8'); r(i - 1, y + 1, 3, 1, '#b9cdb8'); }
+  r(0, 12, W, 4, '#f1e6cf'); r(0, 16, W, 2, '#c9b793'); for (let i = 2; i < W; i += 6) r(i, 18, 3, 2, '#e3d4b4');
+  r(0, 92, W, 20, '#efe3c9'); r(0, 92, W, 3, '#fbf3df'); r(0, 95, W, 1, '#bfa982'); for (let i = 4; i < W; i += 36) { r(i, 98, 30, 12, '#d9c8a4'); r(i + 2, 100, 26, 8, '#f3e8d0'); } r(0, 110, W, 3, '#a98e66');
+  r(0, 113, W, H - 113, '#8a5638'); for (let y = 113; y < H; y += 9) { r(0, y, W, 1, '#6f4129'); for (let i = (y * 7) % 46; i < W; i += 46) r(i, y, 1, 9, '#6f4129'); r((y * 13) % 290, y + 4, 14, 1, '#9b6543'); }
+  oval(160, 142, 140, 30, '#7c2f40'); oval(160, 142, 132, 26, '#d9b77c'); oval(160, 142, 126, 23, '#9c3f4f'); oval(160, 142, 60, 10, '#d9b77c'); oval(160, 142, 52, 7, '#5f7f78');
+  // the tall arched windows with maroon curtains and gold rods (holes are cut for the view outside)
+  for (const [x, y, w, hh] of WIN9) { for (const [rx, ry, rw, rh] of arch9(x - 4, y - 4, w + 8, hh + 6)) r(rx, ry, rw, rh, '#f4ead4'); }
+  for (const [x, y, w, hh] of [...WIN9, DOOR9]) for (const [rx, ry, rw, rh] of arch9(x, y, w, hh)) c.clearRect(rx, ry, rw, rh);
+  for (const [x, y, w, hh] of [...WIN9]) { r(x + w / 2 - 1, y + 3, 2, hh - 3, '#f4ead4'); r(x, y + 20, w, 2, '#f4ead4'); r(x - 6, 54, w + 12, 4, '#fbf3df'); r(x - 6, 58, w + 12, 1, '#bfa982'); }
+  for (const [x, y, w] of WIN9) { r(x - 12, 14, w + 24, 3, '#c8a14c'); for (const [a, dir] of [[x - 10, 1], [x + w + 1, -1]]) { r(a, 17, 9, 24, '#7e2a3c'); r(a + (dir > 0 ? 0 : 2), 41, 7, 4, '#c8a14c'); r(a, 45, 9, 14, '#7e2a3c'); r(a + 2, 17, 2, 24, '#98374b'); r(a + 6, 46, 2, 12, '#98374b'); } }
+  // gold picture frames
+  const frame = (a, b, w, hh, inner) => { r(a, b, w, hh, '#c8a14c'); r(a + 1, b + 1, w - 2, hh - 2, '#e8c873'); r(a + 3, b + 3, w - 6, hh - 6, inner); };
+  frame(98, 22, 26, 32, '#d8e4ee'); r(106, 32, 4, 4, '#d49a6e'); r(104, 29, 8, 4, '#2c1b16'); r(104, 33, 2, 8, '#2c1b16'); r(106, 36, 5, 10, '#7d2233'); r(113, 32, 4, 4, '#f3caa6'); r(112, 29, 6, 4, '#f0cd62'); r(112, 36, 5, 10, '#2f4d36');
+  frame(198, 28, 20, 20, '#f4ead4'); r(204, 34, 3, 3, '#e4506e'); r(209, 34, 3, 3, '#e4506e'); r(204, 36, 8, 3, '#e4506e'); r(206, 39, 4, 2, '#e4506e'); r(207, 41, 2, 1, '#e4506e');
+  frame(224, 20, 18, 26, '#efe3c9'); r(230, 27, 6, 8, '#66768c'); r(230, 25, 2, 2, '#66768c'); r(234, 25, 2, 2, '#66768c'); r(229, 35, 8, 7, '#66768c');
+  for (const tx of [116, 204]) { r(tx - 2, 66, 6, 2, '#c8a14c'); r(tx, 68, 2, 8, '#8a6420'); r(tx - 1, 72, 4, 2, '#c8a14c'); r(tx - 1, 62, 4, 4, '#f4efd8'); }
+  if (chairs) for (const cx of [LX9, RX9]) { r(cx - 27, 62, 54, 70, '#3c2219'); r(cx - 25, 64, 50, 66, '#5b3526'); r(cx - 27, 62, 54, 3, '#77472f'); for (let k = -20; k <= 20; k += 10) r(cx + k - 1, 68, 3, 3, '#e8c873'); r(cx - 25, 64, 3, 66, '#77472f'); }
+  return cv;
+  };
+const hallBack9 = mkHall9(true), hallEmpty9 = mkHall9(false);
+function chandelier9(t, o) { // brass chandelier on a chain, like in Day 1
+  const cx = 160; R(cx, 12, 1, 9, '#8a6420'); R(cx - 2, 20, 5, 3, '#c8a14c'); R(cx - 30, 22, 61, 3, '#c8a14c'); R(cx - 30, 25, 61, 1, '#8a6420'); R(cx - 1, 26, 3, 4, '#c8a14c');
+  for (const dx of [-28, -14, 0, 14, 28]) { R(cx + dx - 1, 14, 3, 8, '#f4efd8'); R(cx + dx - 1, 14, 1, 8, '#ffffff'); flame9(cx + dx, 13, t); }
+  glow9(cx, 20, 44, o.storm ? '255,190,90' : '255,210,120', o.storm ? .3 : .14);
+}
+// the table in front: white cloth with menemen in a copper pan, sucuk, baguette, tea
+const hallFront9 = (() => {
+  const cv = makeCanvas(W, H), c = cv.getContext('2d'), r = (x, y, w, h, col) => pxr9(c, x, y, w, h, col), ell = (x, y, rx, ry, col) => pxe9(c, x, y, rx, ry, col);
+  r(18, TABLE9, 284, 10, '#fbf7ee'); r(18, TABLE9, 284, 1, '#ffffff'); r(18, 137, 284, 2, '#e4dccb');
+  r(14, 138, 292, 30, '#f1ebdd'); for (let x = 22; x < 300; x += 17) { r(x, 139, 2, 29, '#ddd4c0'); r(x + 2, 139, 1, 29, '#fffaf0'); } r(14, 138, 292, 2, '#c8a14c'); r(14, 163, 292, 2, '#c8a14c'); r(14, 138, 2, 30, '#d8cfba'); r(304, 138, 2, 30, '#d8cfba');
+  const glass = (x, y) => { ell(x, y + 8, 6, 1.6, '#ffffff'); r(x - 3, y, 6, 8, '#e8e0d0'); r(x - 2, y + 1, 4, 6, '#a8381c'); r(x - 2, y + 1, 1, 5, '#d8643a'); r(x - 3, y, 6, 1, '#f4efd8'); };   // tulip tea glass
+  for (const x of [LX9 + 2, RX9 - 2]) { ell(x, 133, 17, 4, '#ffffff'); ell(x, 133, 12, 2.5, '#e8e2d4'); ell(x, 132.5, 8, 2, '#d8482a'); for (const [dx, dy] of [[-4, 0], [2, -1], [4, 1], [-1, 1]]) r(x + dx, 132 + dy, 2, 1, '#f4d84a'); r(x + 3, 131, 1, 1, '#5a9a3a'); r(x - 6, 131, 1, 1, '#5a9a3a'); glass(x - 28, 121); }
+  ell(98, 129, 13, 3.8, '#ffffff'); ell(98, 129, 10, 2.6, '#f0ebe0');                                              // plate of sucuk
+  for (const [dx, dy] of [[-8, -1], [-4, -1], [0, -1], [4, -1], [8, -1], [-6, 1], [-2, 1], [2, 1], [6, 1]]) { ell(98 + dx, 128.5 + dy, 2.6, 1.5, '#7a2a1c'); r(98 + dx - 1, Math.round(128 + dy), 1, 1, '#c8683a'); r(98 + dx + 1, Math.round(128 + dy), 1, 1, '#a8402a'); }
+  ell(152, 130, 17, 5, '#8a4a22'); ell(152, 128.5, 16, 4.6, '#c8743a'); ell(152, 128, 13.5, 3.8, '#d8402a'); ell(152, 128, 11, 2.8, '#e8603a'); r(168, 127, 14, 2, '#8a4a22'); r(168, 127, 14, 1, '#c8743a'); r(181, 126, 2, 4, '#8a4a22'); // copper pan, tomato red menemen
+  for (const [dx, dy] of [[-8, -1], [-3, 0], [2, -2], [6, 0], [-5, 2], [0, 1], [8, -1], [4, 2]]) { r(152 + dx, Math.round(128 + dy), 3, 1, '#f6dc4a'); } for (const [dx, dy] of [[-7, 1], [-1, -2], [5, 1], [9, 0], [-9, 0]]) r(152 + dx, Math.round(128 + dy), 2, 1, '#4a9a3a'); r(150, 127, 2, 1, '#fff4c0'); r(154, 129, 1, 1, '#fff4c0');
+  r(185, 124, 30, 9, '#a8683a'); r(185, 124, 30, 1, '#c88a52'); r(185, 132, 30, 1, '#7a4a22');                       // wooden board
+  ell(200, 126, 14, 3, '#d49a48'); ell(200, 125, 13, 2.2, '#e8b868'); for (const dx of [-8, -3, 2, 7]) { r(200 + dx, 124, 2, 1, '#b87a30'); r(200 + dx - 1, 125, 2, 1, '#b87a30'); }   // baguette
+  ell(212, 127, 5, 2, '#d49a48'); r(207, 126, 1, 2, '#f4e0b0'); r(209, 126, 1, 2, '#f4e0b0');
+  glass(236, 121); glass(246, 122);
+  r(122, 123, 11, 10, '#c8c8d0'); r(122, 123, 11, 2, '#e8e8f0'); r(133, 125, 4, 2, '#c8c8d0'); r(124, 119, 7, 4, '#c8c8d0'); r(126, 117, 3, 2, '#a8a8b0'); r(120, 133, 15, 1, '#8a8a94'); r(125, 127, 2, 4, '#ffffff');   // silver teapot
+  for (const cx of [72, 236 + 40]) { r(cx, 122, 4, 12, '#f4efd8'); r(cx, 122, 1, 12, '#fffaf0'); r(cx - 2, 133, 8, 2, '#c8a14c'); r(cx + 1, 120, 1, 2, '#2a2a2a'); }
+  return cv;
+})();
+
+function sky9(t, o) {   // what we see through the windows: green hills in the morning, a storm later
+  const dark = o.storm || 0, fl = o.flash || 0;
+  for (const [x, y, w, hh] of WIN9) for (const [rx, ry, rw, rh] of arch9(x, y, w, hh)) {
+    const f = (ry - y) / hh; R(rx, ry, rw, rh, dark ? (fl > .5 ? '#f4f4ff' : '#3a4258') : f < .35 ? '#8fd0f4' : f < .6 ? '#bde6fa' : '#76b85a');
+  }
+  if (!dark) for (const [x, y, w, hh] of WIN9) { R(x + 4 + Math.round(Math.sin(t * .3) * 2), y + 10, 10, 3, '#ffffff'); R(x + 8 + Math.round(Math.sin(t * .3) * 2), y + 8, 12, 3, '#ffffff'); for (let k = 0; k < w; k++) R(x + k, y + 25 + Math.round(Math.sin(k * .3 + x) * 2), 1, 17, '#6aae50'); R(x, y + 36, w, 6, '#5a9a48'); R(x + 18, y + 30, 6, 3, '#f4efd8'); }
+  else for (const [x, y, w, hh] of WIN9) for (let k = 0; k < 7; k++) { const yy = ((t * 120 + k * 40 + x) % hh); R(x + 2 + k * 4, y + yy, 1, 4, 'rgba(200,210,240,.5)'); }
+}
+function windowBars9(o) { }
+function doorway9(t, open, o) { // the big double door: closed, swinging open, or wide open on a stormy night
+  const [x, y, w, hh] = DOOR9, fl = o.flash || 0;
+  for (const [rx, ry, rw, rh] of arch9(x, y, w, hh)) R(rx, ry, rw, rh, fl > .5 ? '#f4f4ff' : open > 0 ? (o.storm ? '#262c40' : '#9ab8d8') : '#6e4330');
+  if (open > 0 && o.storm) for (let k = 0; k < 9; k++) { const yy = (t * 140 + k * 17) % hh; R(x + 4 + k * 4, y + yy, 1, 5, 'rgba(190,200,235,.55)'); }
+  const lw = Math.round((w / 2) * (1 - open));
+  if (lw > 0) for (const [rx, ry, rw, rh] of arch9(x, y, w, hh)) { const a = Math.max(rx, x), b = Math.min(rx + rw, x + lw), a2 = Math.max(rx, x + w - lw), b2 = Math.min(rx + rw, x + w); for (const [s, e] of [[a, b], [a2, b2]]) if (e > s) R(s, ry, e - s, rh, '#6e4330'); }
+  if (lw > 4) { for (const lx of [x, x + w - lw]) { R(lx + 3, y + 8, lw - 6, 24, '#84523a'); R(lx + 5, y + 10, lw - 10, 20, '#764833'); R(lx + 3, y + 38, lw - 6, 30, '#84523a'); R(lx + 5, y + 40, lw - 10, 26, '#764833'); } R(x + lw - 1, y + 4, 1, hh - 4, '#3c2219'); R(x + w - lw, y + 4, 1, hh - 4, '#3c2219'); R(x + lw - 6, y + 44, 3, 3, '#e9b949'); R(x + w - lw + 3, y + 44, 3, 3, '#e9b949'); }
+}
+function flame9(x, y, t, s = 1) { const f = Math.sin(t * 17 + x * 3) * .6; R(x - s, y - 1, 2 * s, 3 * s, '#ff9a2a'); R(x - s + 1, y - 2 * s - 1, s, 3 * s + 1 + (f > 0 ? 1 : 0), '#ffcf4a'); R(x, y - s, 1, 2 * s, '#fff2b0'); }
+function glow9(x, y, rad, rgb, a) { const gr = g.createRadialGradient(x, y, 0, x, y, rad); gr.addColorStop(0, `rgba(${rgb},1)`); gr.addColorStop(1, `rgba(${rgb},0)`); g.globalAlpha = a; g.fillStyle = gr; g.fillRect(x - rad, y - rad, rad * 2, rad * 2); g.globalAlpha = 1; }
+function fx9(t, o) {   // wall candles, table candles, steam, dust in the sunlight
+  for (const tx of [116, 204]) { flame9(tx + 1, 61, t); glow9(tx + 1, 62, o.storm ? 28 : 20, '255,170,60', o.storm ? .34 : .16); }
+  for (const cx of [72, 276]) { flame9(cx + 2, 119, t); }
+  if (!o.noSteam) for (const [sx, sy] of [[LX9 - 26, 119], [RX9 - 30, 119], [152, 122], [128, 116], [236, 119]]) for (let k = 0; k < 4; k++) { const u = ((t * .5 + k * .25 + h9(sx)) % 1); g.globalAlpha = .5 * (1 - u); R(Math.round(sx + Math.sin(u * 7 + k) * 2), Math.round(sy - u * 13), 2, 2, '#ffffff'); } g.globalAlpha = 1;
+  if (!o.storm) { g.globalAlpha = .1; for (const [x, y, w] of WIN9) { g.fillStyle = '#fff6c8'; g.beginPath(); g.moveTo(x + 4, y + 8); g.lineTo(x + w - 2, y + 8); g.lineTo(x + w + 70 + (x > 160 ? -140 : 0), 126); g.lineTo(x + 10 + (x > 160 ? -90 : 40), 126); g.fill(); } g.globalAlpha = 1; for (let k = 0; k < 26; k++) { const px = (h9(k) * W + Math.sin(t * .4 + k) * 6) | 0, py = (((h9(k + 5) * 100) + t * (3 + h9(k + 9) * 4)) % 100 + 20) | 0; g.globalAlpha = .4 + .4 * Math.sin(t * 2 + k); R(px, py, 1, 1, '#fff6c8'); } g.globalAlpha = 1; }
+}
+const sitter9 = (who, outfit, face, x, arms, dy = 0) => { g.drawImage(person(who, { outfit, face, arms }), x - 32, SEATY9 + dy, 64, 114); };
+function gobRobe9(id, x, topY, s, bob = 0) {   // a Goblosopher in a long robe: his bust on top, the robe down to the floor
+  const K = KN9.find(k => k.id === id), img = bustImg9(id), w = Math.round(110 * s), hh = Math.round(130 * s), by = Math.round(topY + bob), floor = TABLE9 + 6;
+  g.fillStyle = K.armor; g.beginPath(); g.moveTo(x - w * .42, by + hh * .8); g.lineTo(x + w * .42, by + hh * .8); g.lineTo(x + w * .62, floor); g.lineTo(x - w * .62, floor); g.fill();
+  g.fillStyle = K.hi; g.beginPath(); g.moveTo(x - w * .1, by + hh * .8); g.lineTo(x + w * .02, by + hh * .8); g.lineTo(x + w * .04, floor); g.lineTo(x - w * .16, floor); g.fill();
+  R(Math.round(x - w * .62), floor - 3, Math.round(w * 1.24), 2, K.trim);
+  g.drawImage(img, Math.round(x - w / 2), by, w, hh);
+}
+const OUT9 = { lasse: 'lasseSleep', rania: 'raniaPJ' };              // their comfy pyjamas
+const lightning9 = t => { const k = t % 4.4; return k < .09 || (k > .22 && k < .3) ? 1 : 0; };
+
+// ---------- the old manor: ivy on honey-coloured stone, steep slate roofs, chimneys, a round tower, mullioned windows ----------
+function paintManor9(c, x0, gy) {
+  const r = (x, y, w, h, col) => pxr9(c, x, y, w, h, col), e = (x, y, rx, ry, col) => pxe9(c, x, y, rx, ry, col);
+  const st = '#cdb88e', stL = '#e0cfa8', stD = '#a8946a', cream = '#f4ead4', slate = '#5a6a7a', slateL = '#76889a', slateD = '#44505e', brick = '#9a6a56';
+  const bricks = (x, y, w, h) => { for (let yy = y; yy < y + h; yy += 4) { r(x, yy, w, 1, stD); for (let xx = x + (((yy - y) / 4 | 0) % 2) * 4; xx < x + w; xx += 8) r(xx, yy, 1, 4, stD); } };
+  const roof = (cx, topY, rows, w0, dw, base) => { for (let k = 0; k < rows; k++) { const w = Math.round(w0 + k * dw); r(cx - (w >> 1), topY + k, w, 1, k % 3 === 2 ? slateD : (k % 6 < 3 ? slate : base || slate)); r(cx - (w >> 1), topY + k, 2, 1, slateL); for (let xx = cx - (w >> 1) + 5; xx < cx + (w >> 1); xx += 7) if (k % 3 === 0) r(xx, topY + k, 1, 1, slateD); } };
+  const WX = x0 + 34, WW = 146, WT = gy - 54, TX = x0 + 176, TW = 30;
+  r(x0, gy - 36, 36, 36, st); r(x0, gy - 36, 3, 36, stL); bricks(x0, gy - 34, 36, 34); roof(x0 + 18, gy - 50, 14, 16, 2.6, slateL);
+  r(WX, WT, WW, 54, st); r(WX, WT, 3, 54, stL); r(WX + WW - 4, WT, 4, 54, stD); bricks(WX, WT + 2, WW, 52); r(WX, WT - 1, WW, 2, stL); r(WX, WT + 24, WW, 1, stL);
+  roof(WX + WW / 2, gy - 82, 28, 66, 3.1, slateL); r(WX + 18, gy - 83, WW - 36, 2, '#3a4452');
+  for (const dx of [x0 + 78, x0 + 132]) { r(dx, gy - 66, 14, 11, st); r(dx + 3, gy - 64, 8, 7, '#ffd870'); r(dx + 6, gy - 64, 2, 7, cream); r(dx + 3, gy - 61, 8, 1, cream); for (let k = 0; k < 7; k++) r(dx + 7 - Math.round(1.4 + k * 1.2), gy - 73 + k, Math.round(2.8 + k * 2.4), 1, k % 3 === 2 ? slateD : slate); r(dx + 6, gy - 75, 2, 3, '#3a4452'); }
+  for (const [cx2, hh] of [[x0 + 64, 20], [x0 + 154, 17]]) { r(cx2, gy - 80 - hh + 8, 8, hh, brick); r(cx2, gy - 80 - hh + 8, 2, hh, '#b88a72'); r(cx2 - 1, gy - 80 - hh + 7, 10, 2, stD); r(cx2 + 1, gy - 80 - hh + 4, 2, 3, '#6a4a3a'); r(cx2 + 5, gy - 80 - hh + 4, 2, 3, '#6a4a3a'); }
+  r(TX, gy - 74, TW, 74, st); r(TX, gy - 74, 4, 74, stL); r(TX + TW - 6, gy - 74, 6, 74, stD); bricks(TX, gy - 72, TW, 72); r(TX - 1, gy - 46, TW + 2, 2, stL); r(TX - 2, gy - 76, TW + 4, 3, stL); r(TX - 2, gy - 74, TW + 4, 1, stD);
+  for (let k = 0; k < 30; k++) { const w = Math.round(2 + k * (TW + 8) / 30), cx3 = TX + TW / 2; r(cx3 - (w >> 1), gy - 106 + k, w, 1, k % 4 === 3 ? slateD : slate); r(cx3 - (w >> 1), gy - 106 + k, Math.max(1, Math.round(w * .28)), 1, slateL); }
+  r(TX + TW / 2, gy - 114, 1, 10, '#3a3a44'); r(TX + TW / 2 - 1, gy - 111, 3, 2, '#e8c060');
+  // ivy first (so the windows sit on top of it), more on the left and around the tower and door
+  const ivy = (x, y, rx, ry, k) => e(x, y, rx, ry, ['#3f7a38', '#4a8a3a', '#5a9a44', '#6aaa4a'][k % 4]);
+  for (let i = 0; i < 90; i++) ivy(WX + 2 + h9(i) * 78, WT + 3 + h9(i + 90) * 44, 2 + h9(i + 5) * 4, 2 + h9(i + 7) * 3.5, i);
+  for (let i = 0; i < 40; i++) ivy(WX + 70 + h9(i + 200) * 76, WT + 22 + h9(i + 210) * 30, 1.5 + h9(i + 5) * 3, 2 + h9(i + 7) * 3, i + 1);
+  for (let i = 0; i < 50; i++) ivy(TX + 2 + h9(i + 300) * 26, gy - 46 + h9(i + 310) * 46, 2 + h9(i + 5) * 3.5, 2 + h9(i + 7) * 3.5, i);
+  for (let i = 0; i < 22; i++) ivy(x0 + 2 + h9(i + 400) * 32, gy - 32 + h9(i + 410) * 30, 2 + h9(i + 5) * 3, 2 + h9(i + 7) * 3, i);
+  const win = (x, y, w, hh, lit) => { r(x - 1, y - 1, w + 2, hh + 2, cream); r(x, y, w, hh, lit ? '#ffd870' : '#9ec0dc'); if (!lit) { r(x + 1, y + 1, 3, 2, '#e8f4fc'); r(x + w - 4, y + hh - 5, 3, 3, '#7aa0c4'); } r(x + (w >> 1), y, 1, hh, cream); r(x, y + Math.floor(hh / 3), w, 1, cream); r(x, y + Math.floor(2 * hh / 3), w, 1, cream); r(x - 2, y + hh + 1, w + 4, 1, stD); };
+  for (const [wx, lit] of [[x0 + 42, 0], [x0 + 64, 1], [x0 + 118, 0], [x0 + 144, 1]]) win(wx, gy - 46, 11, 15, lit);
+  for (const [wx, lit] of [[x0 + 42, 0], [x0 + 64, 0], [x0 + 146, 1]]) win(wx, gy - 25, 11, 17, lit);
+  r(x0 + 88, gy - 36, 30, 36, cream); r(x0 + 90, gy - 34, 12, 34, '#9ec0dc'); r(x0 + 104, gy - 34, 12, 34, '#9ec0dc'); for (const lx of [x0 + 90, x0 + 104]) { r(lx + 5, gy - 34, 1, 34, cream); for (let yy = gy - 34; yy < gy; yy += 7) r(lx, yy, 12, 1, cream); r(lx + 1, gy - 33, 3, 6, '#e8f4fc'); } r(x0 + 88, gy - 38, 30, 3, stL);
+  r(x0 + 86, gy, 34, 2, stD); r(x0 + 84, gy + 2, 38, 2, st); r(x0 + 82, gy + 4, 42, 2, stL); r(x0 + 122, gy - 28, 4, 7, '#2a2a30'); r(x0 + 123, gy - 27, 2, 5, '#ffd870');
+  for (const wy of [gy - 64, gy - 34]) { r(TX + 11, wy, 8, 14, cream); r(TX + 12, wy + 2, 6, 12, '#ffd870'); r(TX + 14, wy + 2, 2, 12, cream); r(TX + 12, wy + 6, 6, 1, cream); for (let k = 0; k < 4; k++) r(TX + 12 + k - (k > 2 ? 0 : 0), wy + 1 - 0, 6 - k * 0, 1, '#ffd870'); }
+  win(x0 + 12, gy - 28, 10, 14, 0);
+  for (let i = 0; i < 14; i++) ivy(x0 + 40 + h9(i + 500) * 110, gy - 50 + h9(i + 510) * 40, 1.6, 1.6, i);
+  r(x0 - 4, gy, 214, 3, '#4a7a3a');
+}
+const castleBack9 = (() => {
+  const cv = makeCanvas(W, H), c = cv.getContext('2d'), r = (x, y, w, h, col) => pxr9(c, x, y, w, h, col), e = (x, y, rx, ry, col) => pxe9(c, x, y, rx, ry, col);
+  ['#7aa4e4', '#9ab8ec', '#b8c8f0', '#d8d4f0', '#f0d8e0', '#f8e4d0'].forEach((b, i) => r(0, 12 + i * 17, W, 17, b));
+  for (const [x, y, rx, ry, col] of [[70, 28, 60, 5, '#f4b8c8'], [92, 24, 40, 4, '#ffd0d8'], [250, 44, 50, 5, '#d8b8e8'], [210, 34, 34, 3, '#f4b8c8']]) e(x, y, rx, ry, col);
+  for (const [yb, rad, col, step] of [[74, 11, '#2f5a3a', 11], [80, 10, '#3a7a3a', 9], [88, 9, '#4a8a3a', 8], [97, 9, '#5a9a44', 8], [104, 8, '#6aae50', 7]]) for (let x = -4; x < W + 8; x += step) { const yy = yb + Math.sin(x * .13 + yb) * 4; e(x, yy, rad, rad * .8, col); e(x - 2, yy - 3, rad * .5, rad * .4, '#5aa048'); }
+  for (let k = 0; k < 20; k++) { const x = h9(k) * W, y = 70 + h9(k + 3) * 22; e(x, y, 3, 3, ['#8aa848', '#c88a3a', '#d8a838'][k % 3]); }
+  for (let y = 106; y < 168; y++) for (let x = 0; x < W; x++) r(x, y, 1, 1, (x * 3 + y * 5) % 9 === 0 ? '#5fa84a' : (y > 140 ? '#5a9a48' : '#6fb256'));
+  paintManor9(c, 100, 124);
+  for (const hx of [88, 96, 104, 112, 120, 128, 136, 262, 272, 282, 292, 302, 312]) { e(hx, 126, 6, 5, '#2f6a2a'); e(hx - 1, 124, 4, 3, '#4a8a3a'); }
+  for (const tx of [184, 224]) { e(tx, 120, 6, 6, '#2f6a2a'); e(tx - 1, 118, 3, 3, '#5aa048'); r(tx - 1, 126, 2, 3, '#4a3220'); }
+  const path = [[172, 168], [186, 150], [196, 138], [202, 130]]; for (let y = 168; y >= 130; y--) { let seg = 0; while (seg < 2 && path[seg + 1][1] > y) seg++; const [x0, y0] = path[seg], [x1, y1] = path[seg + 1], u = Math.max(0, Math.min(1, (y0 - y) / (y0 - y1))), cx = x0 + (x1 - x0) * u, wd = 5 + (y - 130) * .5; r(Math.round(cx - wd), y, Math.round(wd * 2), 1, '#d9c9a0'); r(Math.round(cx - wd), y, 1, 1, '#b8a67c'); r(Math.round(cx + wd - 1), y, 1, 1, '#b8a67c'); if (h9(y) > .7) r(Math.round(cx - wd / 2 + h9(y + 3) * wd), y, 2, 1, '#c8b88e'); }
+  e(34, 146, 30, 5, '#a8d0e8'); e(34, 145, 28, 4, '#8ac4e8'); e(34, 146, 24, 3, '#7ab8e0'); for (const [x, y] of [[20, 145], [40, 147], [30, 144]]) r(x, y, 6, 1, '#d8f0fc'); for (let k = 0; k < 14; k++) { const x = 6 + k * 4, hh = 5 + h9(k) * 5; r(x, 143 - hh, 1, hh, '#4a8a3a'); if (k % 4 === 0) r(x - 1, 140 - hh, 3, 3, '#8a5a3a'); }
+  r(60, 134, 1, 6, '#e8e4d8'); e(62, 133, 14, 3, '#f4f0e6'); r(50, 135, 1, 10, '#e8e4d8'); r(72, 135, 1, 10, '#e8e4d8'); r(56, 137, 12, 1, '#d8d4c8');   // garden table
+  for (const [cx2, flip] of [[46, 0], [78, 1]]) { r(cx2, 128, 1, 16, '#e8e4d8'); r(cx2 - 4 + flip * 8, 134, 6, 1, '#e8e4d8'); r(cx2 - 4 + flip * 8, 134, 1, 10, '#e8e4d8'); r(cx2 - 3 + flip * 8, 126, 5, 7, '#f4f0e6'); }
+  for (let i = 0; i < 22; i++) { const x = h9(i + 600) * 118, y = 150 + h9(i + 610) * 18; r(Math.round(x), Math.round(y) - 10, 1, 12, '#4a8a3a'); r(Math.round(x) - 1, Math.round(y) - 14, 3, 6, '#8a5ac8'); r(Math.round(x), Math.round(y) - 16, 1, 3, '#b88ae0'); }   // lavender
+  for (let i = 0; i < 70; i++) { const x = 222 + h9(i + 700) * 98, y = 148 + h9(i + 710) * 20; e(x, y, 4 + h9(i + 5) * 4, 3 + h9(i + 7) * 3, '#3f7a38'); }
+  for (let i = 0; i < 46; i++) { const x = 222 + h9(i + 800) * 98, y = 146 + h9(i + 810) * 20, col = ['#f4a8c0', '#ffffff', '#e4709a', '#f8d0e0'][i % 4]; e(x, y, 3, 2.4, col); r(Math.round(x), Math.round(y) - 1, 1, 1, '#ffffff'); }
+  for (let i = 0; i < 40; i++) { const x = h9(i + 900) * W, y = 146 + h9(i + 910) * 22; r(Math.round(x), Math.round(y), 2, 2, ['#f0d050', '#ffffff', '#e4809a'][i % 3]); }
+  for (const [x, y, sc, dir] of [[8, 164, 1, 1], [26, 168, .7, 1], [304, 166, .9, -1], [316, 160, .7, -1]]) for (let k = 0; k < 6; k++) { const lx = x + dir * k * 5 * sc, ly = y - k * 6 * sc; e(lx, ly, 9 * sc, 3.6 * sc, k % 2 ? '#2f6a2a' : '#3f8a30'); e(lx - dir * 2, ly - 1, 6 * sc, 1.6 * sc, '#6aaa4a'); }
+  return cv;
+})();
+function flag9b(x, y, t, col) { R(x, y, 1, 14, '#4a3626'); R(x - 1, y - 1, 3, 2, '#e8c060'); for (let k = 0; k < 12; k++) { const w = Math.round(Math.sin(t * 5 + k * .6) * 1.5); R(x + 1 + k, y + 1 + w, 1, 7 - (k >> 2), k % 6 === 0 ? col[1] : col[0]); } }
+
+// ---------- Rania's ride: bright green countryside on the left, the dark goblin land on the right ----------
+const brightBack9 = (() => {
+  const cv = makeCanvas(W, H), c = cv.getContext('2d'), r = (x, y, w, h, col) => pxr9(c, x, y, w, h, col), e = (x, y, rx, ry, col) => pxe9(c, x, y, rx, ry, col);
+  ['#6fb4ec', '#86c4f0', '#9fd2f4', '#b8e0f8', '#d2eefa', '#e8f6fc'].forEach((b, i) => r(0, 12 + i * 17, W, 17, b));
+  for (const [yb, rad, col, step] of [[78, 11, '#2f5a3a', 11], [85, 10, '#3a7a3a', 9], [93, 9, '#4a8a3a', 8], [101, 9, '#5a9a44', 8]]) for (let x = -4; x < 190; x += step) { const yy = yb + Math.sin(x * .13 + yb) * 4; e(x, yy, rad, rad * .8, col); e(x - 2, yy - 3, rad * .5, rad * .4, '#5aa048'); }
+  for (let y = 108; y < 168; y++) for (let x = 0; x < 200; x++) r(x, y, 1, 1, (x * 3 + y * 5) % 9 === 0 ? '#5fa84a' : (y > 140 ? '#5a9a48' : '#6fb256'));
+  paintManor9(c, -60, 128);
+  for (const hx of [-52, -44, -36, -28, 80, 90, 100, 110, 120, 130, 156, 166]) { e(hx, 130, 6, 5, '#2f6a2a'); e(hx - 1, 128, 4, 3, '#4a8a3a'); }
+  for (const tx of [26, 62]) { e(tx, 124, 6, 6, '#2f6a2a'); e(tx - 1, 122, 3, 3, '#5aa048'); r(tx - 1, 130, 2, 3, '#4a3220'); }
+  for (let i = 0; i < 18; i++) { const x = h9(i + 600) * 190, y = 160 + h9(i + 610) * 8; r(Math.round(x), Math.round(y) - 10, 1, 12, '#4a8a3a'); r(Math.round(x) - 1, Math.round(y) - 14, 3, 6, '#8a5ac8'); r(Math.round(x), Math.round(y) - 16, 1, 3, '#b88ae0'); }
+  for (let k = 0; k < 40; k++) r(Math.round(h9(k + 10) * 190), Math.round(132 + h9(k + 11) * 34), 2, 2, ['#e4809a', '#f0d050', '#ffffff', '#c870d8'][k % 4]);
+  return cv;
+})();
+const gloomBack9 = (() => {
+  const cv = makeCanvas(W, H), c = cv.getContext('2d'), r = (x, y, w, h, col) => pxr9(c, x, y, w, h, col), e = (x, y, rx, ry, col) => pxe9(c, x, y, rx, ry, col);
+  ['#1c1428', '#2a1a34', '#3c2038', '#5a2a3a', '#7a3438', '#8a4038'].forEach((b, i) => r(0, 12 + i * 17, W, 17, b));
+  for (let k = 0; k < 9; k++) e(h9(k) * W, 28 + h9(k + 2) * 40, 40 + h9(k + 5) * 30, 7 + h9(k + 8) * 5, '#241a2c');
+  for (let x = 0; x < W; x++) { const y = Math.round(96 + Math.abs(Math.sin(x / 11)) * 14 + Math.sin(x / 31) * 8); for (let yy = y; yy < 168; yy++) r(x, yy, 1, 1, '#241a2c'); }
+  for (const tx of [196, 232, 292]) { r(tx, 60, 8, 40, '#1e1626'); for (let k = 0; k < 12; k++) r(tx + 4 - Math.round(k * .7), 60 - k, Math.round(k * 1.4), 1, '#1e1626'); r(tx + 2, 70, 2, 3, '#ff9a2a'); }
+  const lx = 238; r(lx, 84, 78, 30, '#3a2a30'); r(lx - 2, 80, 82, 5, '#4a343a'); for (let k = 0; k < 7; k++) r(lx + 4 + k * 11, 74, 6, 7, '#2a1c22'); for (const [x, col] of [[lx + 8, '#7a1c28'], [lx + 34, '#5a2a70'], [lx + 60, '#2c4a38']]) { r(x, 86, 9, 18, col); r(x + 3, 92, 3, 3, '#e8e4c8'); }
+  for (let x = 0; x < W; x++) { const y = Math.round(128 + Math.sin(x / 40) * 4); for (let yy = y; yy < 168; yy++) r(x, yy, 1, 1, (x * 3 + yy * 7) % 13 === 0 ? '#3a2c3a' : '#2c2230'); }
+  for (const [x, y, w] of [[210, 150, 22], [262, 156, 28], [300, 146, 18]]) { e(x, y, w, 3, '#4a4a62'); e(x, y - 1, w - 2, 2, '#5c5c78'); }
+  for (const [x, hgt] of [[200, 40], [230, 34], [262, 44], [300, 32], [186, 30]]) { r(x, 126 - hgt, 3, hgt, '#150f1c'); for (const [dx, dy, len] of [[-9, 12, 10], [6, 20, 9], [-6, 28, 8], [5, 8, 7], [-4, 4, 5]]) { for (let k = 0; k < len; k++) r(x + (dx < 0 ? -k : k) + (dx < 0 ? 0 : 3), 126 - hgt + dy - Math.round(k * .5), 1, 2, '#150f1c'); } }
+  for (let x = 176; x < W; x += 9) { r(x, 142, 2, 12, '#3a2a22'); } r(176, 146, W - 176, 2, '#3a2a22');
+  const sk = (x, y) => { R(0, 0, 0, 0, '#000'); r(x, y, 6, 6, '#e8e4c8'); r(x + 1, y + 2, 1, 2, '#2a1020'); r(x + 4, y + 2, 1, 2, '#2a1020'); r(x + 2, y + 5, 2, 1, '#2a1020'); }; sk(218, 130); sk(268, 134);
+  return cv;
+})();
+
+// ---------- garden cats: little pixel cats that sit, crouch and leap about ----------
+const CATPAL9 = [['#e8944a', '#b86a2a', '#f8d0a0'], ['#8a8a98', '#5e5e6c', '#c8c8d4'], ['#2c2c36', '#14141a', '#4a4a56'], ['#f4f0ea', '#c8c0b8', '#ffffff'], ['#d8a060', '#8a5a30', '#f4e0c0']];
+const catPlayCache9 = {};
+function catPlay9(pi, pose, fr) {
+  const k = pi + '|' + pose + '|' + fr; if (catPlayCache9[k]) return catPlayCache9[k];
+  const [b, d, l] = CATPAL9[pi % CATPAL9.length], cv = makeCanvas(22, 14), c = cv.getContext('2d'), r = (x, y, w, h, col) => pxr9(c, x, y, w, h, col), e = (x, y, rx, ry, col) => pxe9(c, x, y, rx, ry, col);
+  const eye = (x, y) => { r(x, y, 1, 1, '#2a6a3a'); };
+  if (pose === 0) {            // sitting
+    r(14, 11, 5, 1, d); r(18, 8 + fr, 1, 4 - fr, d); r(17, 8 + fr, 1, 1, b);
+    e(8, 10, 4, 3.5, b); e(8, 11, 2, 2.5, l); r(5, 12, 3, 2, b); r(9, 12, 3, 2, b); r(5, 13, 3, 1, d); r(9, 13, 3, 1, d);
+    e(9, 5, 3.4, 2.8, b); r(6, 1, 2, 3, b); r(11, 1, 2, 3, b); r(7, 2, 1, 1, '#e8a0a8'); r(12, 2, 1, 1, '#e8a0a8'); eye(7, 5); eye(10, 5); r(9, 6, 1, 1, '#e8708a'); r(8, 3, 3, 1, d);
+  } else if (pose === 1) {     // crouching, ready to pounce
+    r(0, 8 + fr, 5, 1, d); r(0, 7 + fr, 1, 1, d);
+    e(8, 10, 5.5, 2.6, b); e(8, 11, 3, 1.5, l); r(4, 12, 3, 2, d); r(11, 12, 3, 2, d);
+    e(13, 8, 3, 2.6, b); r(11, 4, 2, 3, b); r(15, 4, 2, 3, b); r(12, 5, 1, 1, '#e8a0a8'); eye(13, 8); eye(15, 8); r(16, 9, 1, 1, '#e8708a');
+  } else {                     // in the air, stretched out
+    r(0, 3, 4, 1, d); r(0, 2, 1, 1, d); r(1, 4, 3, 1, b);
+    e(8, 7, 6, 2.4, b); e(8, 8, 3, 1.3, l); r(14, 8, 4, 1, b); r(0, 9, 4, 1, b); r(15, 9, 3, 1, d); r(1, 10, 3, 1, d);
+    e(14, 5, 3, 2.6, b); r(12, 1, 2, 3, b); r(16, 1, 2, 3, b); r(13, 2, 1, 1, '#e8a0a8'); eye(14, 5); eye(16, 5); r(17, 6, 1, 1, '#e8708a');
+  }
+  return catPlayCache9[k] = cv;
+}
+// one cat in the garden: sits, crouches, leaps (to the side, or straight up when D is 0); t in seconds
+function gardenCat9(t, x0, fy, pi, per, D, hgt, off) {
+  const u0 = t / per + off, k = Math.floor(u0), u = (u0 - k) * per, fr = Math.floor(t * 3 + off * 5) % 2;
+  const fwd = k % 2 === 0, d0 = fwd ? 0 : D;                              // where this cycle starts
+  const sitT = per * .52, crT = per * .2, jT = per - sitT - crT;
+  let x = x0 + d0, y = fy, pose = 0, flip = D === 0 ? (k % 2 === 0) : !fwd;
+  if (u < sitT) pose = 0; else if (u < sitT + crT) pose = 1; else { const s = (u - sitT - crT) / jT; pose = 2; x = x0 + d0 + (fwd ? D : -D) * s; y = fy - Math.sin(s * Math.PI) * hgt; }
+  if (D === 0 && pose === 2) { x = x0; }
+  const im = catPlay9(pi, pose, fr), w = im.width, hh = im.height;
+  g.fillStyle = 'rgba(30,60,20,.25)'; g.fillRect(Math.round(x - 6), fy - 1, 12, 2);
+  g.save(); g.translate(Math.round(x), Math.round(y)); if (flip) g.scale(-1, 1); g.drawImage(im, -Math.round(w / 2), -hh); g.restore();
+}
+const roadY9 = x => 148 + Math.sin(x / 60) * 4 - x * .03;
+
+// ---- the seven pictures: each gets the time t in seconds since it appeared ----
+const PIC9 = [
+  // 1. the manor in the countryside (parked: not part of the story unless ORDER9 starts with 0)
+  t => {
+    g.drawImage(castleBack9, 0, 0);
+    for (const [k, sp, y, sc] of [[0, 3, 26, 1], [1, 2, 48, 1.3], [2, 4, 38, .8], [3, 2.4, 60, 1]]) { const x = ((h9(k) * 380 + t * sp) % 380) - 50; g.globalAlpha = .9; pxe9(g, x, y, 22 * sc, 5 * sc, '#ffffff'); pxe9(g, x - 8 * sc, y - 3 * sc, 10 * sc, 5 * sc, '#ffffff'); pxe9(g, x + 8 * sc, y - 2 * sc, 11 * sc, 5 * sc, '#ffffff'); pxe9(g, x, y + 3 * sc, 22 * sc, 2 * sc, '#e8d8e8'); g.globalAlpha = 1; }
+    for (const [cx0, cy0] of [[168, 36], [258, 40]]) for (let k = 0; k < 6; k++) { const u = ((t * .35 + k / 6) % 1); g.globalAlpha = .7 * (1 - u); pxe9(g, cx0 + Math.sin(u * 5 + k) * 4 + u * 10, cy0 - u * 24, 2 + u * 4, 2 + u * 3, '#f4f0e8'); g.globalAlpha = 1; }
+    for (let b = 0; b < 4; b++) { const bx = ((t * 14 + b * 90) % 360) - 20, by = 22 + b * 9 + Math.sin(t * 2 + b) * 3, fl = Math.sin(t * 9 + b) > 0; R(Math.round(bx), Math.round(by), 3, 1, '#2a2a30'); R(Math.round(bx) - 1, Math.round(by) + (fl ? -1 : 1), 2, 1, '#2a2a30'); R(Math.round(bx) + 3, Math.round(by) + (fl ? -1 : 1), 2, 1, '#2a2a30'); }
+    for (let k = 0; k < 4; k++) { const bx = 100 + h9(k) * 200 + Math.sin(t * .8 + k * 2) * 20, by = 140 + Math.sin(t * 1.3 + k) * 8 + h9(k + 5) * 10, fl = Math.sin(t * 16 + k) > 0; R(Math.round(bx), Math.round(by), 2, fl ? 2 : 1, ['#ffb84a', '#ffffff', '#f4a8c0', '#ffd84a'][k]); R(Math.round(bx) + 2, Math.round(by), 2, fl ? 1 : 2, ['#ffb84a', '#ffffff', '#f4a8c0', '#ffd84a'][k]); }
+    for (let k = 0; k < 30; k++) { const x = (h9(k + 90) * 330 + t * 6) % 330, y = 20 + h9(k + 95) * 120; g.globalAlpha = .35 + .35 * Math.sin(t * 2 + k); R(Math.round(x), Math.round(y), 1, 1, '#ffffe0'); g.globalAlpha = 1; }
+    for (const [x0, fy, pi, per, D, hg, off] of [[28, 150, 0, 3.4, 26, 14, 0], [70, 160, 1, 4.1, 0, 22, .3], [214, 148, 2, 3.8, 30, 12, .6], [262, 162, 3, 3.2, 22, 15, .15], [172, 166, 4, 4.4, 0, 20, .8]]) gardenCat9(t, x0, fy, pi, per, D, hg, off);
+    for (let k = 0; k < 30; k++) { const gx = 130 + h9(k + 120) * 190, gy2 = 152 + h9(k + 121) * 14, sw = Math.round(Math.sin(t * 2 + k)); R(Math.round(gx) + sw, Math.round(gy2), 1, 3, '#7ac050'); }
+  },
+  // 2. breakfast in their pyjamas
+  t => {
+    const o = {}; sky9(t, o); g.drawImage(hallBack9, 0, 0); doorway9(t, 0, o); chandelier9(t, o);
+    const sw = Math.sin(t * 1.6) * 1;
+    sitter9('lasse', OUT9.lasse, t % 5 < 3.6 ? 'happy' : 'grin', LX9, 'down', Math.round(sw * .6)); sitter9('rania', OUT9.rania, t % 6 < 4.2 ? 'happy' : 'love', RX9, 'down', Math.round(-sw * .6));
+    g.drawImage(hallFront9, 0, 0); fx9(t, o);
+  },
+  // 3. the Goblosophers burst in
+  t => {
+    const lt = t < .4 ? 0 : t < .5 ? 1 : t < .62 ? 0 : t < .72 ? 1 : 0, open = Math.min(1, Math.max(0, (t - .45) / .35)), o = { storm: 1, flash: lt, dark: 1 };
+    sky9(t, o); g.drawImage(hallBack9, 0, 0); doorway9(t, open, o); chandelier9(t, o);
+    const ids = ['foucault', 'kant', 'rawls', 'schopenhauer'], xs = [104, 138, 182, 222];
+    ids.forEach((id, i) => { const u = Math.min(1, Math.max(0, (t - 1.0 - i * .35) / 1.3)), e = u * u * (3 - 2 * u); if (u <= 0) return; const s = (.22 + .28 * e) * (id === 'schopenhauer' ? 1.15 : 1), x = 160 + (xs[i] - 160) * e, top = 112 - 130 * s - 2 * e - 8; gobRobe9(id, x, top, s, Math.round(Math.sin(t * 7 + i) * 1.2 * e)); });
+    const sf = t > 1.2 ? 'shock' : 'happy'; sitter9('lasse', OUT9.lasse, sf, LX9, t > 1.2 ? 'up' : 'down', t > 1.2 ? -3 : 0); sitter9('rania', OUT9.rania, sf, RX9, t > 1.2 ? 'up' : 'down', t > 1.2 ? -3 : 0);
+    g.drawImage(hallFront9, 0, 0); fx9(t, o);
+    if (lt) { g.globalAlpha = .55; R(0, 12, W, 156, '#ffffff'); g.globalAlpha = 1; }
+    g.globalAlpha = .28; R(0, 12, W, 156, '#0a0a20'); g.globalAlpha = 1;
+  },
+  // 4. the wand
+  t => {
+    const o = { storm: 1, dark: 1, flash: lightning9(t + 1) }, boom = 2.6, ph = t < boom;
+    sky9(t, o); g.drawImage(hallBack9, 0, 0); doorway9(t, 1, o); chandelier9(t, o);
+    gobRobe9('foucault', 262, 58, .4, Math.sin(t * 3) * 1); gobRobe9('kant', 296, 62, .36, Math.sin(t * 3 + 1) * 1); gobRobe9('rawls', 190, 60, .4, Math.sin(t * 3 + 2) * 1);
+    const kx = 232, wx = 190, wy = 70;                                  // Schopenhauer steps forward and points his wand at Lasse
+    gobRobe9('schopenhauer', kx, 42, .62, Math.sin(t * 2.2) * 1);
+    R(wx, wy, 26, 2, '#3a2a1e'); R(wx - 3, wy - 1, 4, 4, '#ffe27a'); R(wx + 24, wy, 3, 2, '#e8c060');
+    sitter9('rania', OUT9.rania, 'scared', 36, 'up', -2);
+    if (ph) sitter9('lasse', OUT9.lasse, t > 1.4 ? 'scared' : 'shock', 112, 'up', Math.round(Math.sin(t * 40) * (t > 1.4 ? 1.5 : 0)));
+    else { const cs = 4, bounce = Math.max(0, Math.sin((t - boom) * 8)) * (t - boom < 1 ? 4 : 0); g.drawImage(catImg9('up'), 112 - 40, Math.round(TABLE9 - 80 - bounce), 20 * cs, 20 * cs); }
+    g.drawImage(hallFront9, 0, 0); fx9(t, { ...o, noSteam: 1 });
+    // the three others pour their powers into the wand
+    if (t > .6) { const p = Math.min(1, (t - .6) / 1); for (const [sx, sy, col] of [[262, 82, '#6ae0ff'], [296, 84, '#ff7ad8'], [190, 86, '#8aff7a']]) for (let k = 0; k < 14; k++) { const u = k / 14, px = sx + (wx + 24 - sx) * u * p, py = sy + (wy - sy) * u * p + Math.sin(t * 20 + k + sx) * 3 * (1 - u); R(Math.round(px), Math.round(py), 2, 2, col); } }
+    if (t > 1.4 && ph) { const p = Math.min(1, (t - 1.4) / .5); for (let k = 0; k < 40; k++) { const u = k / 40 * p, px = wx - u * (wx - 116), py = wy + 2 + u * 22 + Math.sin(t * 30 + k * 2) * 3; R(Math.round(px), Math.round(py), 3, 3, k % 2 ? '#ff7ad8' : '#8aff7a'); R(Math.round(px) + 1, Math.round(py) + 1, 1, 1, '#ffffff'); } }
+    if (t > boom - .2) { const u = t - (boom - .2); g.globalAlpha = Math.max(0, 1 - u * 1.8); R(0, 12, W, 156, '#ffffff'); g.globalAlpha = 1; for (let k = 0; k < 24; k++) { const a = k * .26, d = u * 70 * (.6 + h9(k)); R(Math.round(112 + Math.cos(a) * d), Math.round(80 + Math.sin(a) * d * .8), 2, 2, k % 2 ? '#ffe27a' : '#ff7ad8'); } }
+    g.globalAlpha = .2; R(0, 12, W, 156, '#0a0a20'); g.globalAlpha = 1;
+  },
+  // 5. Lasse is carried away
+  t => {
+    const o = { storm: 1, dark: 1, flash: lightning9(t + 2.2) };
+    sky9(t, o); g.drawImage(hallBack9, 0, 0); doorway9(t, 1, o); chandelier9(t, o);
+    gobRobe9('schopenhauer', 206, 46, .56, 0); gobRobe9('kant', 120, 70, .34, 0); gobRobe9('rawls', 52, 60, .4, 0); gobRobe9('foucault', 94, 74, .32, 0);
+    const u = Math.min(1, t / 5), s = 1.5 - .95 * u, x = 82 + 78 * u, fy = 148 - 40 * u;
+    for (const dx of [-26, 26]) { const gi = guardImg9(Math.floor(t * 5) % 2); g.drawImage(gi, Math.round(x + dx * s - 14 * s), Math.round(fy - 48 * s), Math.round(28 * s), Math.round(48 * s)); }
+    const cw = 40 * s, chh = 36 * s, cy = fy - 48 * s + 4 * s;                      // the cage swings between them
+    g.drawImage(catImg9('up'), Math.round(x - 14 * s), Math.round(cy + 6 * s), Math.round(28 * s), Math.round(28 * s)); R(Math.round(x - cw / 2), Math.round(cy), Math.round(cw), Math.max(1, Math.round(2 * s)), '#8a8a94'); R(Math.round(x - cw / 2), Math.round(cy + chh), Math.round(cw), Math.max(1, Math.round(2 * s)), '#8a8a94'); for (let k = 0; k <= 6; k++) R(Math.round(x - cw / 2 + k * cw / 6), Math.round(cy), Math.max(1, Math.round(1.2 * s)), Math.round(chh), '#a8a8b4');
+    sitter9('rania', OUT9.rania, 'sad', 272, 'up', -4 + Math.round(Math.sin(t * 5) * 1));
+    g.drawImage(hallFront9, 0, 0); fx9(t, { ...o, noSteam: 1 });
+    g.globalAlpha = .2; R(0, 12, W, 156, '#0a0a20'); g.globalAlpha = 1;
+  },
+  // 6. Rania walks to her bonnet on the wall and becomes Bonnetia
+  t => {
+    const o = {}; sky9(t, o); g.drawImage(hallEmpty9, 0, 0); doorway9(t, 0, o); chandelier9(t, o);
+    const ta = 3.3, bx = 64, byh = 80, ld = Math.max(0, Math.min(1, (t - 4.2) / 1.2)), by = byh + Math.round(Math.sin(t * 3) * ld * 2) - Math.round(ld * 4);
+    // the hook on the wall and the satin sleep bonnet hanging from it: a drooping pouch with a gathered elastic edge
+    R(bx - 4, byh - 5, 9, 2, '#c8a14c'); R(bx - 1, byh - 5, 3, 6, '#c8a14c'); R(bx - 1, by - 1, 3, 3, '#8a6420');
+    pxe9(g, bx + 1, by + 18, 11, 14, BON9.b); pxe9(g, bx + 8, by + 28, 6, 6, BON9.b); R(bx + 12, by + 31, 4, 2, BON9.d); R(bx + 14, by + 29, 2, 2, BON9.dd);
+    pxe9(g, bx + 6, by + 20, 6, 11, BON9.d); pxe9(g, bx - 4, by + 13, 3, 7, BON9.l); R(bx - 5, by + 8, 2, 5, BON9.h);
+    for (const [fx, fy, fl] of [[bx - 1, by + 9, 12], [bx + 3, by + 12, 14], [bx + 8, by + 11, 12], [bx - 6, by + 19, 8]]) R(fx, fy, 1, fl, BON9.dd);
+    R(bx - 10, by, 22, 5, BON9.band); R(bx - 10, by, 22, 1, BON9.h); R(bx - 10, by + 4, 22, 1, BON9.bandD); for (let k = -8; k < 11; k += 3) R(bx + k, by + 1, 1, 3, BON9.bandD);
+    // Rania in her pyjamas walks in from the right and stops beside it, reaching up for it
+    const xc = t < ta ? 345 - (345 - 100) * (t / ta) : 100, walking = t < ta, face = t < 5.4 ? 'serious' : 'smirk';
+    const pr = person('rania', { outfit: OUT9.rania, face, left: t < ta + .25 ? 'down' : 'out', right: 'down', step: walking ? 1 + Math.floor(t * 5) % 2 : 0 });
+    g.fillStyle = 'rgba(0,0,0,.22)'; g.beginPath(); g.ellipse(xc, 160, 22, 4, 0, 0, 7); g.fill();
+    g.drawImage(pr, Math.round(xc - 32), 162 - 112 - (walking ? Math.round(Math.abs(Math.sin(t * 10)) * 1) : 0), 64, 114);
+    if (ld > 0) { glow9(bx, by + 18, 40 + ld * 40, '255,200,240', .55 * ld); for (let k = 0; k < 16; k++) { const a = k * .3927 + t * .6, len = 14 + ld * 26 + Math.sin(t * 6 + k) * 4; g.strokeStyle = `rgba(255,230,250,${.5 * ld})`; g.lineWidth = 1; g.beginPath(); g.moveTo(bx + Math.cos(a) * 16, by + 18 + Math.sin(a) * 16); g.lineTo(bx + Math.cos(a) * (16 + len), by + 18 + Math.sin(a) * (16 + len)); g.stroke(); }
+      for (let k = 0; k < 14; k++) { const u = (t * .9 + k / 14) % 1, sx = bx + Math.sin(k * 2.1 + t) * 22, sy = by + 36 - u * 44; g.globalAlpha = (1 - u) * ld; R(Math.round(sx), Math.round(sy), 2, 2, '#ffffff'); R(Math.round(sx) - 1, Math.round(sy), 4, 1, '#ffd8f0'); g.globalAlpha = 1; } }
+    if (t > 5.2) { const f = Math.max(0, 1 - (t - 5.2) * 2.2); if (f > 0) { g.globalAlpha = f * .85; R(0, 12, W, 156, '#ffffff'); g.globalAlpha = 1; } }
+    if (t > 5.4) { const s0 = Math.min(1, (t - 5.4) * 3); g.globalAlpha = s0 * .75; R(132, 52, 176, 28, '#1a0a1c'); g.globalAlpha = s0; R(132, 52, 176, 1, '#ffd8f0'); R(132, 79, 176, 1, '#ffd8f0'); txt7(g, 'BONNETIA', 220, 59, '#fff0fa', 4, null, 'center'); g.globalAlpha = 1; for (let k = 0; k < 5; k++) { const sx = 146 + k * 36, sy = 44 + Math.round(Math.sin(t * 5 + k) * 2); g.globalAlpha = (.5 + .5 * Math.sin(t * 7 + k * 1.7)) * s0; R(sx, sy, 1, 3, '#ffffff'); R(sx - 1, sy + 1, 3, 1, '#ffffff'); g.globalAlpha = 1; } }
+  },
+  // 7. she rides out of the green hills into goblin country
+  t => {
+    const bx = y => 178 + Math.sin(y * .07 + t * .5) * 9;
+    g.drawImage(brightBack9, 0, 0);
+    g.save(); g.beginPath(); g.moveTo(bx(12), 12); for (let y = 12; y <= 168; y += 4) g.lineTo(bx(y), y); g.lineTo(W, 168); g.lineTo(W, 12); g.closePath(); g.clip();
+    g.drawImage(gloomBack9, 0, 0);
+    if (lightning9(t + 1.5)) { g.globalAlpha = .45; R(0, 12, W, 100, '#dcd4ff'); g.globalAlpha = 1; }
+    for (const [fx, fy] of [[246, 80], [296, 94], [200, 70]]) { flame9(fx, fy, t, 1); glow9(fx, fy, 16, '255,140,40', .35); }
+    g.globalAlpha = .5; for (let k = 0; k < 60; k++) { const rx = (h9(k) * 160 + 170 + t * 30) % 160 + 170, ry = ((h9(k + 3) * 150 + t * 200) % 156) + 12; R(Math.round(rx), Math.round(ry), 1, 4, '#b0b0d0'); } g.globalAlpha = 1;
+    for (let b = 0; b < 3; b++) { const bxx = 330 - ((t * 24 + b * 70) % 200), byy = 40 + b * 18 + Math.sin(t * 5 + b) * 6, fl = Math.sin(t * 14 + b) > 0; R(Math.round(bxx), Math.round(byy), 5, 2, '#0a060e'); R(Math.round(bxx) - 3, Math.round(byy) + (fl ? -3 : 1), 3, 2, '#0a060e'); R(Math.round(bxx) + 5, Math.round(byy) + (fl ? -3 : 1), 3, 2, '#0a060e'); }
+    g.restore();
+    for (let y = 18; y < 168; y += 9) { g.globalAlpha = .5; pxe9(g, bx(y) + Math.sin(t + y) * 3, y, 11, 6, '#8a80a0'); g.globalAlpha = .4; pxe9(g, bx(y) + 6 + Math.sin(t * .8 + y) * 3, y + 3, 9, 5, '#b8b0c8'); g.globalAlpha = 1; }
+    for (let x = 0; x < W; x += 2) { const y = Math.round(roadY9(x)), bright = x < bx(y); R(x, y + 3, 2, 12, bright ? '#d9c9a0' : '#4a3a44'); R(x, y + 3, 2, 1, bright ? '#b8a67c' : '#2a2030'); R(x, y + 14, 2, 1, bright ? '#b8a67c' : '#2a2030'); }
+    for (const [x0, fy, pi, per, D, hg, off] of [[18, 136, 0, 3.4, 24, 12, 0], [96, 132, 1, 4.1, 0, 20, .3], [140, 164, 3, 3.6, 20, 12, .55]]) if (x0 + D < bx(fy) - 14) gardenCat9(t, x0, fy, pi, per, D, hg, off);
+    const x = -70 + t * 52, fy = Math.round(roadY9(x)) + 14, inGloom = x > bx(fy);
+    unit9('rania', Math.round(x), fy, 1, t * 2.4, { t, slope: -.5, face: 'angry' });
+    for (let k = 0; k < 10; k++) { const u = ((t * 1.6 + k * .1) % 1), dx = x - 10 - u * 30, dy = fy - 8 - u * 8 * (k % 3); g.globalAlpha = .5 * (1 - u); R(Math.round(dx), Math.round(dy), 3, 2, inGloom ? '#6a5a64' : '#c8b098'); } g.globalAlpha = 1;
+    g.globalAlpha = Math.max(0, Math.min(.5, (x - 120) / 260)); R(0, 12, W, 156, '#0a0714'); g.globalAlpha = 1;
+  }
+];
+const SND9 = [() => { sfx.yippee && 0; [523, 659, 784].forEach((f, i) => tone(f, f, .3, 'triangle', .035, i * .22)); },
+  () => {}, () => { sfx.door(); noise(.9, 300, .14, .05, 'lowpass'); tone(70, 40, 1, 'sawtooth', .06, .1); }, () => { [0, 1, 2].forEach(i => tone(300 + i * 150, 900 + i * 300, .5, 'sawtooth', .02, i * .35)); window.__zap9 = setTimeout(() => { tone(1400, 100, .5, 'square', .07); noise(.5, 1500, .12); sfx.meow && sfx.meow(1.1, .4); }, 2400); }, () => { sfx.whoosh(); sfx.meow && sfx.meow(1.3, .2); sfx.meow && sfx.meow(1.2, 1.2); }, () => { for (let k = 0; k < 7; k++) tone(90, 60, .08, 'sine', .05, k * .45); [392, 494, 587, 784, 988].forEach((f, j) => tone(f, f * 1.01, .28, 'triangle', .05, 3.3 + j * .2)); window.__zap9 = setTimeout(() => { sfx.win && sfx.win(); noise(.5, 2500, .05); }, 5200); }, () => { [262, 330, 392, 523].forEach((f, i) => tone(f, f, .22, 'square', .04, i * .2)); [196, 175, 165].forEach((f, i) => tone(f, f * .9, .5, 'sawtooth', .025, 2 + i * .6)); }];
+
+const ORDER9 = [0, 1, 2, 3, 4, 5, 6];   // picture 0 is the manor outside with the garden cats
+const story9 = {
+  enter() {
+    this.i = 0; this.c = 0; this.run = (this.run || 0) + 1; this.begin(0); this.done = false;
+    this.kd = e => { if (e.target && /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return; if (e.code === 'Space' || e.code === 'Enter' || e.code === 'ArrowRight') { e.preventDefault(); if (!e.repeat && !(e.target && e.target.tagName === 'BUTTON')) this.next(); } };
+    window.addEventListener('keydown', this.kd);
+  },
+  leave() { window.removeEventListener('keydown', this.kd); this.run++; clearTimeout(window.__zap9); },
+  begin(i) { this.i = i; this.c = 0; this.p0 = clock; this.fade0 = clock; try { SND9[ORDER9[i]](); } catch (e) {} this.caption(); },
+  pic() { return ORDER9[this.i]; },
+  caption() {
+    this.cap0 = clock; const caps = ST9.caps[this.pic()], txt = caps[this.c], last = this.i === ORDER9.length - 1 && this.c === caps.length - 1;
+    const box = say('', button(last ? ST9.go : ST9.next, () => this.next()), button(ST9.skip, () => this.finish(), 'quiet'));
+    const p = box.querySelector('p'); p.append(this.a = el('span', '', ''), this.b = el('span', '', txt)); this.b.style.visibility = 'hidden'; this.txt = txt; this.shown = 0;
+  },
+  type() { const n = Math.min(this.txt.length, Math.floor((clock - this.cap0) / 1000 * 42)); if (n !== this.shown) { this.shown = n; this.a.textContent = this.txt.slice(0, n); this.b.textContent = this.txt.slice(n); if (n < this.txt.length && n % 3 === 0) tone(620 + (n % 7) * 18, 620, .02, 'square', .012); } },
+  next() {
+    if (this.shown < this.txt.length) { this.cap0 = clock - 100000; return; }
+    if (this.c < ST9.caps[this.pic()].length - 1) { this.c++; this.caption(); return; }
+    if (this.i < ORDER9.length - 1) { this.begin(this.i + 1); return; }
+    this.finish();
+  },
+  finish() { if (this.done) return; this.done = true; setScene(game9); },
+  click() { this.next(); },
+  draw() {
+    const t = (clock - this.p0) / 1000; g.imageSmoothingEnabled = false; R(0, 0, W, H, '#0a0710'); PIC9[this.pic()](t);
+    R(0, 0, W, 12, '#0a0710'); R(0, 168, W, 12, '#0a0710'); R(0, 12, W, 1, '#3a2a4a'); R(0, 167, W, 1, '#3a2a4a');
+    const f = (clock - this.fade0) / 600; if (f < 1) { g.globalAlpha = 1 - f; R(0, 0, W, H, '#000000'); g.globalAlpha = 1; }
+    txt7(g, `${this.i + 1}/${ORDER9.length}`, 306, 3, '#8a7a9a', 1, null, 'right');
+    this.type();
+  }
+};
+LEVELS[9].scene = story9; LEVELS[9].direct = true;
+
+// ================= DAY 9 OUTRO: the cage is open, Rania keeps the wand, and a black poodle has something to say =================
+const OT9 = {
+  rania: 'Now that I think about it... I might keep this wand around, hehehe.',
+  dog: 'Bitte verwandel mich zurück! Ich bin Georg Wilhelm Friedrich Hegel!',
+  next: 'Next'
+};
+const outro9 = {
+  enter() {
+    this.p0 = clock; this.run = (this.run || 0) + 1; this.bub = null;
+    this.kd = e => { if (e.target && /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return; if (e.code === 'Space' || e.code === 'Enter' || e.code === 'ArrowRight') { e.preventDefault(); if (!e.repeat && !(e.target && e.target.tagName === 'BUTTON') && this.b === 0) this.beat(1); } };
+    window.addEventListener('keydown', this.kd); this.beat(0);
+  },
+  leave() { window.removeEventListener('keydown', this.kd); if (this.bub) this.bub.remove(); this.run++; },
+  beat(i) {
+    this.b = i; this.t0 = clock; if (this.bub) this.bub.remove();
+    const mk = (txt, x, y) => { const b = bubble(txt, x, y, 0); b.style.whiteSpace = 'normal'; b.style.width = '400px'; b.style.textAlign = 'center'; b.style.lineHeight = '1.25'; return b; };
+    if (i === 0) {
+      this.bub = mk(OT9.rania, 214, 66); sfx.meow && sfx.meow(1.35, .5); [1046, 1318, 1568, 2093].forEach((f, k) => tone(f, f, .22, 'triangle', .03, k * .12));
+      const box = say('', button(OT9.next, () => this.beat(1))); box.querySelector('p').style.display = 'none';
+    } else {
+      this.bub = mk(OT9.dog, 230, 56); [0, .28, .7, .98].forEach(d => { tone(420, 190, .14, 'sawtooth', .07, d); noise(.1, 900, .05, d); });
+      const box = say(T9.winSub, button(T9.backRiver, () => setScene(river)), button(T9.again, () => setScene(game9)));
+    }
+  },
+  click() { if (this.b === 0) this.beat(1); },
+  draw() {
+    const tt = (clock - this.p0), t = tt / 1000; g.imageSmoothingEnabled = false;
+    drawArena9(tt, { free: true, fromK: KN9.length });
+    // the hanging cage, its door swung open
+    const cx = 176; R(cx, 30, 1, 20, '#7a7a88'); R(cx - 2, 28, 5, 3, '#7a7a88'); R(cx - 22, 49, 45, 2, '#8a8a98'); for (let k = 0; k < 6; k++) R(cx - 20 + k * 5, 50, 1, 46, '#76768a'); R(cx - 22, 70, 24, 1, '#5a5a68');
+    R(cx - 22, 95, 45, 3, '#5a5a68'); R(cx - 22, 50, 2, 47, '#8a8a98'); R(cx + 21, 50, 2, 8, '#8a8a98');
+    for (let k = 0; k < 40; k++) { R(cx + 21 + Math.round(k * .3), 58 + k, 1, 1, '#9a9aa8'); R(cx + 21 + Math.round(k * .3) + 8, 60 + k, 1, 1, '#76768a'); } R(cx + 21, 58, 21, 1, '#8a8a98');
+    // Lasse the cat, out of his cage, hops about happily
+    const hop = Math.round(Math.abs(Math.sin(t * 6)) * (this.b === 1 ? 1 : 3)); g.drawImage(catImg9(hop > 1 ? 'up' : 'n'), 208 - 15, 98 - 30 - hop, 30, 30); R(198, 94 - hop, 4, 2, '#3fbf70');
+    // the black poodle in the back: it barks and hops
+    const barking = this.b === 1 && ((clock - this.t0) / 1000) % 1.4 < 1.05 && (((clock - this.t0) / 1000) % .7) < .28, pimg = poodle9(barking ? 1 : 0), dy = barking ? 3 : 0;
+    g.save(); g.translate(300, 0); g.scale(-1, 1); g.drawImage(pimg, 0, 92 - 30 - dy); g.restore(); if (barking) { txt7(g, 'WOOF!', 252, 54, '#fff0b0', 1, '#2a1a1f', 'center'); }
+    // Rania, big, with the wand
+    g.drawImage(bustImg9('rania', this.b === 0 ? 'smirk' : 'grin'), 14, 36, 120, 132);
+    const wx = 118, wy = 150, sp = Math.sin(t * 7); for (let k = 0; k < 58; k++) { R(Math.round(wx + k * .42), wy - k, 2, 2, '#3a2a1a'); if (k % 5 < 2) R(Math.round(wx + k * .42), wy - k, 1, 1, '#6a4a2a'); }
+    R(wx - 6, wy - 4, 9, 8, '#8c5a3c'); R(wx - 6, wy - 4, 9, 2, '#a8704c');
+    const tx = wx + 25, ty = wy - 58; glow9(tx, ty, 24 + sp * 4, '190,255,170', .6); glow9(tx, ty, 10, '255,255,230', .9); R(tx - 1, ty - 4, 3, 9, '#f0ffe0'); R(tx - 4, ty - 1, 9, 3, '#f0ffe0');
+    for (let k = 0; k < 8; k++) { const u = (t * .8 + k / 8) % 1, a = k * 2.4 + t; g.globalAlpha = 1 - u; R(Math.round(tx + Math.cos(a) * (6 + u * 20)), Math.round(ty + Math.sin(a) * (6 + u * 20)), 2, 2, k % 2 ? '#c8ffb0' : '#ffffff'); g.globalAlpha = 1; }
+    R(0, 0, W, 12, '#0a0710'); R(0, 168, W, 12, '#0a0710'); R(0, 12, W, 1, '#3a2a4a'); R(0, 167, W, 1, '#3a2a4a');
+    const f = (clock - this.p0) / 600; if (f < 1) { g.globalAlpha = 1 - f; R(0, 0, W, H, '#000000'); g.globalAlpha = 1; }
+  }
+};
+if (PREVIEW) { window.__story9 = story9; window.__startStory9 = () => setScene(story9); window.__outro9 = outro9; window.__startOutro9 = () => setScene(outro9); }
+if (PREVIEW) window.__pic9 = (i, t) => { story9.i = ORDER9.indexOf(i) < 0 ? 0 : ORDER9.indexOf(i); story9.p0 = clock - t * 1000; story9.fade0 = -1e9; ORDER9.splice(story9.i, 1, i); };
 
 // ---------- one interlude background per day ----------
 const disc = (cx, cy, r, c) => { for (let y = -r; y <= r; y++) { const w = Math.round(Math.sqrt(r * r + r * .8 - y * y)); R(cx - w, cy + y, w * 2 + 1, 1, c); } };
